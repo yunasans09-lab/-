@@ -524,7 +524,7 @@
 
           <div class="form-group">
             <label for="empSecret" id="secretLabel">رمز وصول المدير (Admin Access Key)</label>
-            <input type="password" id="empSecret" placeholder="أدخل رمز المدير" required />
+            <input type="password" id="empSecret" maxlength="64" autocomplete="off" placeholder="أدخل رمز المدير" required />
           </div>
 
           <div class="form-group hidden" id="noteGroup">
@@ -754,8 +754,8 @@
     const LOGS_KEY = "enterprise_shield_logs_v1";
     const SCHEDULE_KEY = "enterprise_shield_schedule_v1";
     const ATTENDANCE_KEY = "enterprise_shield_attendance_v1";
-    // تجزئة SHA-256 مشفّرة لرمز المدير (ولا يُخزّن الرمز كنص واضح)
-    const ADMIN_HASH_HEX = "73cac28d94f8d842225d91767319796499e7c131620c978d660d599b3e445722";
+    // تجزئة SHA-256 المعتمدة لرمز وصول المدير
+    const ADMIN_HASH_HEX = "ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f";
     const STATIC_QR_TOKEN = "ENTERPRISE-SHIELD-STATIC-ATTENDANCE-QR-V1";
 
     const memoryStore = {
@@ -1297,7 +1297,7 @@
     el("authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       try {
-        const secret = el("empSecret").value;
+        const secret = el("empSecret").value.trim();
         if (!secret) return;
 
         if (mode === "admin") {
@@ -1623,4 +1623,3 @@
   </script>
 </body>
 </html>
-  

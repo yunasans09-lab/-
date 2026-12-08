@@ -1,2 +1,692 @@
-# -
-سجل دخولك
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة الموظفين الآمنة | Enterprise Shield</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #182340;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --border: rgba(148, 163, 184, 0.18);
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.12);
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 20px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    [data-theme="light"] .btn-danger {
+      color: #b91c1c;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .card .desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert.success {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .alert.error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    [data-theme="light"] .alert.success {
+      color: #065f46;
+    }
+
+    [data-theme="light"] .alert.error {
+      color: #991b1b;
+    }
+
+    .mono-box {
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      word-break: break-all;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .vault-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logs-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .log-time {
+      color: var(--muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">ES</div>
+        <div>
+          <h1>بوابة الموظفين الآمنة — Enterprise Shield</h1>
+          <p>تشفير مستقل لكل عضو باستخدام AES-GCM 256-bit و PBKDF2 و SHA-256</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="status-pill">
+          <span class="dot"></span>
+          <span id="cryptoStatus">Web Crypto نشط • جاهز</span>
+        </span>
+        <button type="button" class="btn-secondary" id="themeToggle">الوضع النهاري</button>
+        <button type="button" class="btn-danger hidden" id="logoutBtn">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <!-- شاشة الدخول والتسجيل -->
+    <section id="authSection" class="grid-2">
+      <div class="card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tabLogin">تسجيل دخول موظف</button>
+          <button type="button" class="tab-btn" id="tabRegister">تسجيل موظف جديد</button>
+        </div>
+
+        <form id="authForm">
+          <div class="form-group">
+            <label for="empCode">الرقم الوظيفي أو البريد الداخلي</label>
+            <input type="text" id="empCode" placeholder="مثال: EMP-1042" required />
+          </div>
+
+          <div class="form-group hidden" id="nameGroup">
+            <label for="empName">الاسم الكامل للموظف</label>
+            <input type="text" id="empName" placeholder="مثال: يونس أحمد" />
+          </div>
+
+          <div class="form-group hidden" id="deptGroup">
+            <label for="empDept">القسم / الإدارة</label>
+            <select id="empDept">
+              <option value="أمن المعلومات">أمن المعلومات</option>
+              <option value="تطوير الأنظمة">تطوير الأنظمة</option>
+              <option value="الموارد البشرية">الموارد البشرية</option>
+              <option value="العمليات والمالية">العمليات والمالية</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="empSecret">كلمة المرور / الشفرة السرية الخاصة بك</label>
+            <input type="password" id="empSecret" placeholder="أدخل شيفرة قوية (8 أحرف فأكثر)" required />
+          </div>
+
+          <div class="form-group hidden" id="noteGroup">
+            <label for="empInitNote">ملاحظة أو بيانات سرية أولية (ستُشفر محلياً)</label>
+            <textarea id="empInitNote" placeholder="بيانات حساسة لا تُرسل بنص واضح..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary" id="submitAuthBtn" style="width: 100%;">
+            فك التشفير وتسجيل الدخول
+          </button>
+
+          <div id="authAlert" class="alert"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>آلية التشفير لكل عضو</h2>
+        <p class="desc">كيف يحمي النظام بيانات كل موظف بشكل مستقل داخل المتصفح:</p>
+        <ul style="padding-right: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
+          <li><strong>Salt عشوائي (16 بايت):</strong> يُولّد لكل موظف عند التسجيل لمنع هجمات الجداول الجاهزة.</li>
+          <li><strong>PBKDF2 (100,000 دورة):</strong> يشتق مفتاح تشفير 256-bit من شيفرة الموظف مع بصمة <code>SHA-256</code>.</li>
+          <li><strong>AES-GCM + IV جديد:</strong> يُشفّر كل حفظ بمتجه تهيئة <code>IV</code> جديد (12 بايت) لضمان سلامة النص وعدم تكراره.</li>
+        </ul>
+
+        <div style="margin-top: 16px;">
+          <strong style="font-size: 0.86rem;">معاينة آخر نص مشفر (Ciphertext):</strong>
+          <div class="mono-box" id="previewCipher">لا يوجد نص مشفر بعد — جرّب تسجيل موظف جديد أو الدخول.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- لوحة الموظف بعد الدخول -->
+    <section id="dashboardSection" class="hidden">
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="vault-header">
+          <div>
+            <h2 id="welcomeTitle">مرحباً بالموظف</h2>
+            <p class="desc" id="empMeta" style="margin-bottom: 0;"></p>
+          </div>
+          <button type="button" class="btn-primary" id="saveVaultBtn">تشفير وحفظ البيانات</button>
+        </div>
+
+        <div class="form-group">
+          <label for="vaultSecretText">خزنة الموظف المشفرة (تُشفّر بـ AES-GCM 256-bit عند الحفظ)</label>
+          <textarea id="vaultSecretText" placeholder="اكتب ملاحظاتك أو مفاتيحك أو بياناتك السرية هنا..."></textarea>
+        </div>
+
+        <div id="vaultAlert" class="alert"></div>
+
+        <div class="grid-2" style="margin-top: 16px; margin-bottom: 0;">
+          <div>
+            <strong style="font-size: 0.85rem;">بصمة المفتاح (Key Fingerprint - SHA-256):</strong>
+            <div class="mono-box" id="keyFingerprintBox">-</div>
+          </div>
+          <div>
+            <strong style="font-size: 0.85rem;">الحزمة المشفرة المخزنة (Salt + IV + Ciphertext):</strong>
+            <div class="mono-box" id="storedPayloadBox">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>سجل النشاط الأمني المحلي</h2>
+        <p class="desc">توثيق عمليات الإنشاء، فك التشفير، وتحديث الخزنة المشفرة.</p>
+        <ul class="logs-list" id="logsList"></ul>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "enterprise_shield_employees_v1";
+    const LOGS_KEY = "enterprise_shield_logs_v1";
+
+    let mode = "login";
+    let activeSession = null;
+
+    const el = (id) => document.getElementById(id);
+
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+
+    function toBase64(bytes) {
+      let binary = "";
+      const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+      for (let i = 0; i < arr.length; i++) {
+        binary += String.fromCharCode(arr[i]);
+      }
+      return btoa(binary);
+    }
+
+    function fromBase64(b64) {
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function toHex(buffer) {
+      return [...new Uint8Array(buffer)]
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    async function sha256Hex(text) {
+      const digest = await crypto.subtle.digest("SHA-256", enc.encode(text));
+      return toHex(digest);
+    }
+
+    async function deriveAesKey(secret, saltBytes) {
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(secret),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: saltBytes,
+          iterations: 100000,
+          hash: "SHA-256"
+        },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptWithSecret(plainText, secret, existingSaltB64 = null) {
+      const saltBytes = existingSaltB64
+        ? fromBase64(existingSaltB64)
+        : crypto.getRandomValues(new Uint8Array(16));
+      const ivBytes = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(secret, saltBytes);
+      const cipherBuf = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: ivBytes },
+        key,
+        enc.encode(plainText)
+      );
+      const fingerprint = await sha256Hex(`${toBase64(saltBytes)}:${secret}`);
+
+      return {
+        salt: toBase64(saltBytes),
+        iv: toBase64(ivBytes),
+        ciphertext: toBase64(cipherBuf),
+        fingerprint,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    async function decryptWithSecret(bundle, secret) {
+      const saltBytes = fromBase64(bundle.salt);
+      const ivBytes = fromBase64(bundle.iv);
+      const cipherBytes = fromBase64(bundle.ciphertext);
+      const key = await deriveAesKey(secret, saltBytes);
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: ivBytes },
+        key,
+        cipherBytes
+      );
+      return dec.decode(plainBuf);
+    }
+
+    function loadEmployees() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveEmployees(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadLogs() {
+      try {
+        return JSON.parse(localStorage.getItem(LOGS_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function addLog(message) {
+      const logs = loadLogs();
+      logs.unshift({
+        message,
+        time: new Date().toLocaleTimeString("ar-IQ", { hour12: true })
+      });
+      localStorage.setItem(LOGS_KEY, JSON.stringify(logs.slice(0, 30)));
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const logs = loadLogs();
+      const list = el("logsList");
+      if (!logs.length) {
+        list.innerHTML = `<li class="log-item"><span>لا توجد سجلات بعد.</span></li>`;
+        return;
+      }
+      list.innerHTML = logs
+        .map(
+          (item) =>
+            `<li class="log-item"><span>${escapeHtml(item.message)}</span><span class="log-time">${escapeHtml(item.time)}</span></li>`
+        )
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showAlert(targetId, msg, type = "success") {
+      const box = el(targetId);
+      box.textContent = msg;
+      box.className = `alert show ${type}`;
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      el("tabLogin").classList.toggle("active", mode === "login");
+      el("tabRegister").classList.toggle("active", mode === "register");
+      el("nameGroup").classList.toggle("hidden", mode !== "register");
+      el("deptGroup").classList.toggle("hidden", mode !== "register");
+      el("noteGroup").classList.toggle("hidden", mode !== "register");
+      el("submitAuthBtn").textContent =
+        mode === "login" ? "فك التشفير وتسجيل الدخول" : "إنشاء حساب وتشفير البيانات";
+      el("authAlert").className = "alert";
+    }
+
+    el("tabLogin").addEventListener("click", () => setMode("login"));
+    el("tabRegister").addEventListener("click", () => setMode("register"));
+
+    el("themeToggle").addEventListener("click", () => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      el("themeToggle").textContent = isDark ? "الوضع الليلي" : "الوضع النهاري";
+    });
+
+    el("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = el("empCode").value.trim().toUpperCase();
+      const secret = el("empSecret").value;
+      const employees = loadEmployees();
+
+      if (!code || !secret) return;
+
+      if (mode === "register") {
+        const name = el("empName").value.trim() || code;
+        const dept = el("empDept").value;
+        const initNote = el("empInitNote").value;
+
+        if (employees[code]) {
+          showAlert("authAlert", "هذا الرقم الوظيفي مسجل مسبقاً. اختر تسجيل الدخول.", "error");
+          return;
+        }
+
+        const authHash = await sha256Hex(`${code}:${secret}`);
+        const vaultBundle = await encryptWithSecret(initNote, secret);
+
+        employees[code] = {
+          code,
+          name,
+          dept,
+          authHash,
+          vault: vaultBundle,
+          createdAt: new Date().toISOString()
+        };
+
+        saveEmployees(employees);
+        el("previewCipher").textContent = JSON.stringify(vaultBundle, null, 2);
+        addLog(`تسجيل موظف جديد وتوليد مفتاح تشفير مستقل: ${name} (${code})`);
+        showAlert("authAlert", "تم إنشاء الحساب وتشفير البيانات محلياً بنجاح.", "success");
+
+        activeSession = { code, secret };
+        openDashboard(employees[code], initNote);
+      } else {
+        const record = employees[code];
+        if (!record) {
+          showAlert("authAlert", "الموظف غير موجود. تأكد من الرقم الوظيفي أو أنشئ حساباً.", "error");
+          return;
+        }
+
+        const candidateHash = await sha256Hex(`${code}:${secret}`);
+        if (candidateHash !== record.authHash) {
+          addLog(`محاولة دخول فاشلة للرقم الوظيفي: ${code}`);
+          showAlert("authAlert", "الشيفرة السرية غير صحيحة.", "error");
+          return;
+        }
+
+        try {
+          const decryptedText = await decryptWithSecret(record.vault, secret);
+          el("previewCipher").textContent = JSON.stringify(record.vault, null, 2);
+          addLog(`تسجيل دخول وفك تشفير ناجح للموظف: ${record.name} (${code})`);
+          activeSession = { code, secret };
+          openDashboard(record, decryptedText);
+        } catch {
+          showAlert("authAlert", "تعذر فك تشفير خزنة الموظف.", "error");
+        }
+      }
+    });
+
+    function openDashboard(record, plainVaultText) {
+      el("authSection").classList.add("hidden");
+      el("dashboardSection").classList.remove("hidden");
+      el("logoutBtn").classList.remove("hidden");
+
+      el("welcomeTitle").textContent = `مرحباً، ${record.name}`;
+      el("empMeta").textContent = `الرقم الوظيفي: ${record.code} • القسم: ${record.dept}`;
+      el("vaultSecretText").value = plainVaultText;
+      el("keyFingerprintBox").textContent = record.vault.fingerprint || "-";
+      el("storedPayloadBox").textContent = JSON.stringify(record.vault, null, 2);
+      el("vaultAlert").className

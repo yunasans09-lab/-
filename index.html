@@ -223,6 +223,7 @@
     .server-meta {
       font-size: 0.78rem;
       color: var(--muted);
+      word-break: break-all;
     }
 
     .stats-grid {
@@ -429,7 +430,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .id-badge-card {
+    .id-card-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -439,7 +440,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .qr-panel {
@@ -570,13 +571,13 @@
         <div class="brand-badge">ES</div>
         <div>
           <h1>بوابة الموظفين الآمنة — Enterprise Shield HyperGrid</h1>
-          <p>سيرفرات متوازية + تشفير مستقل + باركود حضور وانصراف (QR) + قفل تلقائي (Alt+L)</p>
+          <p>سيرفر سحابي مشترك + سيرفرات متوازية + تشفير مستقل + باركود حضور وانصراف (QR) + قفل تلقائي (Alt+L)</p>
         </div>
       </div>
       <div class="header-actions">
         <span class="status-pill">
           <span class="dot" id="networkDot"></span>
-          <span id="networkStatusLabel">متصل</span>
+          <span id="networkStatusLabel">متصل بالسحابة</span>
         </span>
         <span class="status-pill">
           <span>نبض الأداء:</span>
@@ -660,12 +661,12 @@
           </div>
         </div>
 
-        <div class="id-badge-card">
+        <div class="id-card-box">
           <div>
-            <strong id="empBadgeTitle">بطاقة الموظف الرقمية</strong>
-            <div class="server-meta" id="empBadgeMeta">-</div>
+            <strong id="empDigitalIdTitle">بطاقة الموظف الرقمية</strong>
+            <div class="server-meta" id="empDigitalIdMeta">-</div>
           </div>
-          <button type="button" class="btn-secondary btn-sm" id="copyBadgeBtn">نسخ بيانات البطاقة</button>
+          <button type="button" class="btn-secondary btn-sm" id="copyIdCardBtn">نسخ بيانات البطاقة</button>
         </div>
 
         <div class="qr-panel">
@@ -792,8 +793,10 @@
           </div>
           <div class="form-group" style="margin-bottom: 0;">
             <div class="action-group">
+              <button type="button" class="btn-primary btn-sm" id="refreshCloudNowBtn">تحديث الطلبات من السحابة</button>
               <button type="button" class="btn-secondary btn-sm" id="quickDigestBtn">ملخص سريع</button>
-              <button type="button" class="btn-secondary btn-sm" id="runDailyAuditBtn">فحص الغياب اليوم</button>
+              <button type="button" class="btn-secondary btn-sm" id="copyDailyBriefBtn">نسخ ملخص اليوم</button>
+              <button type="button" class="btn-secondary btn-sm" id="runDailyAuditBtn">فحص التأخير والغياب (Alt+D)</button>
               <button type="button" class="btn-secondary btn-sm" id="exportBackupBtn">تصدير نسخة احتياطية JSON</button>
               <button type="button" class="btn-secondary btn-sm" id="importBackupTriggerBtn">استيراد نسخة JSON</button>
               <button type="button" class="btn-success btn-sm" id="exportCsvBtn">تصدير إحصائيات CSV</button>
@@ -810,7 +813,7 @@
         <div class="vault-header">
           <div>
             <h2>حسابات الدخول الجديدة — الموافقة والتفعيل</h2>
-            <p class="desc" style="margin-bottom: 0;">تظهر هنا جميع طلبات الحسابات الجديدة فوراً لتوافق عليها وتفعّلها أو ترفضها.</p>
+            <p class="desc" style="margin-bottom: 0;">تظهر هنا جميع طلبات الحسابات الجديدة القادمة من الرابط أو الأجهزة الأخرى لتوافق عليها وتفعّلها أو ترفضها.</p>
           </div>
           <span class="badge badge-pending" id="pendingBadgeCount">0 بانتظار الموافقة</span>
         </div>
@@ -832,11 +835,11 @@
         </div>
       </div>
 
-      <!-- إعداد أوقات الدوام والحضور في الوقت المحدد -->
+      <!-- إعداد أوقات الدوام والحضور في الوقت المحدد وتنبيه التأخير -->
       <div class="card">
         <div class="vault-header">
           <div>
-            <h2>إعداد أوقات الحضور المحددة من لوحة المدير</h2>
+            <h2>إعداد أوقات الحضور وتنبيه التأخير من لوحة المدير</h2>
             <p class="desc" style="margin-bottom: 0;">يُحسب حضور الموظف ضمن «الوقت المحدد» إذا سجل حضوره قبل أو عند وقت الحد الأقصى المعتمد.</p>
           </div>
           <span class="badge badge-active" id="adminScheduleStatus">مفعّل</span>
@@ -852,18 +855,43 @@
             <input type="time" id="onTimeCutoffTime" required />
           </div>
           <div class="form-group" style="margin-bottom: 0;">
-            <button type="submit" class="btn-primary" style="width: 100%;">حفظ أوقات الحضور</button>
+            <label for="lateAlertMinutesInput">حد تنبيه التأخير (بالدقائق بعد الحد)</label>
+            <input type="number" id="lateAlertMinutesInput" min="1" max="240" value="15" required />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <button type="submit" class="btn-primary" style="width: 100%;">حفظ أوقات الحضور والتنبيه</button>
           </div>
         </form>
         <div id="scheduleAlert" class="alert"></div>
+      </div>
+
+      <!-- تقارير وإحصائيات الأقسام -->
+      <div class="card">
+        <h2>تقارير الحضور والانصراف حسب القسم</h2>
+        <p class="desc">ملخص أداء كل قسم (الموظفون، الحضور، الانصراف، وساعات العمل).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>القسم</th>
+                <th>عدد الحسابات</th>
+                <th>إجمالي الحضور</th>
+                <th>في الوقت المحدد</th>
+                <th>الانصراف</th>
+                <th>إجمالي الساعات</th>
+              </tr>
+            </thead>
+            <tbody id="adminDeptSummaryTable"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- شبكة السيرفرات والحماية وتسريع الأداء -->
       <div class="card">
         <div class="vault-header">
           <div>
-            <h2>شبكة السيرفرات وتسريع الأداء (HyperGrid Multi-Server Nodes)</h2>
-            <p class="desc" style="margin-bottom: 0;">توزيع المهام بين عُقد التشفير، خيط المعالجة والكاش، المزامنة الفورية، والربط الخارجي.</p>
+            <h2>شبكة السيرفرات والمزامنة السحابية المشتركة (HyperGrid Cloud & Multi-Server)</h2>
+            <p class="desc" style="margin-bottom: 0;">مزامنة الحسابات الجديدة، الموافقات، الحضور والانصراف، وأوقات الدوام بين جميع الأجهزة المتصلة بالرابط.</p>
           </div>
           <div class="action-group">
             <button type="button" class="btn-secondary btn-sm" id="flushQueueBtn">إرسال/تفريغ الطابور</button>
@@ -887,7 +915,7 @@
               <span class="badge badge-active" id="node02Latency">نشط • &lt;1ms</span>
             </div>
             <div class="server-meta" id="workerEngineMeta">فحص محرك التوازي...</div>
-            <div class="server-meta">تسريع قراءة البيانات وبناء الجداول والباركود</div>
+            <div class="server-meta" id="cacheStatsMeta">ذاكرة الكاش L1: جاهزة</div>
           </div>
           <div class="server-node">
             <div class="server-node-head">
@@ -899,21 +927,21 @@
           </div>
           <div class="server-node">
             <div class="server-node-head">
-              <span>SR-04 • Remote Relay</span>
-              <span class="badge badge-pending" id="remoteRelayBadge">محلي نشط</span>
+              <span>SR-04 • Shared Cloud Hub</span>
+              <span class="badge badge-active" id="remoteRelayBadge">سحابة نشطة</span>
             </div>
-            <div class="server-meta" id="remoteRelayMeta">غير مربوط بسيرفر خارجي (يعمل عبر التخزين والمزامنة الفورية)</div>
+            <div class="server-meta" id="remoteRelayMeta">-</div>
             <div class="server-meta" id="relayQueueMeta">طابور المزامنة المؤجلة: 0 حدث</div>
           </div>
         </div>
 
         <form id="relayForm" class="inline-fields">
           <div class="form-group" style="margin-bottom: 0;">
-            <label for="relayEndpointInput">رابط سيرفر المزامنة الخارجي (HTTPS Endpoint - اختياري)</label>
-            <input type="url" id="relayEndpointInput" placeholder="https://your-server.example.com/api/sync" />
+            <label for="relayEndpointInput">رابط/غرفة السحابة المشتركة (Shared Cloud Sync URL)</label>
+            <input type="text" id="relayEndpointInput" placeholder="https://..." />
           </div>
           <div class="form-group" style="margin-bottom: 0;">
-            <button type="submit" class="btn-primary" style="width: 100%;">حفظ وربط السيرفر</button>
+            <button type="submit" class="btn-primary" style="width: 100%;">حفظ ومزامنة السيرفر المشترك</button>
           </div>
         </form>
         <div id="relayAlert" class="alert"></div>
@@ -989,8 +1017,15 @@
       </div>
 
       <div class="card">
-        <h2>سجل النشاط الأمني الكامل</h2>
-        <p class="desc">مراقبة تسجيل الدخول، تسجيل الحضور والانصراف بالباركود، موافقات المدير، وتحديثات الخزنة.</p>
+        <div class="vault-header">
+          <div>
+            <h2>سجل النشاط الأمني الكامل</h2>
+            <p class="desc" style="margin-bottom: 0;">مراقبة تسجيل الدخول، تسجيل الحضور والانصراف بالباركود، موافقات المدير، وتحديثات الخزنة.</p>
+          </div>
+          <div style="min-width: 220px;">
+            <input type="search" id="adminLogsFilterInput" placeholder="تصفية السجل الأمني..." />
+          </div>
+        </div>
         <ul class="logs-list" id="adminLogsList"></ul>
       </div>
     </section>
@@ -1008,6 +1043,10 @@
     const HEARTBEAT_KEY = "enterprise_shield_heartbeat_v1";
     const CHANNEL_NAME = "enterprise_shield_sync_channel_v1";
     const IDLE_TIMEOUT_MS = 10 * 60 * 1000;
+    const L1_CACHE_TTL_MS = 8000;
+
+    // قناة سحابية مشتركة افتراضية لربط أجهزة الموظفين والمدير تلقائياً
+    const DEFAULT_SHARED_HUB_URL = "https://kvdb.io/YunasShieldHub2026V1/state";
 
     // تجزئة SHA-256 لرمز المدير (12345678)
     const ADMIN_HASH_HEX = "ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f";
@@ -1024,16 +1063,23 @@
       guard: null,
       relayUrl: null,
       relayQueue: null,
+      lastCloudSyncAt: 0,
       heartbeat: { lastEpoch: Date.now() }
     };
+
+    const l1Cache = new Map();
+    let l1Hits = 0;
 
     let mode = "admin";
     let activeSession = null;
     let searchQuery = "";
+    let logsFilterQuery = "";
     let idleTimerId = null;
     let countdownIntervalId = null;
     let sessionExpiresAt = 0;
     let syncDebounceTimer = null;
+    let cloudPollIntervalId = null;
+    let isCloudPulling = false;
     let renderRafId = null;
     let workerInstance = null;
     let workerReqSeq = 0;
@@ -1043,6 +1089,37 @@
     const el = (id) => document.getElementById(id);
     const enc = new TextEncoder();
     const dec = new TextDecoder();
+
+    function getL1Cached(key) {
+      const entry = l1Cache.get(key);
+      if (!entry) return null;
+      if (Date.now() > entry.expiresAt) {
+        l1Cache.delete(key);
+        return null;
+      }
+      l1Hits++;
+      updateCacheStatsMeta();
+      return entry.value;
+    }
+
+    function setL1Cached(key, value) {
+      if (l1Cache.size > 120) {
+        const firstKey = l1Cache.keys().next().value;
+        if (firstKey !== undefined) l1Cache.delete(firstKey);
+      }
+      l1Cache.set(key, { value, expiresAt: Date.now() + L1_CACHE_TTL_MS });
+      updateCacheStatsMeta();
+    }
+
+    function invalidateL1Cache() {
+      l1Cache.clear();
+      updateCacheStatsMeta();
+    }
+
+    function updateCacheStatsMeta() {
+      const meta = el("cacheStatsMeta");
+      if (meta) meta.textContent = `ذاكرة الكاش L1: ${l1Cache.size} عنصر • ${l1Hits} إصابة`;
+    }
 
     function initAcceleratorWorker() {
       if (typeof Worker === "undefined" || typeof Blob === "undefined") {
@@ -1094,18 +1171,31 @@
         workerInstance = null;
         if (el("workerEngineMeta")) el("workerEngineMeta").textContent = "L1 Memory Cache + Main Thread";
       }
+      updateCacheStatsMeta();
     }
 
     function runWorkerTask(type, payload, fallbackFn) {
-      if (!workerInstance) return Promise.resolve(fallbackFn());
+      const cacheKey = `${type}:${JSON.stringify(payload)}`;
+      const cached = getL1Cached(cacheKey);
+      if (cached !== null) return Promise.resolve(cached);
+
+      if (!workerInstance) {
+        const val = fallbackFn();
+        setL1Cached(cacheKey, val);
+        return Promise.resolve(val);
+      }
+
       return new Promise((resolve) => {
         const id = ++workerReqSeq;
         const timer = setTimeout(() => {
           workerPending.delete(id);
-          resolve(fallbackFn());
+          const val = fallbackFn();
+          setL1Cached(cacheKey, val);
+          resolve(val);
         }, 120);
         workerPending.set(id, (res) => {
           clearTimeout(timer);
+          setL1Cached(cacheKey, res);
           resolve(res);
         });
         try {
@@ -1113,7 +1203,9 @@
         } catch {
           clearTimeout(timer);
           workerPending.delete(id);
-          resolve(fallbackFn());
+          const val = fallbackFn();
+          setL1Cached(cacheKey, val);
+          resolve(val);
         }
       });
     }
@@ -1166,13 +1258,13 @@
       const dot = el("networkDot");
       const label = el("networkStatusLabel");
       if (dot) dot.classList.toggle("offline", !online);
-      if (label) label.textContent = online ? "متصل" : "وضع عدم الاتصال";
+      if (label) label.textContent = online ? "متصل بالسحابة" : "وضع عدم الاتصال";
     }
 
     window.addEventListener("online", () => {
       updateNetworkUi();
-      showToast("عادت الشبكة؛ جارٍ مزامنة الطابور المؤجل", "success");
-      flushRelayQueue().catch(() => {});
+      showToast("عادت الشبكة؛ جارٍ مزامنة البيانات مع السحابة", "success");
+      flushRelayQueue().then(() => pullFromSharedCloud(true)).catch(() => {});
     });
 
     window.addEventListener("offline", () => {
@@ -1181,8 +1273,9 @@
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && activeSession) {
-        resetIdleLockTimer();
+      if (document.visibilityState === "visible") {
+        if (activeSession) resetIdleLockTimer();
+        pullFromSharedCloud(true).catch(() => {});
       }
     });
 
@@ -1190,6 +1283,9 @@
       if (e.altKey && (e.key === "l" || e.key === "L") && activeSession) {
         e.preventDefault();
         el("instantLockBtn").click();
+      } else if (e.altKey && (e.key === "d" || e.key === "D") && activeSession && activeSession.role === "admin") {
+        e.preventDefault();
+        el("runDailyAuditBtn").click();
       }
     });
 
@@ -1445,6 +1541,33 @@
       window.addEventListener(evt, resetIdleLockTimer, { passive: true });
     });
 
+    function loadRelayUrl() {
+      if (typeof memoryStore.relayUrl === "string" && memoryStore.relayUrl.trim()) {
+        return memoryStore.relayUrl.trim();
+      }
+      try {
+        const val = localStorage.getItem(RELAY_KEY);
+        if (typeof val === "string" && val.trim()) {
+          memoryStore.relayUrl = val.trim();
+          return memoryStore.relayUrl;
+        }
+      } catch {
+        // Fallback
+      }
+      memoryStore.relayUrl = DEFAULT_SHARED_HUB_URL;
+      return DEFAULT_SHARED_HUB_URL;
+    }
+
+    function saveRelayUrl(url) {
+      const clean = String(url || "").trim() || DEFAULT_SHARED_HUB_URL;
+      memoryStore.relayUrl = clean;
+      try {
+        localStorage.setItem(RELAY_KEY, clean);
+      } catch {
+        // Fallback
+      }
+    }
+
     function loadRelayQueue() {
       if (Array.isArray(memoryStore.relayQueue)) return memoryStore.relayQueue;
       try {
@@ -1474,7 +1597,170 @@
       if (meta) meta.textContent = `طابور المزامنة المؤجلة: ${memoryStore.relayQueue.length} حدث`;
     }
 
+    function buildCloudSnapshot() {
+      return {
+        updatedAt: Date.now(),
+        employees: loadEmployees(),
+        attendance: loadAttendanceMap(),
+        schedule: loadSchedule(),
+        logs: loadLogs().slice(0, 80)
+      };
+    }
+
+    async function pushSnapshotToCloud() {
+      const endpoint = loadRelayUrl();
+      if (!endpoint || !endpoint.startsWith("https://")) return false;
+      const snapshot = buildCloudSnapshot();
+      if (navigator.onLine === false) {
+        saveRelayQueue([...loadRelayQueue(), snapshot]);
+        return false;
+      }
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(snapshot),
+          keepalive: true
+        });
+        if (!res.ok) throw new Error("CLOUD_HTTP_ERR");
+        memoryStore.lastCloudSyncAt = Date.now();
+        syncRelayUi();
+        return true;
+      } catch {
+        saveRelayQueue([...loadRelayQueue(), snapshot]);
+        syncRelayUi();
+        return false;
+      }
+    }
+
+    function mergeEmployeesData(localMap, remoteMap) {
+      const merged = { ...(remoteMap || {}) };
+      Object.entries(localMap || {}).forEach(([code, localEmp]) => {
+        const remEmp = merged[code];
+        if (!remEmp) {
+          merged[code] = localEmp;
+          return;
+        }
+        // إذا وافق المدير أو غيّر الحالة أو حدّث الخزنة، نأخذ الأحدث
+        const localTime = Date.parse(localEmp.approvedAt || localEmp.vault?.updatedAt || localEmp.createdAt || 0) || 0;
+        const remTime = Date.parse(remEmp.approvedAt || remEmp.vault?.updatedAt || remEmp.createdAt || 0) || 0;
+        if (localEmp.status === "active" && remEmp.status === "pending") {
+          merged[code] = localEmp;
+        } else if (remEmp.status === "active" && localEmp.status === "pending") {
+          merged[code] = remEmp;
+        } else if (localTime >= remTime) {
+          merged[code] = { ...remEmp, ...localEmp };
+        } else {
+          merged[code] = { ...localEmp, ...remEmp };
+        }
+      });
+      return merged;
+    }
+
+    function mergeAttendanceData(localAtt, remoteAtt) {
+      const merged = { ...(remoteAtt || {}) };
+      Object.entries(localAtt || {}).forEach(([code, localEntry]) => {
+        const remEntry = merged[code];
+        if (!remEntry) {
+          merged[code] = localEntry;
+          return;
+        }
+        const byId = new Map();
+        [...(remEntry.records || []), ...(localEntry.records || [])].forEach((rec) => {
+          if (rec && rec.id) byId.set(rec.id, rec);
+        });
+        merged[code] = {
+          lastLogin: localEntry.lastLogin || remEntry.lastLogin || null,
+          records: Array.from(byId.values()).slice(0, 120)
+        };
+      });
+      return merged;
+    }
+
+    async function pullFromSharedCloud(forceUiRefresh = false) {
+      if (isCloudPulling || navigator.onLine === false) return false;
+      const endpoint = loadRelayUrl();
+      if (!endpoint || !endpoint.startsWith("https://")) return false;
+      isCloudPulling = true;
+      try {
+        const res = await fetch(`${endpoint}?_t=${Date.now()}`, { method: "GET", cache: "no-store" });
+        if (!res.ok) return false;
+        const remote = await res.json();
+        if (!remote || typeof remote !== "object") return false;
+
+        let changed = false;
+
+        if (remote.employees && typeof remote.employees === "object") {
+          const prevJson = JSON.stringify(loadEmployees());
+          const mergedEmps = mergeEmployeesData(loadEmployees(), remote.employees);
+          if (JSON.stringify(mergedEmps) !== prevJson) {
+            memoryStore.employees = mergedEmps;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedEmps)); } catch {}
+            changed = true;
+          }
+        }
+
+        if (remote.attendance && typeof remote.attendance === "object") {
+          const prevAtt = JSON.stringify(loadAttendanceMap());
+          const mergedAtt = mergeAttendanceData(loadAttendanceMap(), remote.attendance);
+          if (JSON.stringify(mergedAtt) !== prevAtt) {
+            memoryStore.attendance = mergedAtt;
+            try { localStorage.setItem(ATTENDANCE_KEY, JSON.stringify(mergedAtt)); } catch {}
+            changed = true;
+          }
+        }
+
+        if (remote.schedule && remote.schedule.workStart && remote.schedule.onTimeCutoff) {
+          const prevSch = JSON.stringify(loadSchedule());
+          if (JSON.stringify(remote.schedule) !== prevSch) {
+            memoryStore.schedule = remote.schedule;
+            try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(remote.schedule)); } catch {}
+            changed = true;
+          }
+        }
+
+        if (Array.isArray(remote.logs) && remote.logs.length) {
+          const localLogs = loadLogs();
+          const seen = new Set(localLogs.map((l) => `${l.time}|${l.message}`));
+          const combined = [...localLogs];
+          remote.logs.forEach((l) => {
+            const key = `${l.time}|${l.message}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              combined.push(l);
+              changed = true;
+            }
+          });
+          memoryStore.logs = combined.slice(0, 120);
+          try { localStorage.setItem(LOGS_KEY, JSON.stringify(memoryStore.logs)); } catch {}
+        }
+
+        memoryStore.lastCloudSyncAt = Date.now();
+        invalidateL1Cache();
+
+        if (changed || forceUiRefresh) {
+          renderLogs();
+          syncScheduleUi();
+          syncRelayUi();
+          if (activeSession && activeSession.role === "admin") {
+            scheduleSmoothUiUpdate(renderAdminDashboard);
+          } else if (activeSession && activeSession.role === "employee") {
+            const emp = loadEmployees()[activeSession.code];
+            if (emp && emp.status === "active") {
+              renderEmployeeAttendanceUi(activeSession.code);
+            }
+          }
+        }
+        return changed;
+      } catch {
+        return false;
+      } finally {
+        isCloudPulling = false;
+      }
+    }
+
     function broadcastSync(eventType) {
+      invalidateL1Cache();
       if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
       syncDebounceTimer = setTimeout(() => {
         if (syncChannel) {
@@ -1484,89 +1770,23 @@
             // Ignore channel errors
           }
         }
-        pushToRemoteRelay(eventType).catch(() => {});
-      }, 45);
-    }
-
-    function loadRelayUrl() {
-      if (typeof memoryStore.relayUrl === "string") return memoryStore.relayUrl;
-      try {
-        const val = localStorage.getItem(RELAY_KEY);
-        if (typeof val === "string") {
-          memoryStore.relayUrl = val;
-          return val;
-        }
-      } catch {
-        // Fallback
-      }
-      memoryStore.relayUrl = "";
-      return "";
-    }
-
-    function saveRelayUrl(url) {
-      const clean = String(url || "").trim();
-      memoryStore.relayUrl = clean;
-      try {
-        localStorage.setItem(RELAY_KEY, clean);
-      } catch {
-        // Fallback
-      }
-    }
-
-    async function pushToRemoteRelay(eventType) {
-      const endpoint = loadRelayUrl();
-      if (!endpoint || !endpoint.startsWith("https://")) return;
-      const packet = {
-        event: eventType,
-        sentAt: new Date().toISOString(),
-        employeesCount: Object.keys(loadEmployees()).length
-      };
-      if (navigator.onLine === false) {
-        const q = [...loadRelayQueue(), packet];
-        saveRelayQueue(q);
-        return;
-      }
-      try {
-        await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(packet),
-          keepalive: true
-        });
-      } catch {
-        const q = [...loadRelayQueue(), packet];
-        saveRelayQueue(q);
-      }
+        pushSnapshotToCloud().catch(() => {});
+      }, 60);
     }
 
     async function flushRelayQueue() {
-      const endpoint = loadRelayUrl();
       const q = loadRelayQueue();
       if (!q.length) return { sent: 0, remaining: 0 };
-      if (!endpoint || !endpoint.startsWith("https://")) {
-        saveRelayQueue([]);
-        return { sent: 0, remaining: 0, clearedLocal: true };
-      }
       if (navigator.onLine === false) {
         return { sent: 0, remaining: q.length, offline: true };
       }
-      const remaining = [];
-      let sent = 0;
-      for (const packet of q) {
-        try {
-          await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(packet),
-            keepalive: true
-          });
-          sent++;
-        } catch {
-          remaining.push(packet);
-        }
+      const ok = await pushSnapshotToCloud();
+      if (ok) {
+        const count = q.length;
+        saveRelayQueue([]);
+        return { sent: count, remaining: 0 };
       }
-      saveRelayQueue(remaining);
-      return { sent, remaining: remaining.length };
+      return { sent: 0, remaining: q.length };
     }
 
     function loadGuardState() {
@@ -1718,14 +1938,19 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.workStart && parsed.onTimeCutoff) {
-            memoryStore.schedule = parsed;
-            return parsed;
+            const normalized = {
+              workStart: parsed.workStart,
+              onTimeCutoff: parsed.onTimeCutoff,
+              lateAlertMinutes: Number(parsed.lateAlertMinutes) > 0 ? Number(parsed.lateAlertMinutes) : 15
+            };
+            memoryStore.schedule = normalized;
+            return normalized;
           }
         }
       } catch {
         // Fallback to memoryStore
       }
-      memoryStore.schedule = { workStart: "08:30", onTimeCutoff: "09:00" };
+      memoryStore.schedule = { workStart: "08:30", onTimeCutoff: "09:00", lateAlertMinutes: 15 };
       return memoryStore.schedule;
     }
 
@@ -1789,6 +2014,13 @@
       return String(hhmm) <= String(cutoffHhMm || "09:00");
     }
 
+    function getLateMinutes(hhmm, cutoffHhMm) {
+      const recMin = parseHhMmToMinutes(hhmm);
+      const cutMin = parseHhMmToMinutes(cutoffHhMm);
+      if (recMin === null || cutMin === null) return 0;
+      return Math.max(0, recMin - cutMin);
+    }
+
     function recordLoginEvent(accountId) {
       const map = { ...loadAttendanceMap() };
       const current = map[accountId] || { records: [], lastLogin: null };
@@ -1810,6 +2042,7 @@
       const timeHhMm = getCurrentHhMm(now);
       const isCheckin = eventKind === "checkin";
       const onTime = isCheckin ? isOnTime(timeHhMm, schedule.onTimeCutoff) : true;
+      const lateMinutes = isCheckin && !onTime ? getLateMinutes(timeHhMm, schedule.onTimeCutoff) : 0;
       const dateStr = now.toLocaleDateString("ar-IQ");
       const timeStr = now.toLocaleTimeString("ar-IQ", { hour12: true });
       const alreadyCheckedInToday = isCheckin && (current.records || []).some((r) => (r.kind || "checkin") === "checkin" && r.date === dateStr);
@@ -1822,6 +2055,7 @@
         hhmm: timeHhMm,
         cutoff: schedule.onTimeCutoff,
         onTime,
+        lateMinutes,
         alreadyCheckedInToday,
         clockWarning: drifted,
         method: "باركود ثابت (QR)"
@@ -1967,23 +2201,28 @@
       el("scheduleBadge").textContent = `الوقت المحدد: ${schedule.workStart} - ${schedule.onTimeCutoff}`;
       el("workStartTime").value = schedule.workStart;
       el("onTimeCutoffTime").value = schedule.onTimeCutoff;
+      if (el("lateAlertMinutesInput")) el("lateAlertMinutesInput").value = String(schedule.lateAlertMinutes || 15);
       el("scheduleInfoEmp").textContent = `الدوام الرسمي يبدأ ${schedule.workStart} — يُحتسب الحضور «في الوقت المحدد» حتى الساعة ${schedule.onTimeCutoff}.`;
     }
 
     function syncRelayUi() {
       const url = loadRelayUrl();
       const qLen = loadRelayQueue().length;
-      el("relayEndpointInput").value = url;
+      if (el("relayEndpointInput")) el("relayEndpointInput").value = url;
       const qMeta = el("relayQueueMeta");
       if (qMeta) qMeta.textContent = `طابور المزامنة المؤجلة: ${qLen} حدث`;
       if (url) {
-        el("remoteRelayBadge").className = "badge badge-active";
-        el("remoteRelayBadge").textContent = "مربوط";
-        el("remoteRelayMeta").textContent = url;
+        if (el("remoteRelayBadge")) {
+          el("remoteRelayBadge").className = "badge badge-active";
+          el("remoteRelayBadge").textContent = "سحابة نشطة";
+        }
+        if (el("remoteRelayMeta")) el("remoteRelayMeta").textContent = url;
       } else {
-        el("remoteRelayBadge").className = "badge badge-pending";
-        el("remoteRelayBadge").textContent = "محلي نشط";
-        el("remoteRelayMeta").textContent = "غير مربوط بسيرفر خارجي (يعمل عبر التخزين والمزامنة الفورية)";
+        if (el("remoteRelayBadge")) {
+          el("remoteRelayBadge").className = "badge badge-pending";
+          el("remoteRelayBadge").textContent = "محلي نشط";
+        }
+        if (el("remoteRelayMeta")) el("remoteRelayMeta").textContent = "يعمل محلياً";
       }
     }
 
@@ -2030,9 +2269,15 @@
     }
 
     function renderLogs() {
-      const logs = loadLogs();
-      const html = logs.length
-        ? logs
+      const allLogs = loadLogs();
+      const filteredLogs = logsFilterQuery
+        ? allLogs.filter((item) =>
+            `${item.message || ""} ${item.time || ""}`.toLowerCase().includes(logsFilterQuery)
+          )
+        : allLogs;
+
+      const empHtml = allLogs.length
+        ? allLogs
             .map(
               (item) =>
                 `<li class="log-item"><span>${escapeHtml(item.message)}</span><span class="log-time">${escapeHtml(item.time)}</span></li>`
@@ -2040,8 +2285,17 @@
             .join("")
         : `<li class="log-item"><span>لا توجد سجلات بعد.</span></li>`;
 
-      el("employeeLogsList").innerHTML = html;
-      el("adminLogsList").innerHTML = html;
+      const adminHtml = filteredLogs.length
+        ? filteredLogs
+            .map(
+              (item) =>
+                `<li class="log-item"><span>${escapeHtml(item.message)}</span><span class="log-time">${escapeHtml(item.time)}</span></li>`
+            )
+            .join("")
+        : `<li class="log-item"><span>لا توجد سجلات مطابقة للتصفية الحالية.</span></li>`;
+
+      el("employeeLogsList").innerHTML = empHtml;
+      el("adminLogsList").innerHTML = adminHtml;
     }
 
     function renderEmployeeAttendanceUi(accountId) {
@@ -2049,11 +2303,11 @@
       const employees = loadEmployees();
       const emp = employees[accountId] || {};
       const stats = computeEmployeeStats(accountId);
-      const qrString = `${STATIC_QR_TOKEN} | EMPLOYEE:${accountId}`;
-      const shiftStatus = stats.unclosedShift ? "تنبيه: وردية سابقة بلا انصراف" : "الورديات منتظمة";
+      const qrCodeStr = `${STATIC_QR_TOKEN} | EMPLOYEE:${accountId}`;
+      const shiftStateLabel = stats.unclosedShift ? "وردية سابقة غير مغلقة" : "الورديات منتظمة";
 
-      el("empBadgeTitle").textContent = `بطاقة الموظف — ${emp.name || accountId}`;
-      el("empBadgeMeta").textContent = `الحساب: ${accountId} • القسم: ${emp.dept || "عام"} • ${shiftStatus}`;
+      el("empDigitalIdTitle").textContent = `بطاقة الموظف الرقمية — ${emp.name || accountId}`;
+      el("empDigitalIdMeta").textContent = `الحساب: ${accountId} • القسم: ${emp.dept || "عام"} • الحالة: ${shiftStateLabel}`;
 
       el("empTotalAtt").textContent = String(stats.total);
       el("empOnTimeAtt").textContent = String(stats.onTimeCount);
@@ -2061,7 +2315,7 @@
       el("empCheckoutCount").textContent = String(stats.checkoutCount);
       el("empWorkedHours").textContent = `${stats.workedHours} س`;
       el("empPunctualityRate").textContent = `${stats.rate}%`;
-      el("staticQrPayload").textContent = qrString;
+      el("staticQrPayload").textContent = qrCodeStr;
       renderStaticQrMatrix("staticQrContainer", `${STATIC_QR_TOKEN}:${accountId}`);
 
       if (stats.unclosedShift) {
@@ -2081,7 +2335,8 @@
               `<li class="log-item"><span>انصراف بتاريخ ${escapeHtml(rec.date)} — الساعة <strong>${escapeHtml(rec.hhmm)}</strong>${warnTxt}</span><span class="log-time">${escapeHtml(rec.time)}</span></li>`
             );
           } else {
-            const statusLabel = rec.onTime ? "في الوقت المحدد" : `متأخر (الحد: ${escapeHtml(rec.cutoff || "09:00")})`;
+            const lateBadge = !rec.onTime && rec.lateMinutes > 0 ? ` (+${rec.lateMinutes} د)` : "";
+            const statusLabel = rec.onTime ? "في الوقت المحدد" : `متأخر${lateBadge} (الحد: ${escapeHtml(rec.cutoff || "09:00")})`;
             items.push(
               `<li class="log-item"><span>حضور بتاريخ ${escapeHtml(rec.date)} — الساعة <strong>${escapeHtml(rec.hhmm)}</strong> (${statusLabel}${warnTxt})</span><span class="log-time">${escapeHtml(rec.time)}</span></li>`
             );
@@ -2201,12 +2456,16 @@
           );
           showToast("تم الدخول إلى لوحة مراقبة المدير", "success");
           openAdminDashboard();
+          pullFromSharedCloud(true).catch(() => {});
           return;
         }
 
         const accountId = normalizeAccountId(el("empCode").value);
-        const employees = { ...loadEmployees() };
         if (!accountId) return;
+
+        // سحب أحدث البيانات من السحابة قبل التحقق أو التسجيل
+        await pullFromSharedCloud(false);
+        const employees = { ...loadEmployees() };
 
         if (mode === "register") {
           const name = el("empName").value.trim() || accountId;
@@ -2232,11 +2491,12 @@
           };
 
           saveEmployees(employees);
+          await pushSnapshotToCloud();
           addLog(`طلب إنشاء حساب دخول جديد (بانتظار موافقة المدير): ${name} (${accountId})`);
           showToast(`تم إرسال طلب الحساب الجديد: ${name}`, "warning");
           showAlert(
             "authAlert",
-            "تم إرسال طلب إنشاء الحساب بنجاح؛ وهو الآن في قائمة الحسابات الجديدة بانتظار موافقة المدير وتفعيله.",
+            "تم إرسال طلب إنشاء الحساب بنجاح إلى لوحة المدير؛ سيظهر الآن لدى المدير ليوافق عليه ويفعّله.",
             "warning"
           );
           el("empName").value = "";
@@ -2296,12 +2556,17 @@
       if (!activeSession || activeSession.role !== "employee") return;
       const employees = loadEmployees();
       const emp = employees[activeSession.code];
+      const schedule = loadSchedule();
       const entry = recordQrEvent(activeSession.code, "checkin");
       renderEmployeeAttendanceUi(activeSession.code);
       const dupNote = entry.alreadyCheckedInToday ? " (ملاحظة: تم تسجيل حضور سابق اليوم)" : "";
+      const thresholdHit = !entry.onTime && entry.lateMinutes >= (schedule.lateAlertMinutes || 15);
+      if (thresholdHit) {
+        addLog(`تنبيه تأخير للموظف ${emp ? emp.name : activeSession.code}: متأخر ${entry.lateMinutes} دقيقة (الحد ${schedule.lateAlertMinutes} د)`);
+      }
       const statusText = entry.onTime
         ? `تم تسجيل حضورك في الوقت المحدد (${entry.hhmm}) عبر الباركود الثابت${dupNote}.`
-        : `تم تسجيل حضورك متأخراً (${entry.hhmm} — الحد المحدد ${entry.cutoff}) عبر الباركود الثابت${dupNote}.`;
+        : `تم تسجيل حضورك متأخراً (${entry.hhmm} — متأخر ${entry.lateMinutes} د${thresholdHit ? " • تجاوز حد التنبيه" : ""})${dupNote}.`;
       showAlert("attendanceAlert", statusText, entry.onTime && !entry.alreadyCheckedInToday ? "success" : "warning");
       showToast(statusText, entry.onTime && !entry.alreadyCheckedInToday ? "success" : "warning");
       addLog(
@@ -2325,9 +2590,9 @@
       copyTextToClipboard(el("staticQrPayload").textContent || "", "تم نسخ رمز الباركود الثابت");
     });
 
-    el("copyBadgeBtn").addEventListener("click", () => {
-      const badgeText = `${el("empBadgeTitle").textContent || ""} | ${el("empBadgeMeta").textContent || ""} | ${el("staticQrPayload").textContent || ""}`;
-      copyTextToClipboard(badgeText, "تم نسخ بيانات البطاقة الرقمية");
+    el("copyIdCardBtn").addEventListener("click", () => {
+      const text = `${el("empDigitalIdTitle").textContent || ""} | ${el("empDigitalIdMeta").textContent || ""} | ${el("staticQrPayload").textContent || ""}`;
+      copyTextToClipboard(text, "تم نسخ بيانات بطاقة الموظف");
     });
 
     el("copyFpBtn").addEventListener("click", () => {
@@ -2429,6 +2694,13 @@
       resetIdleLockTimer();
     }
 
+    el("refreshCloudNowBtn").addEventListener("click", async () => {
+      const updated = await pullFromSharedCloud(true);
+      renderAdminDashboard();
+      showToast(updated ? "تم جلب طلبات وحسابات جديدة من السحابة" : "تم تحديث لوحة المدير", "success");
+      showAlert("backupAlert", updated ? "تم تحديث الحسابات والطلبات من السيرفر المشترك." : "لوحة المدير محدّثة بأحدث البيانات المتاحة.", "success");
+    });
+
     el("adminSearchInput").addEventListener("input", async (e) => {
       searchQuery = String(e.target.value || "").trim().toLowerCase();
       const allEmployees = Object.values(loadEmployees());
@@ -2441,6 +2713,34 @@
       );
       scheduleSmoothUiUpdate(renderAdminDashboard);
     });
+
+    el("adminLogsFilterInput").addEventListener("input", (e) => {
+      logsFilterQuery = String(e.target.value || "").trim().toLowerCase();
+      renderLogs();
+    });
+
+    function buildDailyExecutiveBrief() {
+      const todayStr = new Date().toLocaleDateString("ar-IQ");
+      const emps = Object.values(loadEmployees());
+      const activeEmps = emps.filter((e) => e.status === "active");
+      const map = loadAttendanceMap();
+      let presentToday = 0;
+      let lateToday = 0;
+      const absentNames = [];
+
+      activeEmps.forEach((emp) => {
+        const recs = (map[emp.code] && Array.isArray(map[emp.code].records)) ? map[emp.code].records : [];
+        const todayCheckins = recs.filter((r) => (r.kind || "checkin") === "checkin" && r.date === todayStr);
+        if (todayCheckins.length) {
+          presentToday++;
+          if (todayCheckins.some((r) => r.onTime === false)) lateToday++;
+        } else {
+          absentNames.push(emp.name);
+        }
+      });
+
+      return `ملخص يوم ${todayStr}: حاضر ${presentToday} من ${activeEmps.length} موظف مفعّل، متأخرون اليوم ${lateToday}، غير مسجلين اليوم: ${absentNames.length ? absentNames.join("، ") : "لا يوجد"}.`;
+    }
 
     el("quickDigestBtn").addEventListener("click", () => {
       const emps = Object.values(loadEmployees());
@@ -2458,29 +2758,47 @@
       showToast("تم توليد الملخص السريع", "success");
     });
 
+    el("copyDailyBriefBtn").addEventListener("click", () => {
+      const brief = buildDailyExecutiveBrief();
+      copyTextToClipboard(brief, "تم نسخ ملخص اليوم");
+      showAlert("backupAlert", brief, "success");
+    });
+
     el("runDailyAuditBtn").addEventListener("click", () => {
       const todayStr = new Date().toLocaleDateString("ar-IQ");
+      const schedule = loadSchedule();
+      const alertThreshold = schedule.lateAlertMinutes || 15;
       const activeEmps = Object.values(loadEmployees()).filter((e) => e.status === "active");
       const map = loadAttendanceMap();
       const missingToday = [];
+      const severeLateList = [];
 
       activeEmps.forEach((emp) => {
         const recs = (map[emp.code] && Array.isArray(map[emp.code].records)) ? map[emp.code].records : [];
-        const checkedInToday = recs.some((r) => (r.kind || "checkin") === "checkin" && r.date === todayStr);
-        if (!checkedInToday) {
+        const todayCheckins = recs.filter((r) => (r.kind || "checkin") === "checkin" && r.date === todayStr);
+        if (!todayCheckins.length) {
           missingToday.push(emp.name);
+        } else {
+          const maxLate = Math.max(0, ...todayCheckins.map((r) => Number(r.lateMinutes) || getLateMinutes(r.hhmm, schedule.onTimeCutoff)));
+          if (maxLate >= alertThreshold) {
+            severeLateList.push(`${emp.name} (+${maxLate} د)`);
+          }
         }
       });
 
-      if (missingToday.length) {
-        const msg = `فحص اليوم (${todayStr}): لم يُسجّل حضور بعد لـ ${missingToday.length} موظف (${missingToday.join("، ")}).`;
+      const parts = [];
+      if (missingToday.length) parts.push(`لم يُسجّل حضور اليوم لـ ${missingToday.length} (${missingToday.join("، ")})`);
+      if (severeLateList.length) parts.push(`تأخير متجاوز لحد ${alertThreshold} د: ${severeLateList.join("، ")}`);
+
+      if (parts.length) {
+        const msg = `فحص اليوم (${todayStr}): ${parts.join(" • ")}.`;
         addLog(msg);
-        showToast(`لم يسجّل حضور اليوم: ${missingToday.length} موظف`, "warning");
+        showToast("رُصدت ملاحظات تأخير أو غياب اليوم", "warning");
         showAlert("backupAlert", msg, "warning");
       } else {
-        const msg = `فحص اليوم (${todayStr}): جميع الموظفين المفعّلين سجّلوا حضورهم.`;
+        const msg = `فحص اليوم (${todayStr}): جميع الموظفين المفعّلين ملتزمون ولا توجد حالات متجاوزة لحد التنبيه (${alertThreshold} د).`;
         addLog(msg);
-        showToast("جميع الموظفين المفعّلين مسجّلون اليوم", "success");
+        showToast("الالتزام اليومي ممتاز", "success");
         showAlert("backupAlert", msg, "success");
       }
     });
@@ -2492,11 +2810,7 @@
         showAlert("relayAlert", `تعذر الإرسال لعدم توفر اتصال بالشبكة؛ المتبقي في الطابور ${res.remaining} حدث.`, "warning");
         return;
       }
-      if (res.clearedLocal) {
-        showAlert("relayAlert", "تم تفريغ الطابور المحلي المؤجل بنجاح.", "success");
-        return;
-      }
-      showAlert("relayAlert", `تم إرسال ${res.sent} حدث من الطابور المؤجل والمتبقي ${res.remaining}.`, "success");
+      showAlert("relayAlert", `تمت مزامنة الطابور مع السيرفر المشترك (المتبقي ${res.remaining}).`, "success");
     });
 
     el("healthCheckBtn").addEventListener("click", async () => {
@@ -2629,11 +2943,12 @@
       e.preventDefault();
       const workStart = el("workStartTime").value || "08:30";
       const onTimeCutoff = el("onTimeCutoffTime").value || "09:00";
-      saveSchedule({ workStart, onTimeCutoff });
+      const lateAlertMinutes = Math.max(1, Math.min(240, Number(el("lateAlertMinutesInput").value) || 15));
+      saveSchedule({ workStart, onTimeCutoff, lateAlertMinutes });
       syncScheduleUi();
-      addLog(`تحديث أوقات الحضور من المدير: بداية الدوام ${workStart} والحد الأقصى للالتزام ${onTimeCutoff}`);
-      showToast("تم حفظ أوقات الحضور", "success");
-      showAlert("scheduleAlert", `تم حفظ أوقات الحضور (الالتزام حتى ${onTimeCutoff}).`, "success");
+      addLog(`تحديث أوقات الحضور من المدير: بداية الدوام ${workStart}، الحد ${onTimeCutoff}، تنبيه التأخير بعد ${lateAlertMinutes} د`);
+      showToast("تم حفظ أوقات الحضور والتنبيه", "success");
+      showAlert("scheduleAlert", `تم حفظ أوقات الحضور (الالتزام حتى ${onTimeCutoff} • تنبيه التأخير بعد ${lateAlertMinutes} د).`, "success");
       renderAdminDashboard();
     });
 
@@ -2642,18 +2957,16 @@
       const url = el("relayEndpointInput").value.trim();
       saveRelayUrl(url);
       syncRelayUi();
-      addLog(url ? `ربط سيرفر المزامنة الخارجي: ${url}` : "إلغاء ربط السيرفر الخارجي والاعتماد على المزامنة المحلية");
-      await pushToRemoteRelay("relay_connected");
-      showAlert(
-        "relayAlert",
-        url ? "تم حفظ رابط السيرفر وتفعيل المزامنة معه." : "تم حفظ إعداد المزامنة المحلية النشطة.",
-        "success"
-      );
+      addLog(`تحديث إعداد سيرفر المزامنة المشترك: ${loadRelayUrl()}`);
+      await pushSnapshotToCloud();
+      await pullFromSharedCloud(true);
+      showAlert("relayAlert", "تم حفظ رابط السيرفر ومزامنة البيانات بنجاح.", "success");
     });
 
     el("testServersBtn").addEventListener("click", async () => {
       const t0 = performance.now();
       await flushRelayQueue();
+      await pullFromSharedCloud(true);
       broadcastSync("manual_sync_check");
       renderAdminDashboard();
       const ms = Math.max(1, Math.round(performance.now() - t0));
@@ -2714,6 +3027,45 @@
       `;
     }
 
+    function renderAdminDeptSummary(employees) {
+      const tbody = el("adminDeptSummaryTable");
+      if (!tbody) return;
+      const groups = {};
+      employees.forEach((emp) => {
+        const dept = emp.dept || "عام";
+        if (!groups[dept]) {
+          groups[dept] = { dept, members: 0, totalAtt: 0, onTime: 0, checkouts: 0, hoursSum: 0 };
+        }
+        const st = computeEmployeeStats(emp.code);
+        groups[dept].members += 1;
+        groups[dept].totalAtt += st.total;
+        groups[dept].onTime += st.onTimeCount;
+        groups[dept].checkouts += st.checkoutCount;
+        groups[dept].hoursSum += Number(st.workedHours) || 0;
+      });
+
+      const list = Object.values(groups);
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6">لا توجد أقسام مطابقة حالياً.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list
+        .map(
+          (g) => `
+            <tr>
+              <td><strong>${escapeHtml(g.dept)}</strong></td>
+              <td>${g.members}</td>
+              <td><strong>${g.totalAtt}</strong></td>
+              <td><span class="badge badge-active">${g.onTime}</span></td>
+              <td>${g.checkouts}</td>
+              <td><strong>${g.hoursSum.toFixed(1)} س</strong></td>
+            </tr>
+          `
+        )
+        .join("");
+    }
+
     function renderAdminAttendanceStats(employees) {
       const tbody = el("adminAttendanceStatsTable");
       if (!employees.length) {
@@ -2746,6 +3098,7 @@
     function renderAdminDashboard() {
       syncScheduleUi();
       syncRelayUi();
+      updateCacheStatsMeta();
       const allEmployees = Object.values(loadEmployees());
       const filteredEmployees = allEmployees.filter(matchesSearch);
       const logs = loadLogs();
@@ -2760,6 +3113,7 @@
       el("statTotalEmp").textContent = String(allEmployees.length);
       el("statLogsCount").textContent = String(logs.length);
 
+      renderAdminDeptSummary(filteredEmployees);
       renderAdminAttendanceStats(filteredEmployees);
 
       el("adminPendingTable").innerHTML = pendingList.length
@@ -2872,6 +3226,7 @@
         memoryStore.attendance = null;
         memoryStore.schedule = null;
         memoryStore.logs = null;
+        invalidateL1Cache();
         renderLogs();
         if (activeSession && activeSession.role === "admin") {
           scheduleSmoothUiUpdate(renderAdminDashboard);
@@ -2894,6 +3249,7 @@
         if (ev.key === SCHEDULE_KEY) memoryStore.schedule = null;
         if (ev.key === LOGS_KEY) memoryStore.logs = null;
         if (ev.key === RELAY_QUEUE_KEY) memoryStore.relayQueue = null;
+        invalidateL1Cache();
         renderLogs();
         if (activeSession && activeSession.role === "admin") {
           scheduleSmoothUiUpdate(renderAdminDashboard);
@@ -2928,17 +3284,26 @@
       }
     }
 
+    function startCloudPolling() {
+      if (cloudPollIntervalId) clearInterval(cloudPollIntervalId);
+      cloudPollIntervalId = setInterval(() => {
+        pullFromSharedCloud(false).catch(() => {});
+      }, 6000);
+    }
+
     async function initApp() {
       initAcceleratorWorker();
       updateNetworkUi();
       checkClockIntegrity();
       syncScheduleUi();
       syncRelayUi();
-      flushRelayQueue().catch(() => {});
       setMode("admin");
       renderLogs();
       await seedDefaultYunusAccount();
+      await pullFromSharedCloud(false);
+      await flushRelayQueue().catch(() => {});
       await restoreSavedSessionIfAny();
+      startCloudPolling();
     }
 
     initApp().catch(() => {});

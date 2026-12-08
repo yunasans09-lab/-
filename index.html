@@ -713,7 +713,6 @@
       const digest = await crypto.subtle.digest("SHA-256", enc.encode(text));
       return toHex(digest);
     }
-
     async function deriveAesKey(secret, saltBytes) {
       const baseKey = await crypto.subtle.importKey(
         "raw",

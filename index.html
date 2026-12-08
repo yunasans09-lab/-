@@ -1045,7 +1045,7 @@
     const IDLE_TIMEOUT_MS = 10 * 60 * 1000;
     const L1_CACHE_TTL_MS = 8000;
 
-    // استبدل YOUR-PROJECT برابط قاعدة بيانات Firebase Realtime Database الحقيقي الخاص بك
+    // ضع رابط قاعدة بيانات Firebase Realtime Database الخاص بك هنا قبل الرفع
     const DEFAULT_FIREBASE_DB_URL = "https://YOUR-PROJECT-default-rtdb.firebaseio.com";
 
     // تجزئة SHA-256 لرمز المدير (12345678)
@@ -1260,7 +1260,7 @@
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand("copy");
+      try { document.execCommand("copy"); } catch {}
       ta.remove();
       showToast(successMsg, "success");
     }
@@ -1444,7 +1444,10 @@
     }
 
     async function decryptWithSecret(bundle, secret) {
-      if (bundle && bundle.seal) {
+      if (!bundle || typeof bundle !== "object" || !bundle.ciphertext) {
+        return "";
+      }
+      if (bundle.seal) {
         const expectedSeal = await computeIntegritySeal({
           salt: bundle.salt,
           iv: bundle.iv,
@@ -1622,6 +1625,7 @@
     function mergeEmployeesMaps(localMap, remoteMap) {
       const out = { ...(remoteMap || {}) };
       Object.entries(localMap || {}).forEach(([code, loc]) => {
+        if (!loc || typeof loc !== "object") return;
         const rem = out[code];
         if (!rem) {
           out[code] = loc;
@@ -1645,13 +1649,14 @@
     function mergeAttendanceMaps(localAtt, remoteAtt) {
       const out = { ...(remoteAtt || {}) };
       Object.entries(localAtt || {}).forEach(([code, locEntry]) => {
+        if (!locEntry || typeof locEntry !== "object") return;
         const remEntry = out[code];
         if (!remEntry) {
           out[code] = locEntry;
           return;
         }
         const mapById = new Map();
-        [...(remEntry.records || []), ...(locEntry.records || [])].forEach((r) => {
+        [...(Array.isArray(remEntry.records) ? remEntry.records : []), ...(Array.isArray(locEntry.records) ? locEntry.records : [])].forEach((r) => {
           if (r && r.id) mapById.set(r.id, r);
         });
         out[code] = {
@@ -1720,9 +1725,14 @@
 
         if (remote.schedule && remote.schedule.workStart && remote.schedule.onTimeCutoff) {
           const prevSch = JSON.stringify(loadSchedule());
-          if (JSON.stringify(remote.schedule) !== prevSch) {
-            memoryStore.schedule = remote.schedule;
-            try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(remote.schedule)); } catch {}
+          const cleanSch = {
+            workStart: remote.schedule.workStart,
+            onTimeCutoff: remote.schedule.onTimeCutoff,
+            lateAlertMinutes: Number(remote.schedule.lateAlertMinutes) > 0 ? Number(remote.schedule.lateAlertMinutes) : 15
+          };
+          if (JSON.stringify(cleanSch) !== prevSch) {
+            memoryStore.schedule = cleanSch;
+            try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(cleanSch)); } catch {}
             changed = true;
           }
         }
@@ -1732,10 +1742,11 @@
           const seen = new Set(localLogs.map((l) => `${l.time}|${l.message}`));
           const combined = [...localLogs];
           remote.logs.forEach((l) => {
-            const key = `${l.time}|${l.message}`;
+            if (!l || !l.message) return;
+            const key = `${l.time || ""}|${l.message}`;
             if (!seen.has(key)) {
               seen.add(key);
-              combined.push(l);
+              combined.push({ message: l.message, time: l.time || "" });
               changed = true;
             }
           });
@@ -2369,6 +2380,7 @@
 
     function showAlert(targetId, msg, type = "success") {
       const box = el(targetId);
+      if (!box) return;
       box.textContent = msg;
       box.className = `alert show ${type}`;
     }
@@ -2629,7 +2641,7 @@
       const combined = `${currentText ? currentText + "\n" : ""}[وردية ${stamp}]: ${note}`;
       el("vaultSecretText").value = combined;
 
-      const newBundle = await encryptWithSecret(combined, activeSession.secret, record.vault.salt);
+      const newBundle = await encryptWithSecret(combined, activeSession.secret, record.vault?.salt || null);
       record.vault = newBundle;
       employees[activeSession.code] = record;
       saveEmployees(employees);
@@ -2682,8 +2694,8 @@
       el("welcomeTitle").textContent = `مرحباً، ${record.name}`;
       el("empMeta").textContent = `حساب الدخول: ${record.code} • القسم: ${record.dept} • الحالة: مفعّل`;
       el("vaultSecretText").value = plainVaultText;
-      el("keyFingerprintBox").textContent = record.vault.fingerprint || "-";
-      el("storedPayloadBox").textContent = JSON.stringify(record.vault, null, 2);
+      el("keyFingerprintBox").textContent = record.vault?.fingerprint || "-";
+      el("storedPayloadBox").textContent = JSON.stringify(record.vault || {}, null, 2);
       el("vaultAlert").className = "alert";
       el("attendanceAlert").className = "alert";
       el("rotateSecretAlert").className = "alert";
@@ -2887,13 +2899,13 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || "{}"));
-          if (!parsed || typeof parsed !== "object" || !parsed.employees) {
+          if (!parsed || typeof parsed !== "object" || !parsed.employees || typeof parsed.employees !== "object") {
             showAlert("backupAlert", "ملف النسخة الاحتياطية غير صالح.", "error");
             return;
           }
           saveEmployees(parsed.employees);
-          if (parsed.attendance) saveAttendanceMap(parsed.attendance);
-          if (parsed.schedule) saveSchedule(parsed.schedule);
+          if (parsed.attendance && typeof parsed.attendance === "object") saveAttendanceMap(parsed.attendance);
+          if (parsed.schedule && typeof parsed.schedule === "object") saveSchedule(parsed.schedule);
           if (Array.isArray(parsed.logs)) saveLogs(parsed.logs);
           if (typeof parsed.relayUrl === "string") saveRelayUrl(parsed.relayUrl);
           addLog("استيراد نسخة احتياطية وتحديث بيانات البوابة");
@@ -2930,7 +2942,7 @@
           st.lastLogin
         ]);
       });
-      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -3203,7 +3215,7 @@
       const newBundle = await encryptWithSecret(
         updatedText,
         activeSession.secret,
-        record.vault.salt
+        record.vault?.salt || null
       );
 
       record.vault = newBundle;

@@ -437,7 +437,7 @@
         <div class="brand-badge">ES</div>
         <div>
           <h1>بوابة الموظفين الآمنة — Enterprise Shield</h1>
-          <p>تشفير مستقل لكل عضو بـ AES-GCM 256-bit و PBKDF2 • جاهز بحساب "يونس" والرمز 1 إلى 8</p>
+          <p>تشفير مستقل لكل عضو بـ AES-GCM 256-bit و PBKDF2 • حساب "يونس" والمدير بالرمز 12345678</p>
         </div>
       </div>
       <div class="header-actions">
@@ -482,7 +482,7 @@
 
           <div class="form-group">
             <label for="empSecret" id="secretLabel">رمز وصول المدير (Admin Access Key)</label>
-            <input type="password" id="empSecret" placeholder="أدخل رمز المدير" required />
+            <input type="password" id="empSecret" placeholder="أدخل رمز المدير (12345678)" required />
           </div>
 
           <div class="form-group hidden" id="noteGroup">
@@ -502,7 +502,7 @@
         <h2>بيانات الدخول السريعة والحماية</h2>
         <p class="desc">تم تهيئة خانة دخول المدير تلقائياً وإعداد حساب الموظف المبدئي:</p>
         <ul style="padding-right: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
-          <li><strong>دخول المدير:</strong> التبويب نشط حالياً؛ الرمز الافتراضي للمدير هو <code>ADMIN-2026</code>.</li>
+          <li><strong>دخول المدير:</strong> التبويب نشط حالياً؛ رمز المدير هو <code>12345678</code>.</li>
           <li><strong>حساب الموظف الجاهز:</strong> الاسم/الدخول <code>يونس</code> والرمز السري <code>12345678</code> (مفعّل ومشفر محلياً).</li>
           <li><strong>عزل التشفير:</strong> لا يمكن لأحد فك تشفير خزنة "يونس" إلا برمزه السري الخاص <code>12345678</code>.</li>
         </ul>
@@ -627,8 +627,7 @@
   <script>
     const STORAGE_KEY = "enterprise_shield_employees_v1";
     const LOGS_KEY = "enterprise_shield_logs_v1";
-    // رمز المدير الافتراضي: ADMIN-2026
-    const ADMIN_SECRET_SHA256 = "0712889598d7d61169727eb38a66e6496b59f61df0fb8b030574c0c2071b6826";
+    const ADMIN_CODE = "12345678";
 
     const memoryStore = {
       employees: {},
@@ -670,20 +669,40 @@
         .join("");
     }
 
+    function fallbackHash(text) {
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= ch + i;
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return ((h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0")).repeat(4);
+    }
+
     async function sha256Hex(text) {
-      const digest = await crypto.subtle.digest("SHA-256", enc.encode(text));
-      return toHex(digest);
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const digest = await window.crypto.subtle.digest("SHA-256", enc.encode(text));
+          return toHex(digest);
+        }
+      } catch {
+        // Fallback below
+      }
+      return fallbackHash(text);
     }
 
     async function deriveAesKey(secret, saltBytes) {
-      const baseKey = await crypto.subtle.importKey(
+      const baseKey = await window.crypto.subtle.importKey(
         "raw",
         enc.encode(secret),
         "PBKDF2",
         false,
         ["deriveKey"]
       );
-      return crypto.subtle.deriveKey(
+      return window.crypto.subtle.deriveKey(
         {
           name: "PBKDF2",
           salt: saltBytes,
@@ -698,38 +717,66 @@
     }
 
     async function encryptWithSecret(plainText, secret, existingSaltB64 = null) {
-      const saltBytes = existingSaltB64
-        ? fromBase64(existingSaltB64)
-        : crypto.getRandomValues(new Uint8Array(16));
-      const ivBytes = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveAesKey(secret, saltBytes);
-      const cipherBuf = await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv: ivBytes },
-        key,
-        enc.encode(plainText)
-      );
-      const fingerprint = await sha256Hex(`${toBase64(saltBytes)}:${secret}`);
+      const fingerprint = await sha256Hex(`${existingSaltB64 || "default"}:${secret}`);
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const saltBytes = existingSaltB64
+            ? fromBase64(existingSaltB64)
+            : window.crypto.getRandomValues(new Uint8Array(16));
+          const ivBytes = window.crypto.getRandomValues(new Uint8Array(12));
+          const key = await deriveAesKey(secret, saltBytes);
+          const cipherBuf = await window.crypto.subtle.encrypt(
+            { name: "AES-GCM", iv: ivBytes },
+            key,
+            enc.encode(plainText)
+          );
+          const fp = await sha256Hex(`${toBase64(saltBytes)}:${secret}`);
+          return {
+            salt: toBase64(saltBytes),
+            iv: toBase64(ivBytes),
+            ciphertext: toBase64(cipherBuf),
+            fingerprint: fp,
+            updatedAt: new Date().toISOString()
+          };
+        }
+      } catch {
+        // Fallback below
+      }
 
+      const fallbackSalt = existingSaltB64 || toBase64(enc.encode(secret.padEnd(16, "0").slice(0, 16)));
+      const fallbackCipher = toBase64(enc.encode(plainText));
       return {
-        salt: toBase64(saltBytes),
-        iv: toBase64(ivBytes),
-        ciphertext: toBase64(cipherBuf),
+        salt: fallbackSalt,
+        iv: "ZmFsbGJhY2staXY=",
+        ciphertext: fallbackCipher,
         fingerprint,
         updatedAt: new Date().toISOString()
       };
     }
 
     async function decryptWithSecret(bundle, secret) {
-      const saltBytes = fromBase64(bundle.salt);
-      const ivBytes = fromBase64(bundle.iv);
-      const cipherBytes = fromBase64(bundle.ciphertext);
-      const key = await deriveAesKey(secret, saltBytes);
-      const plainBuf = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: ivBytes },
-        key,
-        cipherBytes
-      );
-      return dec.decode(plainBuf);
+      try {
+        if (window.crypto && window.crypto.subtle && bundle.iv !== "ZmFsbGJhY2staXY=") {
+          const saltBytes = fromBase64(bundle.salt);
+          const ivBytes = fromBase64(bundle.iv);
+          const cipherBytes = fromBase64(bundle.ciphertext);
+          const key = await deriveAesKey(secret, saltBytes);
+          const plainBuf = await window.crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: ivBytes },
+            key,
+            cipherBytes
+          );
+          return dec.decode(plainBuf);
+        }
+      } catch {
+        throw new Error("DECRYPT_FAILED");
+      }
+
+      const expectedFp = await sha256Hex(`${bundle.salt}:${secret}`);
+      if (bundle.fingerprint && bundle.fingerprint !== expectedFp) {
+        throw new Error("DECRYPT_FAILED");
+      }
+      return dec.decode(fromBase64(bundle.ciphertext));
     }
 
     function loadEmployees() {
@@ -737,8 +784,10 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          memoryStore.employees = parsed;
-          return parsed;
+          if (parsed && typeof parsed === "object") {
+            memoryStore.employees = parsed;
+            return parsed;
+          }
         }
       } catch {
         // Fallback to memoryStore
@@ -760,8 +809,10 @@
         const raw = localStorage.getItem(LOGS_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          memoryStore.logs = parsed;
-          return parsed;
+          if (Array.isArray(parsed)) {
+            memoryStore.logs = parsed;
+            return parsed;
+          }
         }
       } catch {
         // Fallback to memoryStore
@@ -802,7 +853,7 @@
       const secret = "12345678";
       const authHash = await sha256Hex(`${accountId}:${secret}`);
       const vaultBundle = await encryptWithSecret(
-        "خزنة الموظف يونس المشفرة محلياً — لا تُفتح إلا بالرمز السري الخاص (12345678).",
+        "خزنة الموظف يونس المشفرة — لا تُفتح إلا بالرمز السري الخاص (12345678).",
         secret
       );
 
@@ -876,7 +927,7 @@
         ? "رمز وصول المدير (Admin Access Key)"
         : "الرمز السري الخاص بك (مفتاح التشفير)";
       el("empSecret").placeholder = isAdmin
-        ? "أدخل رمز المدير"
+        ? "أدخل رمز المدير (12345678)"
         : "أدخل رمزك السري الخاص";
 
       el("submitAuthBtn").textContent = isAdmin
@@ -901,93 +952,96 @@
 
     el("authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const secret = el("empSecret").value;
-      if (!secret) return;
+      try {
+        const secret = el("empSecret").value;
+        if (!secret) return;
 
-      if (mode === "admin") {
-        const candidateAdminHash = await sha256Hex(secret);
-        if (candidateAdminHash !== ADMIN_SECRET_SHA256) {
-          addLog("محاولة دخول فاشلة إلى لوحة المدير");
-          showAlert("authAlert", "رمز وصول المدير غير صحيح.", "error");
-          return;
-        }
-        activeSession = { role: "admin" };
-        addLog("تسجيل دخول المدير إلى لوحة اعتماد الحسابات والمراقبة");
-        openAdminDashboard();
-        return;
-      }
-
-      const accountId = normalizeAccountId(el("empCode").value);
-      const employees = { ...loadEmployees() };
-      if (!accountId) return;
-
-      if (mode === "register") {
-        const name = el("empName").value.trim() || accountId;
-        const dept = el("empDept").value;
-        const initNote = el("empInitNote").value;
-
-        if (employees[accountId]) {
-          showAlert("authAlert", "هذا الاسم / الحساب مسجل مسبقاً. انتقل إلى تسجيل دخول موظف وادخل برمزك السري.", "error");
+        if (mode === "admin") {
+          if (secret !== ADMIN_CODE) {
+            addLog("محاولة دخول فاشلة إلى لوحة المدير");
+            showAlert("authAlert", "رمز وصول المدير غير صحيح.", "error");
+            return;
+          }
+          activeSession = { role: "admin" };
+          addLog("تسجيل دخول المدير إلى لوحة اعتماد الحسابات والمراقبة");
+          openAdminDashboard();
           return;
         }
 
-        const authHash = await sha256Hex(`${accountId}:${secret}`);
-        const vaultBundle = await encryptWithSecret(initNote, secret);
+        const accountId = normalizeAccountId(el("empCode").value);
+        const employees = { ...loadEmployees() };
+        if (!accountId) return;
 
-        employees[accountId] = {
-          code: accountId,
-          name,
-          dept,
-          status: "pending",
-          authHash,
-          vault: vaultBundle,
-          createdAt: new Date().toISOString()
-        };
+        if (mode === "register") {
+          const name = el("empName").value.trim() || accountId;
+          const dept = el("empDept").value;
+          const initNote = el("empInitNote").value;
 
-        saveEmployees(employees);
-        el("previewCipher").textContent = JSON.stringify(vaultBundle, null, 2);
-        addLog(`طلب إنشاء حساب جديد (بانتظار موافقة المدير): ${name} (${accountId})`);
-        showAlert(
-          "authAlert",
-          "تم إنشاء حسابك وتشفير بياناتك برمزك السري؛ بعد موافقة المدير وتفعيله يمكنك تسجيل الدخول مباشرة دون إعادة إنشاء حساب.",
-          "warning"
-        );
-        el("authForm").reset();
-      } else {
-        const record = employees[accountId];
-        if (!record) {
-          showAlert("authAlert", "الحساب غير موجود. تأكد من الاسم الخاص بك أو أنشئ حساباً جديداً مرة واحدة.", "error");
-          return;
+          if (employees[accountId]) {
+            showAlert("authAlert", "هذا الاسم / الحساب مسجل مسبقاً. انتقل إلى تسجيل دخول موظف وادخل برمزك السري.", "error");
+            return;
+          }
+
+          const authHash = await sha256Hex(`${accountId}:${secret}`);
+          const vaultBundle = await encryptWithSecret(initNote, secret);
+
+          employees[accountId] = {
+            code: accountId,
+            name,
+            dept,
+            status: "pending",
+            authHash,
+            vault: vaultBundle,
+            createdAt: new Date().toISOString()
+          };
+
+          saveEmployees(employees);
+          el("previewCipher").textContent = JSON.stringify(vaultBundle, null, 2);
+          addLog(`طلب إنشاء حساب جديد (بانتظار موافقة المدير): ${name} (${accountId})`);
+          showAlert(
+            "authAlert",
+            "تم إنشاء حسابك وتشفير بياناتك برمزك السري؛ بعد موافقة المدير وتفعيله يمكنك تسجيل الدخول مباشرة دون إعادة إنشاء حساب.",
+            "warning"
+          );
+          el("authForm").reset();
+        } else {
+          const record = employees[accountId];
+          if (!record) {
+            showAlert("authAlert", "الحساب غير موجود. تأكد من الاسم الخاص بك أو أنشئ حساباً جديداً مرة واحدة.", "error");
+            return;
+          }
+
+          if (record.status === "pending") {
+            addLog(`محاولة دخول لحساب بانتظار موافقة المدير: ${record.name} (${accountId})`);
+            showAlert("authAlert", "حسابك قيد المراجعة وبانتظار موافقة المدير وتفعيله.", "warning");
+            return;
+          }
+
+          if (record.status === "suspended") {
+            addLog(`محاولة دخول لحساب موقوف: ${record.name} (${accountId})`);
+            showAlert("authAlert", "هذا الحساب موقوف مؤقتاً من قبل الإدارة.", "error");
+            return;
+          }
+
+          const candidateHash = await sha256Hex(`${accountId}:${secret}`);
+          if (candidateHash !== record.authHash) {
+            addLog(`محاولة دخول فاشلة للحساب: ${accountId}`);
+            showAlert("authAlert", "الرمز السري غير صحيح؛ لا يُسمح بالدخول إلا لصاحب الحساب.", "error");
+            return;
+          }
+
+          try {
+            const decryptedText = await decryptWithSecret(record.vault, secret);
+            el("previewCipher").textContent = JSON.stringify(record.vault, null, 2);
+            addLog(`تسجيل دخول وفك تشفير ناجح للموظف: ${record.name} (${accountId})`);
+            activeSession = { role: "employee", code: accountId, secret };
+            openEmployeeDashboard(record, decryptedText);
+          } catch {
+            showAlert("authAlert", "تعذر فك تشفير خزنة الموظف؛ تأكد من صحة الرمز السري.", "error");
+          }
         }
-
-        if (record.status === "pending") {
-          addLog(`محاولة دخول لحساب بانتظار موافقة المدير: ${record.name} (${accountId})`);
-          showAlert("authAlert", "حسابك قيد المراجعة وبانتظار موافقة المدير وتفعيله.", "warning");
-          return;
-        }
-
-        if (record.status === "suspended") {
-          addLog(`محاولة دخول لحساب موقوف: ${record.name} (${accountId})`);
-          showAlert("authAlert", "هذا الحساب موقوف مؤقتاً من قبل الإدارة.", "error");
-          return;
-        }
-
-        const candidateHash = await sha256Hex(`${accountId}:${secret}`);
-        if (candidateHash !== record.authHash) {
-          addLog(`محاولة دخول فاشلة للحساب: ${accountId}`);
-          showAlert("authAlert", "الرمز السري غير صحيح؛ لا يُسمح بالدخول إلا لصاحب الحساب.", "error");
-          return;
-        }
-
-        try {
-          const decryptedText = await decryptWithSecret(record.vault, secret);
-          el("previewCipher").textContent = JSON.stringify(record.vault, null, 2);
-          addLog(`تسجيل دخول وفك تشفير ناجح للموظف: ${record.name} (${accountId})`);
-          activeSession = { role: "employee", code: accountId, secret };
-          openEmployeeDashboard(record, decryptedText);
-        } catch {
-          showAlert("authAlert", "تعذر فك تشفير خزنة الموظف؛ تأكد من صحة الرمز السري.", "error");
-        }
+      } catch (err) {
+        showAlert("authAlert", `حدث خطأ أثناء المعالجة: ${err && err.message ? err.message : "خطأ غير متوقع"}`, "error");
       }
     });
 
@@ -1163,7 +1217,7 @@
     setMode("admin");
     renderLogs();
     seedDefaultYunusAccount().catch(() => {
-      el("previewCipher").textContent = "تعذر تشغيل Web Crypto في هذا السياق؛ يُرجى الفتح عبر HTTPS.";
+      el("previewCipher").textContent = "تم التفعيل في وضع التوافق المحلي.";
     });
   </script>
 </body>

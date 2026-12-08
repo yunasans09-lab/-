@@ -1045,9 +1045,8 @@
     const IDLE_TIMEOUT_MS = 10 * 60 * 1000;
     const L1_CACHE_TTL_MS = 8000;
 
-    // يمكنك وضع رابط قاعدة بيانات Firebase Realtime Database هنا مباشرة
-    // مثال: "https://your-project-default-rtdb.firebaseio.com"
-    const DEFAULT_FIREBASE_DB_URL = "";
+    // استبدل YOUR-PROJECT برابط قاعدة بيانات Firebase Realtime Database الحقيقي الخاص بك
+    const DEFAULT_FIREBASE_DB_URL = "https://YOUR-PROJECT-default-rtdb.firebaseio.com";
 
     // تجزئة SHA-256 لرمز المدير (12345678)
     const ADMIN_HASH_HEX = "ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f";
@@ -1093,6 +1092,7 @@
     function normalizeFirebaseBaseUrl(rawUrl) {
       const trimmed = String(rawUrl || "").trim().replace(/\/+$/, "");
       if (!trimmed) return "";
+      if (trimmed.includes("YOUR-PROJECT")) return "";
       return trimmed.replace(/\/enterprise_shield_portal$/i, "");
     }
 
@@ -2471,7 +2471,6 @@
         const accountId = normalizeAccountId(el("empCode").value);
         if (!accountId) return;
 
-        // سحب أحدث حالة من Firebase قبل التحقق أو إنشاء الحساب
         await pullFromFirebase(false);
         const employees = { ...loadEmployees() };
 
@@ -2506,7 +2505,7 @@
             "authAlert",
             synced
               ? "تم إرسال طلب الحساب إلى Firebase بنجاح؛ سيظهر الآن لدى المدير ليوافق عليه ويفعّله."
-              : "تم حفظ الطلب محلياً؛ اربط رابط Firebase في لوحة المدير لمزامنته بين الأجهزة.",
+              : "تم حفظ الطلب محلياً؛ اربط رابط Firebase الحقيقي في لوحة المدير لمزامنته بين الأجهزة.",
             "warning"
           );
           el("empName").value = "";
@@ -2712,7 +2711,7 @@
         "backupAlert",
         getFirebasePortalEndpoint()
           ? "تمت مزامنة الحسابات والطلبات مع Firebase Realtime Database."
-          : "يرجى إدخال رابط Firebase Realtime Database في قسم شبكة السيرفرات أولاً.",
+          : "يرجى استبدال YOUR-PROJECT برابط Firebase الحقيقي في الكود أو إدخاله في قسم شبكة السيرفرات.",
         getFirebasePortalEndpoint() ? "success" : "warning"
       );
     });
@@ -2987,7 +2986,7 @@
           ok ? "success" : "warning"
         );
       } else {
-        showAlert("relayAlert", "تم حفظ إعداد المزامنة المحلية.", "success");
+        showAlert("relayAlert", "أدخل رابط Firebase الحقيقي (بدون YOUR-PROJECT) لحفظ المزامنة السحابية.", "warning");
       }
     });
 

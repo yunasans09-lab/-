@@ -1089,6 +1089,40 @@
     const enc = new TextEncoder();
     const dec = new TextDecoder();
 
+    // إيعاز صوتي عند الدخول إلى صفحة المدير (Web Audio API)
+    function playAdminEntryChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        const notes = [523.25, 659.25, 783.99]; // C5 -> E5 -> G5
+        const startAt = ctx.currentTime + 0.02;
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, startAt + idx * 0.11);
+
+          gain.gain.setValueAtTime(0.0001, startAt + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.12, startAt + idx * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + idx * 0.11 + 0.24);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startAt + idx * 0.11);
+          osc.stop(startAt + idx * 0.11 + 0.26);
+        });
+        setTimeout(() => {
+          ctx.close().catch(() => {});
+        }, 900);
+      } catch {
+        // تجاهل إذا منع المتصفح الصوت
+      }
+    }
+
     function normalizeFirebaseBaseUrl(rawUrl) {
       const trimmed = String(rawUrl || "").trim().replace(/\/+$/, "");
       if (!trimmed) return "";
@@ -2475,7 +2509,7 @@
               : "تسجيل دخول المدير إلى لوحة اعتماد الحسابات وإعداد أوقات الحضور"
           );
           showToast("تم الدخول إلى لوحة مراقبة المدير", "success");
-          openAdminDashboard();
+          openAdminDashboard(true);
           pullFromFirebase(true).catch(() => {});
           return;
         }
@@ -2705,12 +2739,15 @@
       resetIdleLockTimer();
     }
 
-    function openAdminDashboard() {
+    function openAdminDashboard(playSound = false) {
       el("authSection").classList.add("hidden");
       el("dashboardSection").classList.add("hidden");
       el("adminSection").classList.remove("hidden");
       el("instantLockBtn").classList.remove("hidden");
       el("logoutBtn").classList.remove("hidden");
+      if (playSound) {
+        playAdminEntryChime();
+      }
       renderAdminDashboard();
       resetIdleLockTimer();
     }
@@ -3305,7 +3342,7 @@
 
       if (saved.role === "admin") {
         activeSession = { role: "admin", recoveryMode: !!saved.recoveryMode };
-        openAdminDashboard();
+        openAdminDashboard(false);
         return;
       }
 

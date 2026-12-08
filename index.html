@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة الموظفين الآمنة | Enterprise Shield</title>
+  <title>بوابة الموظفين الآمنة | Enterprise Shield & QR Attendance</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -49,7 +49,7 @@
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
     }
 
@@ -187,7 +187,7 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 14px;
       margin-bottom: 18px;
     }
@@ -253,6 +253,13 @@
 
     .form-group {
       margin-bottom: 14px;
+    }
+
+    .inline-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      align-items: end;
     }
 
     label {
@@ -349,12 +356,39 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .qr-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .qr-details {
+      flex: 1;
+      min-width: 240px;
+    }
+
     .logs-list {
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 280px;
+      max-height: 260px;
       overflow-y: auto;
     }
 
@@ -382,7 +416,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
     th, td {
@@ -437,13 +471,16 @@
         <div class="brand-badge">ES</div>
         <div>
           <h1>بوابة الموظفين الآمنة — Enterprise Shield</h1>
-          <p>تشفير مستقل لكل عضو بـ AES-GCM 256-bit و PBKDF2 • حساب "يونس" والمدير بالرمز 12345678</p>
+          <p>تشفير مستقل لكل عضو + باركود ثابت (QR) لتسجيل الحضور + إحصائيات الالتزام بالوقت</p>
         </div>
       </div>
       <div class="header-actions">
         <span class="status-pill">
           <span class="dot"></span>
           <span id="cryptoStatus">Web Crypto نشط • جاهز</span>
+        </span>
+        <span class="status-pill">
+          <span id="scheduleBadge">الوقت المحدد: 08:30 - 09:00</span>
         </span>
         <button type="button" class="btn-secondary" id="themeToggle">الوضع النهاري</button>
         <button type="button" class="btn-danger hidden" id="logoutBtn">تسجيل الخروج</button>
@@ -499,12 +536,12 @@
       </div>
 
       <div class="card">
-        <h2>بيانات الدخول السريعة والحماية</h2>
-        <p class="desc">تم تهيئة خانة دخول المدير تلقائياً وإعداد حساب الموظف المبدئي:</p>
+        <h2>بيانات الدخول والحضور بالباركود الثابت</h2>
+        <p class="desc">تمت تهيئة دخول المدير تلقائياً وإعداد حساب الموظف المبدئي ونظام الحضور:</p>
         <ul style="padding-right: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
-          <li><strong>دخول المدير:</strong> التبويب نشط حالياً؛ رمز المدير هو <code>12345678</code>.</li>
+          <li><strong>دخول المدير:</strong> التبويب نشط حالياً؛ رمز المدير هو <code>12345678</code> ويمكن منه تحديد وقت الدوام والحد الأقصى للحضور في الوقت المحدد.</li>
           <li><strong>حساب الموظف الجاهز:</strong> الاسم/الدخول <code>يونس</code> والرمز السري <code>12345678</code> (مفعّل ومشفر محلياً).</li>
-          <li><strong>عزل التشفير:</strong> لا يمكن لأحد فك تشفير خزنة "يونس" إلا برمزه السري الخاص <code>12345678</code>.</li>
+          <li><strong>باركود حضور ثابت (Static QR):</strong> بعد دخول الموظف المفعّل يظهر باركود ثابت لتسجيل الحضور وحفظه تلقائياً ضمن الإحصائيات.</li>
         </ul>
 
         <div style="margin-top: 16px;">
@@ -516,6 +553,49 @@
 
     <!-- لوحة الموظف بعد الدخول -->
     <section id="dashboardSection" class="hidden">
+      <!-- قسم الباركود الثابت لتسجيل الحضور وإحصائيات الموظف -->
+      <div class="card">
+        <div class="vault-header">
+          <div>
+            <h2>باركود الحضور الثابت (Static QR) وإحصائياتك</h2>
+            <p class="desc" id="scheduleInfoEmp" style="margin-bottom: 0;"></p>
+          </div>
+          <button type="button" class="btn-success" id="scanStaticQrBtn">تسجيل الحضور عبر الباركود الثابت</button>
+        </div>
+
+        <div class="qr-panel">
+          <div class="qr-frame" id="staticQrContainer" title="باركود الحضور الثابت"></div>
+          <div class="qr-details">
+            <strong style="font-size: 0.92rem;">رمز الباركود الثابت المعتمد (Static Attendance QR):</strong>
+            <div class="mono-box" id="staticQrPayload">-</div>
+            <div id="attendanceAlert" class="alert"></div>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="margin-bottom: 14px;">
+          <div class="stat-box">
+            <div class="stat-label">إجمالي أيام الحضور</div>
+            <div class="stat-value" id="empTotalAtt">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">الحضور في الوقت المحدد</div>
+            <div class="stat-value" id="empOnTimeAtt">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">حضور متأخر عن الوقت</div>
+            <div class="stat-value" id="empLateAtt">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">نسبة الالتزام بالوقت</div>
+            <div class="stat-value" id="empPunctualityRate">0%</div>
+          </div>
+        </div>
+
+        <h3 style="font-size: 0.96rem; margin-bottom: 8px;">سجل الحضور وتسجيل الدخول الخاص بك</h3>
+        <ul class="logs-list" id="employeeAttendanceList"></ul>
+      </div>
+
+      <!-- خزنة الموظف المشفرة -->
       <div class="card">
         <div class="vault-header">
           <div>
@@ -546,13 +626,61 @@
 
       <div class="card">
         <h2>سجل النشاط الأمني</h2>
-        <p class="desc">توثيق عمليات الإنشاء، الاعتماد، فك التشفير، وتحديث الخزنة المشفرة.</p>
+        <p class="desc">توثيق عمليات الدخول، تسجيل الحضور، وتحديث الخزنة المشفرة.</p>
         <ul class="logs-list" id="employeeLogsList"></ul>
       </div>
     </section>
 
     <!-- لوحة مراقبة المدير -->
     <section id="adminSection" class="hidden">
+      <!-- إعداد أوقات الدوام والحضور في الوقت المحدد -->
+      <div class="card">
+        <div class="vault-header">
+          <div>
+            <h2>إعداد أوقات الحضور المحددة من لوحة المدير</h2>
+            <p class="desc" style="margin-bottom: 0;">يُحسب حضور الموظف ضمن «الوقت المحدد» إذا سجل حضوره قبل أو عند وقت الحد الأقصى المعتمد.</p>
+          </div>
+          <span class="badge badge-active" id="adminScheduleStatus">مفعّل</span>
+        </div>
+
+        <form id="scheduleForm" class="inline-fields">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="workStartTime">بداية الدوام الرسمي</label>
+            <input type="time" id="workStartTime" required />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="onTimeCutoffTime">آخر وقت للحضور في الوقت المحدد</label>
+            <input type="time" id="onTimeCutoffTime" required />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <button type="submit" class="btn-primary" style="width: 100%;">حفظ أوقات الحضور</button>
+          </div>
+        </form>
+        <div id="scheduleAlert" class="alert"></div>
+      </div>
+
+      <!-- قائمة إحصائية لكل موظف مسجل حضور في الوقت المحدد -->
+      <div class="card">
+        <h2>القائمة الإحصائية لحضور الموظفين في الوقت المحدد</h2>
+        <p class="desc">إحصائيات شاملة لكل موظف بناءً على أوقات الحضور المحددة من قِبل المدير.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الموظف</th>
+                <th>إجمالي الحضور</th>
+                <th>في الوقت المحدد</th>
+                <th>متأخر</th>
+                <th>نسبة الالتزام</th>
+                <th>آخر حضور وتسجيل دخول</th>
+              </tr>
+            </thead>
+            <tbody id="adminAttendanceStatsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- إدارة الحسابات والاعتماد -->
       <div class="card">
         <div class="vault-header">
           <div>
@@ -618,7 +746,7 @@
 
       <div class="card">
         <h2>سجل النشاط الأمني الكامل</h2>
-        <p class="desc">مراقبة طلبات التسجيل، موافقات المدير، محاولات الدخول، وتحديثات الخزنة.</p>
+        <p class="desc">مراقبة تسجيل الدخول، تسجيل الحضور بالباركود، موافقات المدير، وتحديثات الخزنة.</p>
         <ul class="logs-list" id="adminLogsList"></ul>
       </div>
     </section>
@@ -627,11 +755,19 @@
   <script>
     const STORAGE_KEY = "enterprise_shield_employees_v1";
     const LOGS_KEY = "enterprise_shield_logs_v1";
+    const SCHEDULE_KEY = "enterprise_shield_schedule_v1";
+    const ATTENDANCE_KEY = "enterprise_shield_attendance_v1";
     const ADMIN_CODE = "12345678";
+    const STATIC_QR_TOKEN = "ENTERPRISE-SHIELD-STATIC-ATTENDANCE-QR-V1";
 
     const memoryStore = {
       employees: {},
-      logs: []
+      logs: [],
+      schedule: {
+        workStart: "08:30",
+        onTimeCutoff: "09:00"
+      },
+      attendance: {}
     };
 
     let mode = "admin";
@@ -829,13 +965,196 @@
       }
     }
 
+    function loadSchedule() {
+      try {
+        const raw = localStorage.getItem(SCHEDULE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.workStart && parsed.onTimeCutoff) {
+            memoryStore.schedule = parsed;
+            return parsed;
+          }
+        }
+      } catch {
+        // Fallback to memoryStore
+      }
+      return memoryStore.schedule;
+    }
+
+    function saveSchedule(scheduleObj) {
+      memoryStore.schedule = scheduleObj;
+      try {
+        localStorage.setItem(SCHEDULE_KEY, JSON.stringify(scheduleObj));
+      } catch {
+        // Fallback to memoryStore
+      }
+    }
+
+    function loadAttendanceMap() {
+      try {
+        const raw = localStorage.getItem(ATTENDANCE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            memoryStore.attendance = parsed;
+            return parsed;
+          }
+        }
+      } catch {
+        // Fallback to memoryStore
+      }
+      return memoryStore.attendance;
+    }
+
+    function saveAttendanceMap(map) {
+      memoryStore.attendance = map;
+      try {
+        localStorage.setItem(ATTENDANCE_KEY, JSON.stringify(map));
+      } catch {
+        // Fallback to memoryStore
+      }
+    }
+
+    function getCurrentHhMm(dateObj = new Date()) {
+      const h = String(dateObj.getHours()).padStart(2, "0");
+      const m = String(dateObj.getMinutes()).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    function isOnTime(hhmm, cutoffHhMm) {
+      return String(hhmm) <= String(cutoffHhMm || "09:00");
+    }
+
+    function recordLoginEvent(accountId) {
+      const map = { ...loadAttendanceMap() };
+      const current = map[accountId] || { records: [], lastLogin: null };
+      const now = new Date();
+      current.lastLogin = `${now.toLocaleDateString("ar-IQ")} - ${now.toLocaleTimeString("ar-IQ", { hour12: true })}`;
+      map[accountId] = current;
+      saveAttendanceMap(map);
+    }
+
+    function recordQrAttendance(accountId) {
+      const schedule = loadSchedule();
+      const map = { ...loadAttendanceMap() };
+      const current = map[accountId] || { records: [], lastLogin: null };
+      const now = new Date();
+      const timeHhMm = getCurrentHhMm(now);
+      const onTime = isOnTime(timeHhMm, schedule.onTimeCutoff);
+      const dateStr = now.toLocaleDateString("ar-IQ");
+      const timeStr = now.toLocaleTimeString("ar-IQ", { hour12: true });
+
+      const entry = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        date: dateStr,
+        time: timeStr,
+        hhmm: timeHhMm,
+        cutoff: schedule.onTimeCutoff,
+        onTime,
+        method: "باركود ثابت (QR)"
+      };
+
+      current.records = [entry, ...(current.records || [])].slice(0, 100);
+      map[accountId] = current;
+      saveAttendanceMap(map);
+      return entry;
+    }
+
+    function computeEmployeeStats(accountId) {
+      const schedule = loadSchedule();
+      const map = loadAttendanceMap();
+      const item = map[accountId] || { records: [], lastLogin: null };
+      const records = Array.isArray(item.records) ? item.records : [];
+      const total = records.length;
+      const onTimeCount = records.filter((r) =>
+        typeof r.onTime === "boolean" ? r.onTime : isOnTime(r.hhmm, schedule.onTimeCutoff)
+      ).length;
+      const lateCount = Math.max(0, total - onTimeCount);
+      const rate = total > 0 ? Math.round((onTimeCount / total) * 100) : 0;
+      const latestAttendance = records[0] ? `${records[0].date} (${records[0].time})` : "لا يوجد بعد";
+
+      return {
+        total,
+        onTimeCount,
+        lateCount,
+        rate,
+        records,
+        lastLogin: item.lastLogin || "لم يُسجل بعد",
+        latestAttendance
+      };
+    }
+
+    function renderStaticQrMatrix(targetId, text) {
+      const container = el(targetId);
+      if (!container) return;
+      const size = 21;
+      const cells = Array.from({ length: size }, () => Array(size).fill(false));
+
+      function drawFinder(r0, c0) {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r;
+            const cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            const inOuter = r === 0 || r === 6 || c === 0 || c === 6;
+            const inInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            cells[rr][cc] = inOuter || inInner;
+          }
+        }
+      }
+
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      let seed = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        seed ^= text.charCodeAt(i);
+        seed = Math.imul(seed, 16777619);
+      }
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isFinderZone =
+            (r < 8 && c < 8) ||
+            (r < 8 && c >= size - 8) ||
+            (r >= size - 8 && c < 8);
+          if (isFinderZone) continue;
+          seed ^= (r * 31 + c * 17 + 1);
+          seed = Math.imul(seed, 1103515245) + 12345;
+          cells[r][c] = ((seed >>> 24) & 1) === 1;
+        }
+      }
+
+      const cellPx = 7;
+      const totalPx = size * cellPx;
+      let rects = "";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (cells[r][c]) {
+            rects += `<rect x="${c * cellPx}" y="${r * cellPx}" width="${cellPx}" height="${cellPx}" fill="#0f172a" />`;
+          }
+        }
+      }
+
+      container.innerHTML = `<svg width="${totalPx}" height="${totalPx}" viewBox="0 0 ${totalPx} ${totalPx}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="باركود الحضور الثابت">${rects}</svg>`;
+    }
+
+    function syncScheduleUi() {
+      const schedule = loadSchedule();
+      el("scheduleBadge").textContent = `الوقت المحدد: ${schedule.workStart} - ${schedule.onTimeCutoff}`;
+      el("workStartTime").value = schedule.workStart;
+      el("onTimeCutoffTime").value = schedule.onTimeCutoff;
+      el("scheduleInfoEmp").textContent = `الدوام الرسمي يبدأ ${schedule.workStart} — يُحتسب الحضور «في الوقت المحدد» حتى الساعة ${schedule.onTimeCutoff}.`;
+    }
+
     function addLog(message) {
       const logs = [...loadLogs()];
       logs.unshift({
         message,
         time: new Date().toLocaleTimeString("ar-IQ", { hour12: true })
       });
-      saveLogs(logs.slice(0, 60));
+      saveLogs(logs.slice(0, 80));
       renderLogs();
       if (activeSession && activeSession.role === "admin") {
         renderAdminDashboard();
@@ -888,6 +1207,37 @@
 
       el("employeeLogsList").innerHTML = html;
       el("adminLogsList").innerHTML = html;
+    }
+
+    function renderEmployeeAttendanceUi(accountId) {
+      syncScheduleUi();
+      const stats = computeEmployeeStats(accountId);
+      el("empTotalAtt").textContent = String(stats.total);
+      el("empOnTimeAtt").textContent = String(stats.onTimeCount);
+      el("empLateAtt").textContent = String(stats.lateCount);
+      el("empPunctualityRate").textContent = `${stats.rate}%`;
+      el("staticQrPayload").textContent = `${STATIC_QR_TOKEN} | EMPLOYEE:${accountId}`;
+      renderStaticQrMatrix("staticQrContainer", `${STATIC_QR_TOKEN}:${accountId}`);
+
+      const items = [];
+      items.push(
+        `<li class="log-item"><span>آخر تسجيل دخول محفوظ للحساب: <strong>${escapeHtml(stats.lastLogin)}</strong></span><span class="log-time">دخول</span></li>`
+      );
+
+      if (stats.records.length) {
+        stats.records.slice(0, 15).forEach((rec) => {
+          const statusLabel = rec.onTime ? "في الوقت المحدد" : `متأخر (الحد: ${escapeHtml(rec.cutoff || "09:00")})`;
+          items.push(
+            `<li class="log-item"><span>حضور بتاريخ ${escapeHtml(rec.date)} — الساعة <strong>${escapeHtml(rec.hhmm)}</strong> (${statusLabel})</span><span class="log-time">${escapeHtml(rec.time)}</span></li>`
+          );
+        });
+      } else {
+        items.push(
+          `<li class="log-item"><span>لم يتم تسجيل حضور بالباركود الثابت بعد؛ اضغط على زر تسجيل الحضور أعلاه.</span></li>`
+        );
+      }
+
+      el("employeeAttendanceList").innerHTML = items.join("");
     }
 
     function escapeHtml(str) {
@@ -963,7 +1313,7 @@
             return;
           }
           activeSession = { role: "admin" };
-          addLog("تسجيل دخول المدير إلى لوحة اعتماد الحسابات والمراقبة");
+          addLog("تسجيل دخول المدير إلى لوحة اعتماد الحسابات وإعداد أوقات الحضور");
           openAdminDashboard();
           return;
         }
@@ -1032,6 +1382,7 @@
 
           try {
             const decryptedText = await decryptWithSecret(record.vault, secret);
+            recordLoginEvent(accountId);
             el("previewCipher").textContent = JSON.stringify(record.vault, null, 2);
             addLog(`تسجيل دخول وفك تشفير ناجح للموظف: ${record.name} (${accountId})`);
             activeSession = { role: "employee", code: accountId, secret };
@@ -1043,6 +1394,21 @@
       } catch (err) {
         showAlert("authAlert", `حدث خطأ أثناء المعالجة: ${err && err.message ? err.message : "خطأ غير متوقع"}`, "error");
       }
+    });
+
+    el("scanStaticQrBtn").addEventListener("click", () => {
+      if (!activeSession || activeSession.role !== "employee") return;
+      const employees = loadEmployees();
+      const emp = employees[activeSession.code];
+      const entry = recordQrAttendance(activeSession.code);
+      renderEmployeeAttendanceUi(activeSession.code);
+      const statusText = entry.onTime
+        ? `تم تسجيل حضورك في الوقت المحدد (${entry.hhmm}) عبر الباركود الثابت.`
+        : `تم تسجيل حضورك متأخراً (${entry.hhmm} — الحد المحدد ${entry.cutoff}) عبر الباركود الثابت.`;
+      showAlert("attendanceAlert", statusText, entry.onTime ? "success" : "warning");
+      addLog(
+        `تسجيل حضور بالباركود الثابت للموظف ${emp ? emp.name : activeSession.code} الساعة ${entry.hhmm} (${entry.onTime ? "في الوقت المحدد" : "متأخر"})`
+      );
     });
 
     function openEmployeeDashboard(record, plainVaultText) {
@@ -1057,6 +1423,8 @@
       el("keyFingerprintBox").textContent = record.vault.fingerprint || "-";
       el("storedPayloadBox").textContent = JSON.stringify(record.vault, null, 2);
       el("vaultAlert").className = "alert";
+      el("attendanceAlert").className = "alert";
+      renderEmployeeAttendanceUi(record.code);
       renderLogs();
     }
 
@@ -1067,6 +1435,17 @@
       el("logoutBtn").classList.remove("hidden");
       renderAdminDashboard();
     }
+
+    el("scheduleForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const workStart = el("workStartTime").value || "08:30";
+      const onTimeCutoff = el("onTimeCutoffTime").value || "09:00";
+      saveSchedule({ workStart, onTimeCutoff });
+      syncScheduleUi();
+      addLog(`تحديث أوقات الحضور من المدير: بداية الدوام ${workStart} والحد الأقصى للالتزام ${onTimeCutoff}`);
+      showAlert("scheduleAlert", `تم حفظ أوقات الحضور (الالتزام حتى ${onTimeCutoff}).`, "success");
+      renderAdminDashboard();
+    });
 
     function buildEmployeeRow(emp, isPendingSection) {
       const fpShort = emp.vault && emp.vault.fingerprint
@@ -1111,7 +1490,35 @@
       `;
     }
 
+    function renderAdminAttendanceStats(employees) {
+      const tbody = el("adminAttendanceStatsTable");
+      if (!employees.length) {
+        tbody.innerHTML = `<tr><td colspan="6">لا توجد بيانات حضور للموظفين حالياً.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = employees
+        .map((emp) => {
+          const st = computeEmployeeStats(emp.code);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(emp.name)}</strong><br /><span style="color:var(--muted);font-size:0.8rem;">${escapeHtml(emp.code)}</span></td>
+              <td><strong>${st.total}</strong></td>
+              <td><span class="badge badge-active">${st.onTimeCount} في الوقت</span></td>
+              <td><span class="badge ${st.lateCount > 0 ? "badge-pending" : "badge-active"}">${st.lateCount} متأخر</span></td>
+              <td><strong>${st.rate}%</strong></td>
+              <td style="font-size:0.8rem;color:var(--muted);">
+                حضور: ${escapeHtml(st.latestAttendance)}<br />
+                دخول: ${escapeHtml(st.lastLogin)}
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
     function renderAdminDashboard() {
+      syncScheduleUi();
       const employees = Object.values(loadEmployees());
       const logs = loadLogs();
 
@@ -1123,6 +1530,8 @@
       el("statActiveEmp").textContent = String(activeList.length);
       el("statTotalEmp").textContent = String(employees.length);
       el("statLogsCount").textContent = String(logs.length);
+
+      renderAdminAttendanceStats(employees);
 
       el("adminPendingTable").innerHTML = pendingList.length
         ? pendingList.map((emp) => buildEmployeeRow(emp, true)).join("")
@@ -1214,6 +1623,7 @@
       setMode("admin");
     });
 
+    syncScheduleUi();
     setMode("admin");
     renderLogs();
     seedDefaultYunusAccount().catch(() => {

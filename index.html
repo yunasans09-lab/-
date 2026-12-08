@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة الموظفين الآمنة | Enterprise Shield</title>
+  <title>بوابة الموظفين الآمنة | Enterprise Shield (Cloud Sync)</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -437,13 +437,16 @@
         <div class="brand-badge">ES</div>
         <div>
           <h1>بوابة الموظفين الآمنة — Enterprise Shield</h1>
-          <p>حساب دائم بعد الموافقة • تشفير مستقل لكل عضو بـ AES-GCM 256-bit و PBKDF2</p>
+          <p>مزامنة سحابية عبر Firebase Firestore • تشفير مستقل لكل عضو بـ AES-GCM 256-bit و PBKDF2</p>
         </div>
       </div>
       <div class="header-actions">
         <span class="status-pill">
           <span class="dot"></span>
           <span id="cryptoStatus">Web Crypto نشط • جاهز</span>
+        </span>
+        <span class="status-pill">
+          <span id="syncStatus">وضع التخزين: محلي (أضف إعدادات Firebase)</span>
         </span>
         <button type="button" class="btn-secondary" id="themeToggle">الوضع النهاري</button>
         <button type="button" class="btn-danger hidden" id="logoutBtn">تسجيل الخروج</button>
@@ -503,7 +506,7 @@
         <p class="desc">يُنشأ الحساب مرة واحدة فقط، وتبقى بياناتك مشفرة لا يطلع عليها إلا أنت:</p>
         <ul style="padding-right: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
           <li><strong>اعتماد لمرة واحدة:</strong> بعد موافقة المدير وتفعيل الحساب، يبقى حسابك محفوظاً؛ وعند تسجيل الخروج تعود لدخول مباشر باسمك ورمزك السري دون إعادة تسجيل.</li>
-          <li><strong>شيفرة خاصة بكل عضو:</strong> يُشتق مفتاح <code>AES-GCM 256-bit</code> من رمزك السري و<code>Salt</code> عشوائي داخل متصفحك فقط، ولا يُخزّن المفتاح في النظام.</li>
+          <li><strong>شيفرة خاصة بكل عضو:</strong> يُشتق مفتاح <code>AES-GCM 256-bit</code> من رمزك السري و<code>Salt</code> عشوائي داخل متصفحك فقط، ولا يُخزّن المفتاح في قاعدة البيانات.</li>
           <li><strong>حماية كاملة من غير المالك:</strong> لا يمكن لأي موظف آخر أو للمدير فك تشفير خزنتك أو الدخول إلى بياناتك دون رمزك السري الصحيح.</li>
         </ul>
 
@@ -551,7 +554,7 @@
       </div>
     </section>
 
-    <!-- لوحة مراقبة المدير (موافقة وتفعيل الحسابات + عرض البيانات المشفرة فقط) -->
+    <!-- لوحة مراقبة المدير -->
     <section id="adminSection" class="hidden">
       <div class="card">
         <div class="vault-header">
@@ -624,16 +627,57 @@
     </section>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      deleteDoc,
+      addDoc,
+      query,
+      orderBy,
+      limit,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // ضع بيانات مشروعك من Firebase Console هنا لتفعيل المزامنة السحابية عبر جميع الأجهزة
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
     const STORAGE_KEY = "enterprise_shield_employees_v1";
     const LOGS_KEY = "enterprise_shield_logs_v1";
     // رمز المدير الافتراضي: ADMIN-2026
     const ADMIN_SECRET_SHA256 = "0712889598d7d61169727eb38a66e6496b59f61df0fb8b030574c0c2071b6826";
 
+    const cloudEnabled = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+    let db = null;
+    let cloudEmployeesCache = {};
+    let cloudLogsCache = [];
+
+    if (cloudEnabled) {
+      const app = initializeApp(FIREBASE_CONFIG);
+      db = getFirestore(app);
+      el("syncStatus").textContent = "مزامنة سحابية نشطة • Firestore";
+      startCloudListeners();
+    }
+
     let mode = "login";
     let activeSession = null;
 
-    const el = (id) => document.getElementById(id);
+    function el(id) {
+      return document.getElementById(id);
+    }
+
     const enc = new TextEncoder();
     const dec = new TextDecoder();
 
@@ -693,40 +737,4 @@
     }
 
     async function encryptWithSecret(plainText, secret, existingSaltB64 = null) {
-      const saltBytes = existingSaltB64
-        ? fromBase64(existingSaltB64)
-        : crypto.getRandomValues(new Uint8Array(16));
-      const ivBytes = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveAesKey(secret, saltBytes);
-      const cipherBuf = await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv: ivBytes },
-        key,
-        enc.encode(plainText)
-      );
-      const fingerprint = await sha256Hex(`${toBase64(saltBytes)}:${secret}`);
-
-      return {
-        salt: toBase64(saltBytes),
-        iv: toBase64(ivBytes),
-        ciphertext: toBase64(cipherBuf),
-        fingerprint,
-        updatedAt: new Date().toISOString()
-      };
-    }
-
-    async function decryptWithSecret(bundle, secret) {
-      const saltBytes = fromBase64(bundle.salt);
-      const ivBytes = fromBase64(bundle.iv);
-      const cipherBytes = fromBase64(bundle.ciphertext);
-      const key = await deriveAesKey(secret, saltBytes);
-      const plainBuf = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: ivBytes },
-        key,
-        cipherBytes
-      );
-      return dec.decode(plainBuf);
-    }
-
-    function loadEmployees() {
-      try {
-        return JS
+      const saltBytes = exist

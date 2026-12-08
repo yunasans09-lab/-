@@ -178,6 +178,11 @@
       flex-wrap: wrap;
     }
 
+    .auth-wrapper {
+      max-width: 560px;
+      margin: 0 auto 20px;
+    }
+
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -471,7 +476,7 @@
         <div class="brand-badge">ES</div>
         <div>
           <h1>بوابة الموظفين الآمنة — Enterprise Shield</h1>
-          <p>تشفير مستقل لكل عضو + باركود ثابت (QR) لتسجيل الحضور + إحصائيات الالتزام بالوقت</p>
+          <p>تشفير مستقل لكل عضو + باركود ثابت (QR) لتسجيل الحضور + اعتماد الحسابات من المدير</p>
         </div>
       </div>
       <div class="header-actions">
@@ -488,8 +493,8 @@
     </header>
 
     <!-- شاشة الدخول والتسجيل (مفعّلة افتراضياً على دخول المدير) -->
-    <section id="authSection" class="grid-2">
-      <div class="card">
+    <section id="authSection" class="auth-wrapper">
+      <div class="card" style="margin-bottom: 0;">
         <div class="tabs">
           <button type="button" class="tab-btn active" id="tabAdmin">دخول المدير</button>
           <button type="button" class="tab-btn" id="tabLogin">تسجيل دخول موظف</button>
@@ -519,7 +524,7 @@
 
           <div class="form-group">
             <label for="empSecret" id="secretLabel">رمز وصول المدير (Admin Access Key)</label>
-            <input type="password" id="empSecret" placeholder="أدخل رمز المدير (12345678)" required />
+            <input type="password" id="empSecret" placeholder="أدخل رمز المدير" required />
           </div>
 
           <div class="form-group hidden" id="noteGroup">
@@ -534,26 +539,10 @@
           <div id="authAlert" class="alert"></div>
         </form>
       </div>
-
-      <div class="card">
-        <h2>بيانات الدخول والحضور بالباركود الثابت</h2>
-        <p class="desc">تمت تهيئة دخول المدير تلقائياً وإعداد حساب الموظف المبدئي ونظام الحضور:</p>
-        <ul style="padding-right: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
-          <li><strong>دخول المدير:</strong> التبويب نشط حالياً؛ رمز المدير هو <code>12345678</code> ويمكن منه تحديد وقت الدوام والحد الأقصى للحضور في الوقت المحدد.</li>
-          <li><strong>حساب الموظف الجاهز:</strong> الاسم/الدخول <code>يونس</code> والرمز السري <code>12345678</code> (مفعّل ومشفر محلياً).</li>
-          <li><strong>باركود حضور ثابت (Static QR):</strong> بعد دخول الموظف المفعّل يظهر باركود ثابت لتسجيل الحضور وحفظه تلقائياً ضمن الإحصائيات.</li>
-        </ul>
-
-        <div style="margin-top: 16px;">
-          <strong style="font-size: 0.86rem;">معاينة آخر نص مشفر (Ciphertext):</strong>
-          <div class="mono-box" id="previewCipher">جاري تهيئة الحزمة المشفرة لحساب "يونس"...</div>
-        </div>
-      </div>
     </section>
 
     <!-- لوحة الموظف بعد الدخول -->
     <section id="dashboardSection" class="hidden">
-      <!-- قسم الباركود الثابت لتسجيل الحضور وإحصائيات الموظف -->
       <div class="card">
         <div class="vault-header">
           <div>
@@ -595,7 +584,6 @@
         <ul class="logs-list" id="employeeAttendanceList"></ul>
       </div>
 
-      <!-- خزنة الموظف المشفرة -->
       <div class="card">
         <div class="vault-header">
           <div>
@@ -633,6 +621,33 @@
 
     <!-- لوحة مراقبة المدير -->
     <section id="adminSection" class="hidden">
+      <!-- قائمة حسابات الدخول الجديدة والموافقة وتفعيلها -->
+      <div class="card">
+        <div class="vault-header">
+          <div>
+            <h2>حسابات الدخول الجديدة — الموافقة والتفعيل</h2>
+            <p class="desc" style="margin-bottom: 0;">راجع حسابات تسجيل الدخول الجديدة ووافق على تفعيلها ليتمكن أصحابها من الدخول برمزهم السري الخاص.</p>
+          </div>
+          <span class="badge badge-pending" id="pendingBadgeCount">0 بانتظار الموافقة</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>حساب الدخول</th>
+                <th>الاسم والقسم</th>
+                <th>الحالة</th>
+                <th>بصمة المفتاح (SHA-256)</th>
+                <th>معاينة النص المشفر</th>
+                <th>موافقة وتفعيل</th>
+              </tr>
+            </thead>
+            <tbody id="adminPendingTable"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- إعداد أوقات الدوام والحضور في الوقت المحدد -->
       <div class="card">
         <div class="vault-header">
@@ -680,12 +695,12 @@
         </div>
       </div>
 
-      <!-- إدارة الحسابات والاعتماد -->
+      <!-- دليل الحسابات المفعّلة والموقوفة -->
       <div class="card">
         <div class="vault-header">
           <div>
-            <h2>لوحة تحكم المدير — اعتماد الحسابات والمراقبة</h2>
-            <p class="desc" style="margin-bottom: 0;">وافق على الحسابات الجديدة لتفعيل دخولها؛ تبقى بيانات الخزنة مشفرة بالكامل ولا تُفك للمدير.</p>
+            <h2>دليل الحسابات المفعّلة والموقوفة</h2>
+            <p class="desc" style="margin-bottom: 0;">تبقى بيانات الخزنة مشفرة بالكامل ولا تُفك للمدير.</p>
           </div>
           <span class="badge badge-active">صلاحية إدارة واعتماد</span>
         </div>
@@ -709,29 +724,11 @@
           </div>
         </div>
 
-        <h2 style="margin-bottom: 10px;">طلبات الحسابات الجديدة (بانتظار الموافقة)</h2>
-        <div class="table-wrap" style="margin-bottom: 24px;">
-          <table>
-            <thead>
-              <tr>
-                <th>اسم / معرّف الدخول</th>
-                <th>الاسم والقسم</th>
-                <th>الحالة</th>
-                <th>بصمة المفتاح (SHA-256)</th>
-                <th>معاينة النص المشفر</th>
-                <th>اعتماد الحساب</th>
-              </tr>
-            </thead>
-            <tbody id="adminPendingTable"></tbody>
-          </table>
-        </div>
-
-        <h2 style="margin-bottom: 10px;">دليل الموظفين المفعّلين والموقوفين</h2>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>اسم / معرّف الدخول</th>
+                <th>حساب الدخول</th>
                 <th>الاسم والقسم</th>
                 <th>الحالة</th>
                 <th>بصمة المفتاح (SHA-256)</th>
@@ -757,7 +754,8 @@
     const LOGS_KEY = "enterprise_shield_logs_v1";
     const SCHEDULE_KEY = "enterprise_shield_schedule_v1";
     const ATTENDANCE_KEY = "enterprise_shield_attendance_v1";
-    const ADMIN_CODE = "12345678";
+    // تجزئة SHA-256 مشفّرة لرمز المدير (ولا يُخزّن الرمز كنص واضح)
+    const ADMIN_HASH_HEX = "73cac28d94f8d842225d91767319796499e7c131620c978d660d599b3e445722";
     const STATIC_QR_TOKEN = "ENTERPRISE-SHIELD-STATIC-ATTENDANCE-QR-V1";
 
     const memoryStore = {
@@ -1163,10 +1161,7 @@
 
     async function seedDefaultYunusAccount() {
       const employees = { ...loadEmployees() };
-      if (employees["يونس"]) {
-        el("previewCipher").textContent = JSON.stringify(employees["يونس"].vault, null, 2);
-        return;
-      }
+      if (employees["يونس"]) return;
 
       const accountId = "يونس";
       const secret = "12345678";
@@ -1188,7 +1183,6 @@
       };
 
       saveEmployees(employees);
-      el("previewCipher").textContent = JSON.stringify(vaultBundle, null, 2);
       if (!loadLogs().length) {
         addLog('تمت تهيئة حساب الموظف "يونس" وتشفير خزنته برمزه السري المستقل');
       }
@@ -1277,7 +1271,7 @@
         ? "رمز وصول المدير (Admin Access Key)"
         : "الرمز السري الخاص بك (مفتاح التشفير)";
       el("empSecret").placeholder = isAdmin
-        ? "أدخل رمز المدير (12345678)"
+        ? "أدخل رمز المدير"
         : "أدخل رمزك السري الخاص";
 
       el("submitAuthBtn").textContent = isAdmin
@@ -1307,7 +1301,8 @@
         if (!secret) return;
 
         if (mode === "admin") {
-          if (secret !== ADMIN_CODE) {
+          const enteredHash = await sha256Hex(secret);
+          if (enteredHash !== ADMIN_HASH_HEX) {
             addLog("محاولة دخول فاشلة إلى لوحة المدير");
             showAlert("authAlert", "رمز وصول المدير غير صحيح.", "error");
             return;
@@ -1346,11 +1341,10 @@
           };
 
           saveEmployees(employees);
-          el("previewCipher").textContent = JSON.stringify(vaultBundle, null, 2);
-          addLog(`طلب إنشاء حساب جديد (بانتظار موافقة المدير): ${name} (${accountId})`);
+          addLog(`طلب إنشاء حساب دخول جديد (بانتظار موافقة المدير): ${name} (${accountId})`);
           showAlert(
             "authAlert",
-            "تم إنشاء حسابك وتشفير بياناتك برمزك السري؛ بعد موافقة المدير وتفعيله يمكنك تسجيل الدخول مباشرة دون إعادة إنشاء حساب.",
+            "تم إرسال طلب إنشاء الحساب بنجاح؛ وهو الآن في قائمة الحسابات الجديدة بانتظار موافقة المدير وتفعيله.",
             "warning"
           );
           el("authForm").reset();
@@ -1383,7 +1377,6 @@
           try {
             const decryptedText = await decryptWithSecret(record.vault, secret);
             recordLoginEvent(accountId);
-            el("previewCipher").textContent = JSON.stringify(record.vault, null, 2);
             addLog(`تسجيل دخول وفك تشفير ناجح للموظف: ${record.name} (${accountId})`);
             activeSession = { role: "employee", code: accountId, secret };
             openEmployeeDashboard(record, decryptedText);
@@ -1418,7 +1411,7 @@
       el("logoutBtn").classList.remove("hidden");
 
       el("welcomeTitle").textContent = `مرحباً، ${record.name}`;
-      el("empMeta").textContent = `معرّف الدخول: ${record.code} • القسم: ${record.dept} • الحالة: مفعّل`;
+      el("empMeta").textContent = `حساب الدخول: ${record.code} • القسم: ${record.dept} • الحالة: مفعّل`;
       el("vaultSecretText").value = plainVaultText;
       el("keyFingerprintBox").textContent = record.vault.fingerprint || "-";
       el("storedPayloadBox").textContent = JSON.stringify(record.vault, null, 2);
@@ -1526,6 +1519,7 @@
       const activeList = employees.filter((e) => e.status === "active");
       const managedList = employees.filter((e) => e.status !== "pending");
 
+      el("pendingBadgeCount").textContent = `${pendingList.length} بانتظار الموافقة`;
       el("statPendingEmp").textContent = String(pendingList.length);
       el("statActiveEmp").textContent = String(activeList.length);
       el("statTotalEmp").textContent = String(employees.length);
@@ -1535,7 +1529,7 @@
 
       el("adminPendingTable").innerHTML = pendingList.length
         ? pendingList.map((emp) => buildEmployeeRow(emp, true)).join("")
-        : `<tr><td colspan="6">لا توجد حسابات جديدة بانتظار الموافقة حالياً.</td></tr>`;
+        : `<tr><td colspan="6">لا توجد حسابات دخول جديدة بانتظار الموافقة حالياً.</td></tr>`;
 
       el("adminEmployeesTable").innerHTML = managedList.length
         ? managedList.map((emp) => buildEmployeeRow(emp, false)).join("")
@@ -1551,7 +1545,7 @@
       emp.status = "active";
       emp.approvedAt = new Date().toISOString();
       saveEmployees(employees);
-      addLog(`وافق المدير على الحساب وفعّله بشكل دائم: ${emp.name} (${code})`);
+      addLog(`وافق المدير على حساب الدخول الجديد وفعّله: ${emp.name} (${code})`);
       renderAdminDashboard();
     };
 
@@ -1600,7 +1594,6 @@
 
       el("keyFingerprintBox").textContent = newBundle.fingerprint;
       el("storedPayloadBox").textContent = JSON.stringify(newBundle, null, 2);
-      el("previewCipher").textContent = JSON.stringify(newBundle, null, 2);
       addLog(`إعادة تشفير وحفظ خزنة الموظف: ${record.name} (${record.code})`);
       showAlert("vaultAlert", "تم تشفير البيانات برمزك السري وحفظها بنجاح.", "success");
     });
@@ -1626,9 +1619,7 @@
     syncScheduleUi();
     setMode("admin");
     renderLogs();
-    seedDefaultYunusAccount().catch(() => {
-      el("previewCipher").textContent = "تم التفعيل في وضع التوافق المحلي.";
-    });
+    seedDefaultYunusAccount().catch(() => {});
   </script>
 </body>
 </html>

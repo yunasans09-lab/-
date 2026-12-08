@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة الموظفين الآمنة | Enterprise Shield (Cloud Sync)</title>
+  <title>بوابة الموظفين الآمنة | Enterprise Shield</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -437,7 +437,7 @@
         <div class="brand-badge">ES</div>
         <div>
           <h1>بوابة الموظفين الآمنة — Enterprise Shield</h1>
-          <p>مزامنة سحابية عبر Firebase Firestore • تشفير مستقل لكل عضو بـ AES-GCM 256-bit و PBKDF2</p>
+          <p>تشفير مستقل لكل عضو بـ AES-GCM 256-bit و PBKDF2 • جاهز بحساب "يونس" والرمز 1 إلى 8</p>
         </div>
       </div>
       <div class="header-actions">
@@ -445,32 +445,29 @@
           <span class="dot"></span>
           <span id="cryptoStatus">Web Crypto نشط • جاهز</span>
         </span>
-        <span class="status-pill">
-          <span id="syncStatus">وضع التخزين: محلي (أضف إعدادات Firebase)</span>
-        </span>
         <button type="button" class="btn-secondary" id="themeToggle">الوضع النهاري</button>
         <button type="button" class="btn-danger hidden" id="logoutBtn">تسجيل الخروج</button>
       </div>
     </header>
 
-    <!-- شاشة الدخول والتسجيل -->
+    <!-- شاشة الدخول والتسجيل (مفعّلة افتراضياً على دخول المدير) -->
     <section id="authSection" class="grid-2">
       <div class="card">
         <div class="tabs">
-          <button type="button" class="tab-btn active" id="tabLogin">تسجيل دخول موظف</button>
+          <button type="button" class="tab-btn active" id="tabAdmin">دخول المدير</button>
+          <button type="button" class="tab-btn" id="tabLogin">تسجيل دخول موظف</button>
           <button type="button" class="tab-btn" id="tabRegister">إنشاء حساب جديد</button>
-          <button type="button" class="tab-btn" id="tabAdmin">دخول المدير</button>
         </div>
 
         <form id="authForm">
-          <div class="form-group" id="codeGroup">
+          <div class="form-group hidden" id="codeGroup">
             <label for="empCode" id="codeLabel">الاسم الخاص بك أو الرقم الوظيفي</label>
-            <input type="text" id="empCode" placeholder="مثال: yunus.ahmed أو EMP-1042" required />
+            <input type="text" id="empCode" placeholder="مثال: يونس" />
           </div>
 
           <div class="form-group hidden" id="nameGroup">
             <label for="empName">الاسم الكامل للموظف</label>
-            <input type="text" id="empName" placeholder="مثال: يونس أحمد" />
+            <input type="text" id="empName" placeholder="مثال: يونس" />
           </div>
 
           <div class="form-group hidden" id="deptGroup">
@@ -484,8 +481,8 @@
           </div>
 
           <div class="form-group">
-            <label for="empSecret" id="secretLabel">الرمز السري الخاص بك (مفتاح التشفير)</label>
-            <input type="password" id="empSecret" placeholder="أدخل رمزك السري الخاص (8 أحرف فأكثر)" required />
+            <label for="empSecret" id="secretLabel">رمز وصول المدير (Admin Access Key)</label>
+            <input type="password" id="empSecret" placeholder="أدخل رمز المدير" required />
           </div>
 
           <div class="form-group hidden" id="noteGroup">
@@ -494,7 +491,7 @@
           </div>
 
           <button type="submit" class="btn-primary" id="submitAuthBtn" style="width: 100%;">
-            فك التشفير وتسجيل الدخول
+            دخول لوحة مراقبة المدير
           </button>
 
           <div id="authAlert" class="alert"></div>
@@ -502,17 +499,17 @@
       </div>
 
       <div class="card">
-        <h2>خصوصية الحساب والتشفير الفردي</h2>
-        <p class="desc">يُنشأ الحساب مرة واحدة فقط، وتبقى بياناتك مشفرة لا يطلع عليها إلا أنت:</p>
+        <h2>بيانات الدخول السريعة والحماية</h2>
+        <p class="desc">تم تهيئة خانة دخول المدير تلقائياً وإعداد حساب الموظف المبدئي:</p>
         <ul style="padding-right: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
-          <li><strong>اعتماد لمرة واحدة:</strong> بعد موافقة المدير وتفعيل الحساب، يبقى حسابك محفوظاً؛ وعند تسجيل الخروج تعود لدخول مباشر باسمك ورمزك السري دون إعادة تسجيل.</li>
-          <li><strong>شيفرة خاصة بكل عضو:</strong> يُشتق مفتاح <code>AES-GCM 256-bit</code> من رمزك السري و<code>Salt</code> عشوائي داخل متصفحك فقط، ولا يُخزّن المفتاح في قاعدة البيانات.</li>
-          <li><strong>حماية كاملة من غير المالك:</strong> لا يمكن لأي موظف آخر أو للمدير فك تشفير خزنتك أو الدخول إلى بياناتك دون رمزك السري الصحيح.</li>
+          <li><strong>دخول المدير:</strong> التبويب نشط حالياً؛ الرمز الافتراضي للمدير هو <code>ADMIN-2026</code>.</li>
+          <li><strong>حساب الموظف الجاهز:</strong> الاسم/الدخول <code>يونس</code> والرمز السري <code>12345678</code> (مفعّل ومشفر محلياً).</li>
+          <li><strong>عزل التشفير:</strong> لا يمكن لأحد فك تشفير خزنة "يونس" إلا برمزه السري الخاص <code>12345678</code>.</li>
         </ul>
 
         <div style="margin-top: 16px;">
           <strong style="font-size: 0.86rem;">معاينة آخر نص مشفر (Ciphertext):</strong>
-          <div class="mono-box" id="previewCipher">لا يوجد نص مشفر بعد — جرّب إنشاء حساب جديد أو الدخول.</div>
+          <div class="mono-box" id="previewCipher">جاري تهيئة الحزمة المشفرة لحساب "يونس"...</div>
         </div>
       </div>
     </section>
@@ -627,57 +624,16 @@
     </section>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      setDoc,
-      getDoc,
-      getDocs,
-      deleteDoc,
-      addDoc,
-      query,
-      orderBy,
-      limit,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-    // ضع بيانات مشروعك من Firebase Console هنا لتفعيل المزامنة السحابية عبر جميع الأجهزة
-    const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
-    };
-
+  <script>
     const STORAGE_KEY = "enterprise_shield_employees_v1";
     const LOGS_KEY = "enterprise_shield_logs_v1";
     // رمز المدير الافتراضي: ADMIN-2026
     const ADMIN_SECRET_SHA256 = "0712889598d7d61169727eb38a66e6496b59f61df0fb8b030574c0c2071b6826";
 
-    const cloudEnabled = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
-    let db = null;
-    let cloudEmployeesCache = {};
-    let cloudLogsCache = [];
-
-    if (cloudEnabled) {
-      const app = initializeApp(FIREBASE_CONFIG);
-      db = getFirestore(app);
-      el("syncStatus").textContent = "مزامنة سحابية نشطة • Firestore";
-      startCloudListeners();
-    }
-
-    let mode = "login";
+    let mode = "admin";
     let activeSession = null;
 
-    function el(id) {
-      return document.getElementById(id);
-    }
-
+    const el = (id) => document.getElementById(id);
     const enc = new TextEncoder();
     const dec = new TextDecoder();
 
@@ -713,6 +669,7 @@
       const digest = await crypto.subtle.digest("SHA-256", enc.encode(text));
       return toHex(digest);
     }
+
     async function deriveAesKey(secret, saltBytes) {
       const baseKey = await crypto.subtle.importKey(
         "raw",
@@ -736,4 +693,47 @@
     }
 
     async function encryptWithSecret(plainText, secret, existingSaltB64 = null) {
-      const saltBytes = exist
+      const saltBytes = existingSaltB64
+        ? fromBase64(existingSaltB64)
+        : crypto.getRandomValues(new Uint8Array(16));
+      const ivBytes = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(secret, saltBytes);
+      const cipherBuf = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: ivBytes },
+        key,
+        enc.encode(plainText)
+      );
+      const fingerprint = await sha256Hex(`${toBase64(saltBytes)}:${secret}`);
+
+      return {
+        salt: toBase64(saltBytes),
+        iv: toBase64(ivBytes),
+        ciphertext: toBase64(cipherBuf),
+        fingerprint,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    async function decryptWithSecret(bundle, secret) {
+      const saltBytes = fromBase64(bundle.salt);
+      const ivBytes = fromBase64(bundle.iv);
+      const cipherBytes = fromBase64(bundle.ciphertext);
+      const key = await deriveAesKey(secret, saltBytes);
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: ivBytes },
+        key,
+        cipherBytes
+      );
+      return dec.decode(plainBuf);
+    }
+
+    function loadEmployees() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveEmployees(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));

@@ -262,8 +262,14 @@
       margin-bottom: 14px;
     }
 
+    .broadcast-bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+    }
+
     @media (max-width: 780px) {
-      .filter-bar {
+      .filter-bar, .broadcast-bar {
         grid-template-columns: 1fr;
       }
     }
@@ -486,6 +492,21 @@
     tr:last-child td {
       border-bottom: none;
     }
+
+    @media print {
+      header, .auth-wrapper, #dashboardSection, .toast-stack, button, input, select {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        color: #000;
+        padding: 0;
+      }
+      .card, .kpi-box, .table-wrap {
+        box-shadow: none;
+        border-color: #cbd5e1;
+      }
+    }
   </style>
 </head>
 <body>
@@ -618,9 +639,34 @@
           <div class="kpi-value" id="kpiCheckoutsCount">0</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">إجمالي الحركات المسجلة</div>
-          <div class="kpi-value" id="kpiLogsCount">0</div>
+          <div class="kpi-label">تنبيهات وتأخيرات</div>
+          <div class="kpi-value" id="kpiAlertsCount">0</div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="vault-header">
+          <div>
+            <h2>إرسال تعميم أو تنبيه إداري</h2>
+            <p class="desc" style="margin-bottom: 0;">بث رسالة إدارية أو تنبيه دوام وتسجيله مباشرة في Firebase.</p>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn-secondary btn-sm" id="printReportBtn">طباعة التقرير</button>
+          </div>
+        </div>
+
+        <div class="broadcast-bar">
+          <input type="text" id="adminBroadcastInput" placeholder="اكتب تعميماً أو تنبيهاً إدارياً للموظفين..." />
+          <select id="adminBroadcastTarget">
+            <option value="الجميع">جميع الأقسام</option>
+            <option value="أمن المعلومات">أمن المعلومات</option>
+            <option value="تطوير الأنظمة">تطوير الأنظمة</option>
+            <option value="الموارد البشرية">الموارد البشرية</option>
+            <option value="العمليات والمالية">العمليات والمالية</option>
+          </select>
+          <button type="button" class="btn-primary" id="sendBroadcastBtn">إرسال التعميم</button>
+        </div>
+        <div id="broadcastAlert" class="alert"></div>
       </div>
 
       <div class="card">
@@ -630,6 +676,7 @@
             <p class="desc" style="margin-bottom: 0;">إدارة الحسابات وحالة الدخول لمرة واحدة، مع إمكانية فك قفل الدخول المتكرر أو الحذف.</p>
           </div>
           <div class="action-group">
+            <button type="button" class="btn-success btn-sm" id="unlockAllEmployeesBtn">فك قفل جميع الدخول</button>
             <button type="button" class="btn-secondary btn-sm" id="refreshEmployeesBtn">تحديث الحسابات</button>
           </div>
         </div>
@@ -649,6 +696,33 @@
             <tbody id="employeesTableBody">
               <tr>
                 <td colspan="6" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="vault-header">
+          <div>
+            <h2>ملخص الأقسام وحالة الدوام</h2>
+            <p class="desc" style="margin-bottom: 0;">توزيع الموظفين والحضور الفعلي وساعات العمل بحسب القسم.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>القسم</th>
+                <th>عدد الحسابات</th>
+                <th>داخل الدوام حالياً</th>
+                <th>إجمالي ساعات العمل</th>
+              </tr>
+            </thead>
+            <tbody id="deptSummaryBody">
+              <tr>
+                <td colspan="4" style="text-align: center; color: var(--muted);">جاري احتساب ملخص الأقسام...</td>
               </tr>
             </tbody>
           </table>
@@ -686,6 +760,33 @@
       <div class="card">
         <div class="vault-header">
           <div>
+            <h2>كشف التأخيرات والملاحظات الرقابية</h2>
+            <p class="desc" style="margin-bottom: 0;">رصد تلقائي لحالات الحضور المتأخر (بعد 09:00) أو الحسابات الموقوفة.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الموظف</th>
+                <th>نوع التنبيه</th>
+                <th>الوقت</th>
+                <th>التفاصيل</th>
+              </tr>
+            </thead>
+            <tbody id="violationsBody">
+              <tr>
+                <td colspan="4" style="text-align: center; color: var(--muted);">لا توجد تنبيهات أو تأخيرات مسجلة حالياً.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="vault-header">
+          <div>
             <h2>سجل الدخول والحضور والانصراف</h2>
             <p class="desc" style="margin-bottom: 0;">عرض مباشر لأسماء الموظفين وأوقات تسجيل الدخول والحضور والانصراف مع البحث والتصدير.</p>
           </div>
@@ -704,6 +805,7 @@
             <option value="employee_registered">إنشاء حساب</option>
             <option value="attendance_checkin">تسجيل حضور</option>
             <option value="attendance_checkout">تسجيل انصراف</option>
+            <option value="admin_broadcast">تعميم إداري</option>
           </select>
           <select id="logDeptFilter">
             <option value="all">جميع الأقسام</option>
@@ -862,6 +964,12 @@
       showToast(`تم فك قفل الدخول المتكرر لـ «${empName || targetKey}»`, "success");
     }
 
+    function unlockAllEmployeesLogin() {
+      saveUsedEmpLogins({});
+      loadEmployeesList();
+      showToast("تم فك قفل الدخول عن جميع الموظفين.", "success");
+    }
+
     function getSavedAdminSession() {
       try {
         const raw = localStorage.getItem(KEYS.adminSession);
@@ -970,6 +1078,7 @@
       if (type === "employee_registered") return { label: "إنشاء حساب", cls: "badge-active" };
       if (type === "attendance_checkin") return { label: "تسجيل حضور", cls: "badge-checkin" };
       if (type === "attendance_checkout") return { label: "تسجيل انصراف", cls: "badge-checkout" };
+      if (type === "admin_broadcast") return { label: "تعميم إداري", cls: "badge-login" };
       return { label: type || "حركة", cls: "badge-active" };
     }
 
@@ -1076,18 +1185,33 @@
         .join("");
     }
 
-    function renderWorkSummary(attendanceItems) {
-      const tbody = $("workSummaryBody");
-      if (!tbody) return;
+    function renderWorkAndDeptSummary(attendanceItems, employeesList) {
+      const workTbody = $("workSummaryBody");
+      const deptTbody = $("deptSummaryBody");
+      const violationsBody = $("violationsBody");
 
       const byEmployee = {};
       const sortedAtt = [...attendanceItems].sort((a, b) => new Date(a.at || 0) - new Date(b.at || 0));
+      const violations = [];
+
+      employeesList.forEach((emp) => {
+        const name = (emp.name || emp.code || "موظف").trim();
+        if (emp.status === "موقوف") {
+          violations.push({
+            employee: name,
+            type: "حساب موقوف",
+            at: emp.updatedAt || emp.createdAt || "",
+            details: `القسم: ${emp.dept || "غير محدد"}`
+          });
+        }
+      });
 
       sortedAtt.forEach((rec) => {
         const name = (rec.user || rec.name || "موظف").trim();
         if (!byEmployee[name]) {
           byEmployee[name] = {
             name,
+            dept: rec.dept || "غير محدد",
             checkins: 0,
             checkouts: 0,
             openCheckinTime: null,
@@ -1096,13 +1220,27 @@
           };
         }
         const entry = byEmployee[name];
+        if (rec.dept) entry.dept = rec.dept;
+
         const isOut = rec.type === "checkout" || rec.action === "checkout";
-        const ts = new Date(rec.at || rec.createdAt || "").getTime();
+        const rawTime = rec.at || rec.createdAt || "";
+        const ts = new Date(rawTime).getTime();
 
         if (!isOut) {
           entry.checkins += 1;
           entry.inShift = true;
-          if (!Number.isNaN(ts)) entry.openCheckinTime = ts;
+          if (!Number.isNaN(ts)) {
+            entry.openCheckinTime = ts;
+            const dObj = new Date(ts);
+            if (dObj.getHours() > 9 || (dObj.getHours() === 9 && dObj.getMinutes() > 0)) {
+              violations.push({
+                employee: name,
+                type: "حضور متأخر",
+                at: rawTime,
+                details: `تسجيل حضور بعد الساعة 09:00${rec.note ? ` | ${rec.note}` : ""}`
+              });
+            }
+          }
         } else {
           entry.checkouts += 1;
           entry.inShift = false;
@@ -1115,21 +1253,68 @@
         }
       });
 
-      const list = Object.values(byEmployee);
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--muted);">لا توجد سجلات حضور أو انصراف لحساب ساعات العمل بعد.</td></tr>`;
-        return;
+      if (workTbody) {
+        const list = Object.values(byEmployee);
+        if (!list.length) {
+          workTbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--muted);">لا توجد سجلات حضور أو انصراف لحساب ساعات العمل بعد.</td></tr>`;
+        } else {
+          workTbody.innerHTML = list.map((emp) => `
+            <tr>
+              <td><strong>${emp.name}</strong></td>
+              <td><span class="badge ${emp.inShift ? "badge-checkin" : "badge-login"}">${emp.inShift ? "داخل الدوام" : "خارج الدوام"}</span></td>
+              <td>${emp.checkins}</td>
+              <td>${emp.checkouts}</td>
+              <td><strong>${formatDuration(emp.totalMs)}</strong></td>
+            </tr>
+          `).join("");
+        }
       }
 
-      tbody.innerHTML = list.map((emp) => `
-        <tr>
-          <td><strong>${emp.name}</strong></td>
-          <td><span class="badge ${emp.inShift ? "badge-checkin" : "badge-login"}">${emp.inShift ? "داخل الدوام" : "خارج الدوام"}</span></td>
-          <td>${emp.checkins}</td>
-          <td>${emp.checkouts}</td>
-          <td><strong>${formatDuration(emp.totalMs)}</strong></td>
-        </tr>
-      `).join("");
+      if (deptTbody) {
+        const deptMap = {};
+        ["أمن المعلومات", "تطوير الأنظمة", "الموارد البشرية", "العمليات والمالية"].forEach((dName) => {
+          deptMap[dName] = { dept: dName, accounts: 0, inShift: 0, totalMs: 0 };
+        });
+
+        employeesList.forEach((emp) => {
+          const dName = emp.dept || "غير محدد";
+          if (!deptMap[dName]) deptMap[dName] = { dept: dName, accounts: 0, inShift: 0, totalMs: 0 };
+          deptMap[dName].accounts += 1;
+        });
+
+        Object.values(byEmployee).forEach((emp) => {
+          const dName = emp.dept || "غير محدد";
+          if (!deptMap[dName]) deptMap[dName] = { dept: dName, accounts: 0, inShift: 0, totalMs: 0 };
+          if (emp.inShift) deptMap[dName].inShift += 1;
+          deptMap[dName].totalMs += emp.totalMs;
+        });
+
+        deptTbody.innerHTML = Object.values(deptMap).map((d) => `
+          <tr>
+            <td><strong>${d.dept}</strong></td>
+            <td>${d.accounts}</td>
+            <td><span class="badge ${d.inShift > 0 ? "badge-checkin" : "badge-login"}">${d.inShift}</span></td>
+            <td><strong>${formatDuration(d.totalMs)}</strong></td>
+          </tr>
+        `).join("");
+      }
+
+      if ($("kpiAlertsCount")) $("kpiAlertsCount").textContent = String(violations.length);
+
+      if (violationsBody) {
+        if (!violations.length) {
+          violationsBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted);">لا توجد تنبيهات أو تأخيرات مسجلة حالياً.</td></tr>`;
+        } else {
+          violationsBody.innerHTML = violations.slice(0, 40).map((v) => `
+            <tr>
+              <td><strong>${v.employee}</strong></td>
+              <td><span class="badge badge-suspended">${v.type}</span></td>
+              <td dir="ltr" style="text-align: right;">${formatTimestamp(v.at)}</td>
+              <td>${v.details}</td>
+            </tr>
+          `).join("");
+        }
+      }
     }
 
     function renderFilteredLogs() {
@@ -1174,15 +1359,28 @@
       try {
         const baseJson = normalizeJsonUrl(getActiveDbUrl());
         const rootPrefix = baseJson.replace(/\.json$/, "");
-        const [eventsRes, attRes] = await Promise.all([
+        const [eventsRes, attRes, empRes] = await Promise.all([
           fetch(`${rootPrefix}/events.json`),
-          fetch(`${rootPrefix}/attendance.json`)
+          fetch(`${rootPrefix}/attendance.json`),
+          fetch(`${rootPrefix}/employees.json`)
         ]);
 
         const rows = [];
         const rawAttendance = [];
+        const employeesMerged = { ...getLocalEmployees() };
         let checkins = 0;
         let checkouts = 0;
+
+        if (empRes.ok) {
+          const empData = await empRes.json();
+          if (empData && typeof empData === "object") {
+            Object.entries(empData).forEach(([k, v]) => {
+              if (v && typeof v === "object") {
+                employeesMerged[k] = { id: v.id || k, ...employeesMerged[k], ...v };
+              }
+            });
+          }
+        }
 
         if (eventsRes.ok) {
           const eventsData = await eventsRes.json();
@@ -1194,12 +1392,14 @@
               const meta = describeEventType(item.type);
               const detailParts = [];
               if (payload.dept) detailParts.push(`القسم: ${payload.dept}`);
+              if (payload.targetDept) detailParts.push(`إلى: ${payload.targetDept}`);
               if (payload.role) detailParts.push(`الدور: ${payload.role}`);
               if (payload.note) detailParts.push(`ملاحظة: ${payload.note}`);
+              if (payload.message) detailParts.push(`تعميم: ${payload.message}`);
 
               rows.push({
                 rawType: item.type || "",
-                dept: payload.dept || "",
+                dept: payload.dept || payload.targetDept || "",
                 employeeName,
                 typeLabel: meta.label,
                 typeCls: meta.cls,
@@ -1237,11 +1437,10 @@
         rows.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         cachedActivityRows = rows;
 
-        if ($("kpiLogsCount")) $("kpiLogsCount").textContent = String(rows.length);
         if ($("kpiCheckinsCount")) $("kpiCheckinsCount").textContent = String(checkins);
         if ($("kpiCheckoutsCount")) $("kpiCheckoutsCount").textContent = String(checkouts);
 
-        renderWorkSummary(rawAttendance);
+        renderWorkAndDeptSummary(rawAttendance, Object.values(employeesMerged));
         renderFilteredLogs();
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #fca5a5;">تعذر جلب السجلات: ${err.message}</td></tr>`;
@@ -1254,7 +1453,7 @@
         `- إجمالي الحسابات: ${$("kpiEmployeesCount")?.textContent || "0"}`,
         `- تسجيلات الحضور: ${$("kpiCheckinsCount")?.textContent || "0"}`,
         `- تسجيلات الانصراف: ${$("kpiCheckoutsCount")?.textContent || "0"}`,
-        `- إجمالي الحركات: ${$("kpiLogsCount")?.textContent || "0"}`
+        `- التنبيهات والتأخيرات: ${$("kpiAlertsCount")?.textContent || "0"}`
       ];
       const text = lines.join("\n");
       try {
@@ -1574,8 +1773,27 @@
       $("logoutBtn")?.addEventListener("click", fullLogout);
       $("refreshActivityLogBtn")?.addEventListener("click", loadActivityLogs);
       $("refreshEmployeesBtn")?.addEventListener("click", loadEmployeesList);
+      $("unlockAllEmployeesBtn")?.addEventListener("click", unlockAllEmployeesLogin);
+      $("printReportBtn")?.addEventListener("click", () => window.print());
       $("copySummaryBtn")?.addEventListener("click", copyTodaySummary);
       $("exportCsvBtn")?.addEventListener("click", exportLogsCsv);
+
+      $("sendBroadcastBtn")?.addEventListener("click", () => {
+        const msg = ($("adminBroadcastInput")?.value || "").trim();
+        const targetDept = ($("adminBroadcastTarget")?.value || "الجميع").trim();
+        if (!msg) {
+          setAlert("broadcastAlert", "يرجى كتابة نص التعميم أو التنبيه أولاً.", "error");
+          return;
+        }
+        const nowIso = new Date().toISOString();
+        const bId = `bc_${Date.now()}`;
+        const record = { id: bId, message: msg, targetDept, sentBy: "المدير", createdAt: nowIso };
+        enqueueEvent("admin_broadcast", { name: "المدير", targetDept, message: msg, at: nowIso });
+        enqueueEvent("admin_broadcast", record, `/announcements/${bId}.json`, "PUT");
+        if ($("adminBroadcastInput")) $("adminBroadcastInput").value = "";
+        setAlert("broadcastAlert", `تم إرسال التعميم إلى «${targetDept}» ومزامنته مع Firebase.`, "success");
+        showToast("تم إرسال التعميم الإداري", "success");
+      });
 
       $("logSearchInput")?.addEventListener("input", renderFilteredLogs);
       $("logTypeFilter")?.addEventListener("change", renderFilteredLogs);

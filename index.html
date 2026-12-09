@@ -136,12 +136,17 @@
       transition: 0.2s ease;
     }
 
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     .btn-primary {
       background: var(--primary);
       color: #fff;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--primary-hover);
     }
 
@@ -788,7 +793,7 @@
         <div class="vault-header">
           <div>
             <h2>سجل الدخول والحضور والانصراف</h2>
-            <p class="desc" style="margin-bottom: 0;">عرض مباشر لأسماء الموظفين وأوقات تسجيل الدخول والحضور والانصراف مع البحث والتصدير.</p>
+            <p class="desc" style="margin-bottom: 0;">عرض مباشر لأسماء الموظفين وأوقات تسجيل الدخول والحضور والانصراف بدون تكرار مع البحث والتصدير.</p>
           </div>
           <div class="action-group">
             <button type="button" class="btn-secondary btn-sm" id="copySummaryBtn">نسخ ملخص اليوم</button>
@@ -1082,6 +1087,56 @@
       return { label: type || "حركة", cls: "badge-active" };
     }
 
+    function deduplicateActivityRows(rows) {
+      const sorted = [...rows].sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+      const deduped = [];
+
+      for (const row of sorted) {
+        const t = new Date(row.createdAt || 0).getTime();
+        const empKey = normalizeEmployeeIdentity(row.employeeName);
+        const typeKey = row.rawType || row.typeLabel;
+
+        const isDuplicate = deduped.some((existing) => {
+          const sameEmp = normalizeEmployeeIdentity(existing.employeeName) === empKey;
+          const sameType = (existing.rawType || existing.typeLabel) === typeKey;
+          if (!sameEmp || !sameType) return false;
+
+          const existingT = new Date(existing.createdAt || 0).getTime();
+          if (Number.isNaN(t) || Number.isNaN(existingT)) {
+            return existing.createdAt === row.createdAt && existing.details === row.details;
+          }
+          // يمنع تكرار نفس الحركة لنفس الموظف خلال 20 ثانية
+          return Math.abs(t - existingT) <= 20000;
+        });
+
+        if (!isDuplicate) {
+          deduped.push(row);
+        }
+      }
+
+      return deduped.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    }
+
+    function deduplicateAttendanceRecords(records) {
+      const sorted = [...records].sort((a, b) => new Date(a.at || a.createdAt || 0) - new Date(b.at || b.createdAt || 0));
+      const out = [];
+      for (const rec of sorted) {
+        const user = normalizeEmployeeIdentity(rec.user || rec.name || "موظف");
+        const kind = rec.type || rec.action || "checkin";
+        const t = new Date(rec.at || rec.createdAt || 0).getTime();
+        const exists = out.some((item) => {
+          const sameUser = normalizeEmployeeIdentity(item.user || item.name || "موظف") === user;
+          const sameKind = (item.type || item.action || "checkin") === kind;
+          if (!sameUser || !sameKind) return false;
+          const itemT = new Date(item.at || item.createdAt || 0).getTime();
+          if (Number.isNaN(t) || Number.isNaN(itemT)) return (item.at || item.createdAt) === (rec.at || rec.createdAt);
+          return Math.abs(t - itemT) <= 20000;
+        });
+        if (!exists) out.push(rec);
+      }
+      return out;
+    }
+
     async function toggleEmployeeStatus(empId) {
       const currentMap = getLocalEmployees();
       const emp = currentMap[empId];
@@ -1190,8 +1245,8 @@
       const deptTbody = $("deptSummaryBody");
       const violationsBody = $("violationsBody");
 
+      const cleanAtt = deduplicateAttendanceRecords(attendanceItems);
       const byEmployee = {};
-      const sortedAtt = [...attendanceItems].sort((a, b) => new Date(a.at || 0) - new Date(b.at || 0));
       const violations = [];
 
       employeesList.forEach((emp) => {
@@ -1206,7 +1261,7 @@
         }
       });
 
-      sortedAtt.forEach((rec) => {
+      cleanAtt.forEach((rec) => {
         const name = (rec.user || rec.name || "موظف").trim();
         if (!byEmployee[name]) {
           byEmployee[name] = {
@@ -1315,6 +1370,8 @@
           `).join("");
         }
       }
+
+      return cleanAtt;
     }
 
     function renderFilteredLogs() {
@@ -1368,8 +1425,6 @@
         const rows = [];
         const rawAttendance = [];
         const employeesMerged = { ...getLocalEmployees() };
-        let checkins = 0;
-        let checkouts = 0;
 
         if (empRes.ok) {
           const empData = await empRes.json();
@@ -1417,9 +1472,6 @@
               if (!rec || typeof rec !== "object") return;
               rawAttendance.push(rec);
               const isOut = rec.type === "checkout" || rec.action === "checkout";
-              if (isOut) checkouts += 1;
-              else checkins += 1;
-
               const extra = rec.note ? ` | ملاحظة: ${rec.note}` : "";
               rows.push({
                 rawType: isOut ? "attendance_checkout" : "attendance_checkin",
@@ -1434,13 +1486,16 @@
           }
         }
 
-        rows.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-        cachedActivityRows = rows;
+        const uniqueRows = deduplicateActivityRows(rows);
+        cachedActivityRows = uniqueRows;
+
+        const cleanAtt = renderWorkAndDeptSummary(rawAttendance, Object.values(employeesMerged));
+        const checkins = cleanAtt.filter((r) => !(r.type === "checkout" || r.action === "checkout")).length;
+        const checkouts = cleanAtt.filter((r) => r.type === "checkout" || r.action === "checkout").length;
 
         if ($("kpiCheckinsCount")) $("kpiCheckinsCount").textContent = String(checkins);
         if ($("kpiCheckoutsCount")) $("kpiCheckoutsCount").textContent = String(checkouts);
 
-        renderWorkAndDeptSummary(rawAttendance, Object.values(employeesMerged));
         renderFilteredLogs();
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #fca5a5;">تعذر جلب السجلات: ${err.message}</td></tr>`;
@@ -1608,7 +1663,7 @@
       clearAlert("authAlert");
     }
 
-    function openSession(role, name, dept = "", persistAdmin = false) {
+    function openSession(role, name, dept = "", persistAdmin = false, logSessionEvent = true) {
       isScreenLocked = false;
       activeSessionData = { role, name, dept };
       $("authSection").classList.add("hidden");
@@ -1620,12 +1675,18 @@
         if (persistAdmin) {
           saveAdminSession({ role: "admin", name: "المدير", savedAt: new Date().toISOString() });
         }
+        if (logSessionEvent) {
+          enqueueEvent("session_open", { role: "admin", name: "المدير" });
+        }
         $("sessionRoleLabel").textContent = "جلسة المدير محفوظة";
         $("adminSection").classList.remove("hidden");
         $("dashboardSection").classList.add("hidden");
         loadActivityLogs();
         loadEmployeesList();
       } else {
+        if (logSessionEvent) {
+          enqueueEvent("session_open", { role: "employee", name, dept });
+        }
         const loginTimeText = formatTimestamp(new Date().toISOString());
         $("sessionRoleLabel").textContent = `الموظف: ${name}`;
         $("dashboardSection").classList.remove("hidden");
@@ -1667,6 +1728,15 @@
       showToast("تم تسجيل الخروج.", "info");
     }
 
+    function lockButtonTemporarily(btnId, ms = 1500) {
+      const btn = $(btnId);
+      if (!btn) return;
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.disabled = false;
+      }, ms);
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       applyTheme(localStorage.getItem(KEYS.theme) || "dark");
       getActiveDbUrl();
@@ -1674,7 +1744,7 @@
 
       const savedAdmin = getSavedAdminSession();
       if (savedAdmin && !isScreenLocked) {
-        openSession("admin", savedAdmin.name || "المدير", "", false);
+        openSession("admin", savedAdmin.name || "المدير", "", false, false);
       }
 
       if (navigator.onLine && getQueue().length > 0) {
@@ -1707,8 +1777,7 @@
         }
 
         if (isAdmin) {
-          enqueueEvent("session_open", { role: "admin", name: "المدير" });
-          openSession("admin", "المدير", "", true);
+          openSession("admin", "المدير", "", true, true);
           $("empSecret").value = "";
           return;
         }
@@ -1737,8 +1806,7 @@
           saveLocalEmployee(empKey, employeeRecord);
           markEmployeeLoggedIn(identityKey, name);
           enqueueEvent("employee_registered", employeeRecord, `/employees/${encodeURIComponent(empKey)}.json`, "PUT");
-          enqueueEvent("session_open", { role: "employee", name, dept });
-          openSession("employee", name, dept, false);
+          openSession("employee", name, dept, false, true);
           setAlert("attendanceAlert", `تم إنشاء حساب الموظف «${name}» وتسجيل دخوله لمرة واحدة.`, "success");
           $("empSecret").value = "";
           return;
@@ -1764,8 +1832,7 @@
 
         const effectiveDept = matched?.dept || dept;
         markEmployeeLoggedIn(identityKey, name);
-        enqueueEvent("session_open", { role: "employee", name, dept: effectiveDept });
-        openSession("employee", name, effectiveDept, false);
+        openSession("employee", name, effectiveDept, false, true);
         $("empSecret").value = "";
       });
 
@@ -1779,6 +1846,7 @@
       $("exportCsvBtn")?.addEventListener("click", exportLogsCsv);
 
       $("sendBroadcastBtn")?.addEventListener("click", () => {
+        lockButtonTemporarily("sendBroadcastBtn", 1500);
         const msg = ($("adminBroadcastInput")?.value || "").trim();
         const targetDept = ($("adminBroadcastTarget")?.value || "الجميع").trim();
         if (!msg) {
@@ -1788,7 +1856,6 @@
         const nowIso = new Date().toISOString();
         const bId = `bc_${Date.now()}`;
         const record = { id: bId, message: msg, targetDept, sentBy: "المدير", createdAt: nowIso };
-        enqueueEvent("admin_broadcast", { name: "المدير", targetDept, message: msg, at: nowIso });
         enqueueEvent("admin_broadcast", record, `/announcements/${bId}.json`, "PUT");
         if ($("adminBroadcastInput")) $("adminBroadcastInput").value = "";
         setAlert("broadcastAlert", `تم إرسال التعميم إلى «${targetDept}» ومزامنته مع Firebase.`, "success");
@@ -1836,13 +1903,13 @@
       });
 
       $("scanStaticQrBtn")?.addEventListener("click", () => {
+        lockButtonTemporarily("scanStaticQrBtn", 1800);
         const empTitle = ($("welcomeTitle")?.textContent || "موظف").replace(/^مرحباً بك،\s*/, "").trim();
         const dept = activeSessionData?.dept || "";
         const note = ($("attendanceNoteInput")?.value || "").trim();
         const nowIso = new Date().toISOString();
         const attId = `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         enqueueEvent("attendance_checkin", { user: empTitle, dept, type: "checkin", note, at: nowIso }, `/attendance/${attId}.json`, "PUT");
-        enqueueEvent("attendance_checkin", { user: empTitle, dept, note, at: nowIso });
         if ($("empLastAttendanceText")) $("empLastAttendanceText").textContent = `حضور (${formatTimestamp(nowIso)})`;
         if ($("empShiftStatusText")) $("empShiftStatusText").textContent = "داخل الدوام";
         if ($("attendanceNoteInput")) $("attendanceNoteInput").value = "";
@@ -1850,13 +1917,13 @@
       });
 
       $("scanCheckoutQrBtn")?.addEventListener("click", () => {
+        lockButtonTemporarily("scanCheckoutQrBtn", 1800);
         const empTitle = ($("welcomeTitle")?.textContent || "موظف").replace(/^مرحباً بك،\s*/, "").trim();
         const dept = activeSessionData?.dept || "";
         const note = ($("attendanceNoteInput")?.value || "").trim();
         const nowIso = new Date().toISOString();
         const attId = `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         enqueueEvent("attendance_checkout", { user: empTitle, dept, type: "checkout", note, at: nowIso }, `/attendance/${attId}.json`, "PUT");
-        enqueueEvent("attendance_checkout", { user: empTitle, dept, note, at: nowIso });
         if ($("empLastAttendanceText")) $("empLastAttendanceText").textContent = `انصراف (${formatTimestamp(nowIso)})`;
         if ($("empShiftStatusText")) $("empShiftStatusText").textContent = "خارج الدوام";
         if ($("attendanceNoteInput")) $("attendanceNoteInput").value = "";

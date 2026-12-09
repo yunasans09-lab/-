@@ -571,7 +571,7 @@
         <div class="brand-badge">ES</div>
         <div>
           <h1>بوابة الموظفين الآمنة — Enterprise Shield HyperGrid</h1>
-          <p>Cloud Sync (KVDB / Firebase) + سيرفرات متوازية + تشفير مستقل + باركود حضور وانصراف (QR) + قفل تلقائي (Alt+L)</p>
+          <p>Firebase Realtime DB + سيرفرات متوازية + تشفير مستقل + باركود حضور وانصراف (QR) + قفل تلقائي (Alt+L)</p>
         </div>
       </div>
       <div class="header-actions">
@@ -709,7 +709,6 @@
         <ul class="logs-list" id="employeeAttendanceList"></ul>
       </div>
 
-      <!-- ملاحظات الوردية اليومية وقوالب سريعة -->
       <div class="card">
         <div class="vault-header">
           <div>
@@ -759,7 +758,6 @@
         </div>
       </div>
 
-      <!-- ميزة تدوير وتغيير الرمز السري للموظف -->
       <div class="card">
         <h2>تدوير وتغيير الرمز السري (Key Rotation)</h2>
         <p class="desc">أعد تشفير خزنتك بالكامل برمز سري جديد مع تحديث بصمة المفتاح فوراً.</p>
@@ -784,7 +782,6 @@
 
     <!-- لوحة مراقبة المدير -->
     <section id="adminSection" class="hidden">
-      <!-- شريط بحث وتصفية وفحص صحة النظام -->
       <div class="card">
         <div class="inline-fields">
           <div class="form-group" style="margin-bottom: 0;">
@@ -793,7 +790,7 @@
           </div>
           <div class="form-group" style="margin-bottom: 0;">
             <div class="action-group">
-              <button type="button" class="btn-primary btn-sm" id="refreshCloudNowBtn">تحديث الطلبات من السحابة</button>
+              <button type="button" class="btn-primary btn-sm" id="refreshFirebaseNowBtn">تحديث الطلبات من Firebase</button>
               <button type="button" class="btn-secondary btn-sm" id="quickDigestBtn">ملخص سريع</button>
               <button type="button" class="btn-secondary btn-sm" id="copyDailyBriefBtn">نسخ ملخص اليوم</button>
               <button type="button" class="btn-secondary btn-sm" id="runDailyAuditBtn">فحص التأخير والغياب (Alt+D)</button>
@@ -808,12 +805,11 @@
         <div id="backupAlert" class="alert"></div>
       </div>
 
-      <!-- قائمة حسابات الدخول الجديدة والموافقة وتفعيلها -->
       <div class="card">
         <div class="vault-header">
           <div>
             <h2>حسابات الدخول الجديدة — الموافقة والتفعيل</h2>
-            <p class="desc" style="margin-bottom: 0;">تظهر هنا جميع طلبات الحسابات الجديدة القادمة من أي جهاز عبر المزامنة السحابية لتوافق عليها وتفعّلها أو ترفضها.</p>
+            <p class="desc" style="margin-bottom: 0;">تظهر هنا جميع طلبات الحسابات الجديدة القادمة من أي جهاز عبر Firebase لتوافق عليها وتفعّلها أو ترفضها.</p>
           </div>
           <span class="badge badge-pending" id="pendingBadgeCount">0 بانتظار الموافقة</span>
         </div>
@@ -835,7 +831,6 @@
         </div>
       </div>
 
-      <!-- إعداد أوقات الدوام والحضور في الوقت المحدد وتنبيه التأخير -->
       <div class="card">
         <div class="vault-header">
           <div>
@@ -865,7 +860,6 @@
         <div id="scheduleAlert" class="alert"></div>
       </div>
 
-      <!-- تقارير وإحصائيات الأقسام -->
       <div class="card">
         <h2>تقارير الحضور والانصراف حسب القسم</h2>
         <p class="desc">ملخص أداء كل قسم (الموظفون، الحضور، الانصراف، وساعات العمل).</p>
@@ -886,12 +880,11 @@
         </div>
       </div>
 
-      <!-- شبكة السيرفرات والحماية وتسريع الأداء -->
       <div class="card">
         <div class="vault-header">
           <div>
-            <h2>شبكة السيرفرات والمزامنة السحابية المشتركة</h2>
-            <p class="desc" style="margin-bottom: 0;">ربط الحسابات، الموافقات، الحضور والانصراف، وأوقات الدوام بمزامنة سحابية مشتركة بين الأجهزة.</p>
+            <h2>شبكة السيرفرات وقاعدة بيانات Firebase المشتركة</h2>
+            <p class="desc" style="margin-bottom: 0;">ربط الحسابات، الموافقات، الحضور والانصراف، وأوقات الدوام بقاعدة بيانات Firebase Realtime Database مشتركة بين الأجهزة.</p>
           </div>
           <div class="action-group">
             <button type="button" class="btn-secondary btn-sm" id="flushQueueBtn">إرسال/تفريغ الطابور</button>
@@ -927,27 +920,26 @@
           </div>
           <div class="server-node">
             <div class="server-node-head">
-              <span>SR-04 • Cloud Sync (KVDB / RTDB)</span>
+              <span>SR-04 • Firebase Realtime DB</span>
               <span class="badge badge-pending" id="remoteRelayBadge">غير مربوط</span>
             </div>
-            <div class="server-meta" id="remoteRelayMeta">ضع رابط KVDB أو Firebase Realtime Database بالأسفل</div>
+            <div class="server-meta" id="remoteRelayMeta">ضع رابط قاعدة بيانات Firebase Realtime Database بالأسفل</div>
             <div class="server-meta" id="relayQueueMeta">طابور المزامنة المؤجلة: 0 حدث</div>
           </div>
         </div>
 
         <form id="relayForm" class="inline-fields">
           <div class="form-group" style="margin-bottom: 0;">
-            <label for="relayEndpointInput">رابط المزامنة السحابية (KVDB أو Firebase Realtime Database)</label>
-            <input type="text" id="relayEndpointInput" placeholder="https://kvdb.io/YunasShieldHub2026V1/state" />
+            <label for="relayEndpointInput">رابط قاعدة بيانات Firebase Realtime Database</label>
+            <input type="text" id="relayEndpointInput" placeholder="https://اسم-المشروع-default-rtdb.firebaseio.com" />
           </div>
           <div class="form-group" style="margin-bottom: 0;">
-            <button type="submit" class="btn-primary" style="width: 100%;">حفظ وربط السحابة</button>
+            <button type="submit" class="btn-primary" style="width: 100%;">حفظ وربط Firebase</button>
           </div>
         </form>
         <div id="relayAlert" class="alert"></div>
       </div>
 
-      <!-- قائمة إحصائية لكل موظف مسجل حضور في الوقت المحدد -->
       <div class="card">
         <h2>القائمة الإحصائية لحضور وانصراف الموظفين</h2>
         <p class="desc">إحصائيات شاملة لكل موظف بناءً على أوقات الحضور المحددة من قِبل المدير.</p>
@@ -970,7 +962,6 @@
         </div>
       </div>
 
-      <!-- دليل الحسابات المفعّلة والموقوفة -->
       <div class="card">
         <div class="vault-header">
           <div>
@@ -1045,8 +1036,8 @@
     const IDLE_TIMEOUT_MS = 10 * 60 * 1000;
     const L1_CACHE_TTL_MS = 8000;
 
-    // رابط السحابة الافتراضي (KVDB أو Firebase Realtime Database)
-    const DEFAULT_CLOUD_SYNC_URL = "https://kvdb.io/YunasShieldHub2026V1/state";
+    // ضع رابط قاعدة بيانات Firebase Realtime Database هنا (مثال: https://اسم-المشروع-default-rtdb.firebaseio.com)
+    const DEFAULT_FIREBASE_DB_URL = "";
 
     // تجزئة SHA-256 لرمز المدير (12345678)
     const ADMIN_HASH_HEX = "ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f";
@@ -1077,8 +1068,8 @@
     let countdownIntervalId = null;
     let sessionExpiresAt = 0;
     let syncDebounceTimer = null;
-    let cloudPollTimer = null;
-    let isCloudSyncing = false;
+    let firebasePollTimer = null;
+    let isFirebaseSyncing = false;
     let renderRafId = null;
     let workerInstance = null;
     let workerReqSeq = 0;
@@ -1089,7 +1080,6 @@
     const enc = new TextEncoder();
     const dec = new TextDecoder();
 
-    // إيعاز صوتي عند الدخول إلى صفحة المدير (Web Audio API)
     function playAdminEntryChime() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1119,50 +1109,27 @@
           ctx.close().catch(() => {});
         }, 900);
       } catch {
-        // تجاهل إذا منع المتصفح الصوت
+        // Ignore
       }
     }
 
-    function normalizeCloudUrl(rawUrl) {
+    function normalizeFirebaseBaseUrl(rawUrl) {
       let clean = String(rawUrl || "").trim().replace(/^['"]+|['"]+$/g, "").trim();
-      if (!clean) return "";
-      if (clean.includes("YOUR-PROJECT")) return "";
+      if (!clean || clean.includes("YOUR-PROJECT") || clean.includes("kvdb.io")) return "";
       if (!/^https?:\/\//i.test(clean)) {
         clean = `https://${clean}`;
       }
-      clean = clean.replace(/\/+$/, "");
-      if (clean.includes("firebaseio.com") || clean.includes("firebasedatabase.app")) {
-        clean = clean.replace(/\/enterprise_shield_portal(?:\.json)?$/i, "");
+      clean = clean.replace(/\/+$/, "").replace(/\/enterprise_shield_portal(?:\.json)?$/i, "");
+      if (!/^https:\/\/[a-zA-Z0-9.-]+(?:\.[a-zA-Z]{2,})$/i.test(clean)) {
+        return "";
       }
       return clean;
     }
 
-    function detectCloudProvider(baseUrl) {
-      if (!baseUrl) return "none";
-      if (baseUrl.includes("firebaseio.com") || baseUrl.includes("firebasedatabase.app")) {
-        return "firebase";
-      }
-      return "kvdb";
-    }
-
-    function getCloudReadUrl() {
-      const base = normalizeCloudUrl(loadRelayUrl());
+    function getFirebasePortalEndpoint() {
+      const base = normalizeFirebaseBaseUrl(loadRelayUrl());
       if (!base) return "";
-      const provider = detectCloudProvider(base);
-      if (provider === "firebase") {
-        return `${base}/enterprise_shield_portal.json`;
-      }
-      return base;
-    }
-
-    function getCloudWriteUrl() {
-      const base = normalizeCloudUrl(loadRelayUrl());
-      if (!base) return "";
-      const provider = detectCloudProvider(base);
-      if (provider === "firebase") {
-        return `${base}/enterprise_shield_portal.json`;
-      }
-      return base;
+      return `${base}/enterprise_shield_portal.json`;
     }
 
     function getL1Cached(key) {
@@ -1338,8 +1305,8 @@
 
     window.addEventListener("online", () => {
       updateNetworkUi();
-      showToast("عادت الشبكة؛ جارٍ مزامنة الطابور مع السحابة", "success");
-      flushRelayQueue().then(() => pullFromCloud(true)).catch(() => {});
+      showToast("عادت الشبكة؛ جارٍ مزامنة الطابور مع Firebase", "success");
+      flushRelayQueue().then(() => pullFromFirebase(true)).catch(() => {});
     });
 
     window.addEventListener("offline", () => {
@@ -1350,7 +1317,7 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         if (activeSession) resetIdleLockTimer();
-        pullFromCloud(true).catch(() => {});
+        pullFromFirebase(true).catch(() => {});
       }
     });
 
@@ -1655,18 +1622,19 @@
       try {
         const val = localStorage.getItem(RELAY_KEY);
         if (typeof val === "string" && val.trim()) {
-          memoryStore.relayUrl = normalizeCloudUrl(val);
-          return memoryStore.relayUrl;
+          const clean = normalizeFirebaseBaseUrl(val);
+          memoryStore.relayUrl = clean;
+          return clean;
         }
       } catch {
         // Fallback
       }
-      memoryStore.relayUrl = normalizeCloudUrl(DEFAULT_CLOUD_SYNC_URL);
+      memoryStore.relayUrl = normalizeFirebaseBaseUrl(DEFAULT_FIREBASE_DB_URL);
       return memoryStore.relayUrl;
     }
 
     function saveRelayUrl(url) {
-      const clean = normalizeCloudUrl(url);
+      const clean = normalizeFirebaseBaseUrl(url);
       memoryStore.relayUrl = clean;
       try {
         localStorage.setItem(RELAY_KEY, clean);
@@ -1675,7 +1643,7 @@
       }
     }
 
-    function buildCloudStateObject() {
+    function buildFirebaseStateObject() {
       return {
         updatedAt: Date.now(),
         employees: loadEmployees(),
@@ -1730,12 +1698,10 @@
       return out;
     }
 
-    async function pushToCloud() {
-      const base = normalizeCloudUrl(loadRelayUrl());
-      const writeUrl = getCloudWriteUrl();
-      if (!base || !writeUrl) return false;
-      const provider = detectCloudProvider(base);
-      const payload = buildCloudStateObject();
+    async function pushToFirebase() {
+      const endpoint = getFirebasePortalEndpoint();
+      if (!endpoint) return false;
+      const payload = buildFirebaseStateObject();
 
       if (navigator.onLine === false) {
         saveRelayQueue([...loadRelayQueue(), payload]);
@@ -1743,13 +1709,13 @@
       }
 
       try {
-        const res = await fetch(writeUrl, {
-          method: provider === "firebase" ? "PUT" : "POST",
+        const res = await fetch(endpoint, {
+          method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
           keepalive: true
         });
-        if (!res.ok) throw new Error("CLOUD_WRITE_FAILED");
+        if (!res.ok) throw new Error("FIREBASE_WRITE_FAILED");
         return true;
       } catch {
         saveRelayQueue([...loadRelayQueue(), payload]);
@@ -1757,14 +1723,13 @@
       }
     }
 
-    async function pullFromCloud(forceUi = false) {
-      if (isCloudSyncing || navigator.onLine === false) return false;
-      const readUrl = getCloudReadUrl();
-      if (!readUrl) return false;
-      isCloudSyncing = true;
+    async function pullFromFirebase(forceUi = false) {
+      if (isFirebaseSyncing || navigator.onLine === false) return false;
+      const endpoint = getFirebasePortalEndpoint();
+      if (!endpoint) return false;
+      isFirebaseSyncing = true;
       try {
-        const sep = readUrl.includes("?") ? "&" : "?";
-        const res = await fetch(`${readUrl}${sep}_t=${Date.now()}`, { method: "GET", cache: "no-store" });
+        const res = await fetch(`${endpoint}?_t=${Date.now()}`, { method: "GET", cache: "no-store" });
         if (!res.ok) return false;
         const remote = await res.json();
         if (!remote || typeof remote !== "object") return false;
@@ -1841,7 +1806,7 @@
       } catch {
         return false;
       } finally {
-        isCloudSyncing = false;
+        isFirebaseSyncing = false;
       }
     }
 
@@ -1853,25 +1818,25 @@
           try {
             syncChannel.postMessage({ type: eventType, at: Date.now() });
           } catch {
-            // Ignore channel errors
+            // Ignore
           }
         }
-        pushToCloud().catch(() => {});
+        pushToFirebase().catch(() => {});
       }, 60);
     }
 
     async function flushRelayQueue() {
-      const writeUrl = getCloudWriteUrl();
+      const endpoint = getFirebasePortalEndpoint();
       const q = loadRelayQueue();
       if (!q.length) return { sent: 0, remaining: 0 };
-      if (!writeUrl) {
+      if (!endpoint) {
         saveRelayQueue([]);
         return { sent: 0, remaining: 0, clearedLocal: true };
       }
       if (navigator.onLine === false) {
         return { sent: 0, remaining: q.length, offline: true };
       }
-      const ok = await pushToCloud();
+      const ok = await pushToFirebase();
       if (ok) {
         const count = q.length;
         saveRelayQueue([]);
@@ -1979,7 +1944,7 @@
           }
         }
       } catch {
-        // Fallback to memoryStore
+        // Fallback
       }
       memoryStore.employees = {};
       return memoryStore.employees;
@@ -1990,7 +1955,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       } catch {
-        // Fallback to memoryStore
+        // Fallback
       }
       broadcastSync("employees_updated");
     }
@@ -2007,7 +1972,7 @@
           }
         }
       } catch {
-        // Fallback to memoryStore
+        // Fallback
       }
       memoryStore.logs = [];
       return memoryStore.logs;
@@ -2018,7 +1983,7 @@
       try {
         localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
       } catch {
-        // Fallback to memoryStore
+        // Fallback
       }
     }
 
@@ -2039,7 +2004,7 @@
           }
         }
       } catch {
-        // Fallback to memoryStore
+        // Fallback
       }
       memoryStore.schedule = { workStart: "08:30", onTimeCutoff: "09:00", lateAlertMinutes: 15 };
       return memoryStore.schedule;
@@ -2050,7 +2015,7 @@
       try {
         localStorage.setItem(SCHEDULE_KEY, JSON.stringify(scheduleObj));
       } catch {
-        // Fallback to memoryStore
+        // Fallback
       }
       broadcastSync("schedule_updated");
     }
@@ -2069,7 +2034,7 @@
           }
         }
       } catch {
-        // Fallback to memoryStore
+        // Fallback
       }
       memoryStore.attendance = {};
       return memoryStore.attendance;
@@ -2080,7 +2045,7 @@
       try {
         localStorage.setItem(ATTENDANCE_KEY, JSON.stringify(map));
       } catch {
-        // Fallback to memoryStore
+        // Fallback
       }
       broadcastSync("attendance_updated");
     }
@@ -2303,14 +2268,13 @@
       const qMeta = el("relayQueueMeta");
       if (qMeta) qMeta.textContent = `طابور المزامنة المؤجلة: ${qLen} حدث`;
       if (url && /^https?:\/\//i.test(url)) {
-        const provider = detectCloudProvider(url);
         el("remoteRelayBadge").className = "badge badge-active";
-        el("remoteRelayBadge").textContent = provider === "firebase" ? "Firebase متصل" : "KVDB متصل";
-        el("remoteRelayMeta").textContent = url;
+        el("remoteRelayBadge").textContent = "Firebase متصل";
+        el("remoteRelayMeta").textContent = `${url}/enterprise_shield_portal.json`;
       } else {
         el("remoteRelayBadge").className = "badge badge-pending";
         el("remoteRelayBadge").textContent = "غير مربوط";
-        el("remoteRelayMeta").textContent = "ضع رابط KVDB أو Firebase Realtime Database بالأسفل";
+        el("remoteRelayMeta").textContent = "ضع رابط قاعدة بيانات Firebase Realtime Database بالأسفل";
       }
     }
 
@@ -2545,14 +2509,14 @@
           );
           showToast("تم الدخول إلى لوحة مراقبة المدير", "success");
           openAdminDashboard(true);
-          pullFromCloud(true).catch(() => {});
+          pullFromFirebase(true).catch(() => {});
           return;
         }
 
         const accountId = normalizeAccountId(el("empCode").value);
         if (!accountId) return;
 
-        await pullFromCloud(false);
+        await pullFromFirebase(false);
         const employees = { ...loadEmployees() };
 
         if (mode === "register") {
@@ -2579,14 +2543,14 @@
           };
 
           saveEmployees(employees);
-          const synced = await pushToCloud();
+          const synced = await pushToFirebase();
           addLog(`طلب إنشاء حساب دخول جديد (بانتظار موافقة المدير): ${name} (${accountId})`);
           showToast(`تم إرسال طلب الحساب الجديد: ${name}`, "warning");
           showAlert(
             "authAlert",
             synced
-              ? "تم إرسال طلب الحساب إلى السحابة بنجاح؛ سيظهر الآن لدى المدير ليوافق عليه ويفعّله."
-              : "تم حفظ الطلب محلياً؛ تحقق من اتصال الشبكة أو رابط السحابة لمزامنته مع الأجهزة الأخرى.",
+              ? "تم إرسال طلب الحساب إلى Firebase بنجاح؛ سيظهر الآن لدى المدير ليوافق عليه ويفعّله."
+              : "تم حفظ الطلب محلياً؛ تحقق من رابط Firebase وقواعد Rules لمزامنته مع الأجهزة الأخرى.",
             synced ? "warning" : "error"
           );
           el("empName").value = "";
@@ -2787,16 +2751,16 @@
       resetIdleLockTimer();
     }
 
-    el("refreshCloudNowBtn").addEventListener("click", async () => {
-      const updated = await pullFromCloud(true);
+    el("refreshFirebaseNowBtn").addEventListener("click", async () => {
+      const updated = await pullFromFirebase(true);
       renderAdminDashboard();
-      showToast(updated ? "تم جلب طلبات جديدة من السحابة" : "تم تحديث لوحة المدير", "success");
+      showToast(updated ? "تم جلب طلبات جديدة من Firebase" : "تم تحديث لوحة المدير", "success");
       showAlert(
         "backupAlert",
-        getCloudReadUrl()
-          ? "تمت مزامنة الحسابات والطلبات مع السحابة بنجاح."
-          : "يرجى إدخال رابط مزامنة سحابية صالح في قسم شبكة السيرفرات.",
-        getCloudReadUrl() ? "success" : "warning"
+        getFirebasePortalEndpoint()
+          ? "تمت مزامنة الحسابات والطلبات مع Firebase بنجاح."
+          : "يرجى إدخال رابط قاعدة بيانات Firebase Realtime Database صالح في قسم شبكة السيرفرات.",
+        getFirebasePortalEndpoint() ? "success" : "warning"
       );
     });
 
@@ -2913,7 +2877,7 @@
         showAlert("relayAlert", "تم تفريغ الطابور المحلي المؤجل بنجاح.", "success");
         return;
       }
-      showAlert("relayAlert", `تم إرسال ${res.sent} حدث إلى السحابة والمتبقي ${res.remaining}.`, "success");
+      showAlert("relayAlert", `تم إرسال ${res.sent} حدث إلى Firebase والمتبقي ${res.remaining}.`, "success");
     });
 
     el("healthCheckBtn").addEventListener("click", async () => {
@@ -3057,28 +3021,35 @@
 
     el("relayForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const url = el("relayEndpointInput").value.trim();
-      saveRelayUrl(url);
+      const rawUrl = el("relayEndpointInput").value.trim();
+      const clean = normalizeFirebaseBaseUrl(rawUrl);
+      if (rawUrl && !clean) {
+        saveRelayUrl("");
+        syncRelayUi();
+        showAlert("relayAlert", "أدخل رابط قاعدة بيانات Firebase Realtime Database صحيح (مثل https://اسم-المشروع-default-rtdb.firebaseio.com).", "error");
+        return;
+      }
+      saveRelayUrl(clean);
       syncRelayUi();
-      addLog(url ? `ربط المزامنة السحابية: ${loadRelayUrl()}` : "إلغاء ربط السحابة والاعتماد على التخزين المحلي");
-      if (getCloudWriteUrl()) {
-        await pullFromCloud(false);
-        const ok = await pushToCloud();
+      addLog(clean ? `ربط Firebase Realtime Database: ${clean}` : "إلغاء ربط Firebase والاعتماد على التخزين المحلي");
+      if (getFirebasePortalEndpoint()) {
+        await pullFromFirebase(false);
+        const ok = await pushToFirebase();
         showAlert(
           "relayAlert",
-          ok ? "تم ربط السحابة ومزامنة البيانات بنجاح." : "تم حفظ الرابط؛ تعذر الوصول إلى السحابة حالياً، تأكد من الرابط أو الاتصال بالشبكة.",
+          ok ? "تم ربط Firebase ومزامنة البيانات بنجاح." : "تم حفظ الرابط؛ تعذر الوصول إلى Firebase حالياً، تأكد من الرابط وقواعد القراءة/الكتابة (Rules).",
           ok ? "success" : "warning"
         );
       } else {
-        showAlert("relayAlert", "أدخل رابط مزامنة سحابية صالح لحفظ ومزامنة البيانات.", "warning");
+        showAlert("relayAlert", "أدخل رابط قاعدة بيانات Firebase Realtime Database صالح لحفظ ومزامنة البيانات.", "warning");
       }
     });
 
     el("testServersBtn").addEventListener("click", async () => {
       const t0 = performance.now();
       await flushRelayQueue();
-      await pullFromCloud(true);
-      if (getCloudWriteUrl()) await pushToCloud();
+      await pullFromFirebase(true);
+      if (getFirebasePortalEndpoint()) await pushToFirebase();
       broadcastSync("manual_sync_check");
       renderAdminDashboard();
       const ms = Math.max(1, Math.round(performance.now() - t0));
@@ -3396,10 +3367,10 @@
       }
     }
 
-    function startCloudLiveLoop() {
-      if (cloudPollTimer) clearInterval(cloudPollTimer);
-      cloudPollTimer = setInterval(() => {
-        pullFromCloud(false).catch(() => {});
+    function startFirebaseLiveLoop() {
+      if (firebasePollTimer) clearInterval(firebasePollTimer);
+      firebasePollTimer = setInterval(() => {
+        pullFromFirebase(false).catch(() => {});
       }, 3000);
     }
 
@@ -3412,10 +3383,10 @@
       setMode("admin");
       renderLogs();
       await seedDefaultYunusAccount();
-      await pullFromCloud(false);
+      await pullFromFirebase(false);
       await flushRelayQueue().catch(() => {});
       await restoreSavedSessionIfAny();
-      startCloudLiveLoop();
+      startFirebaseLiveLoop();
     }
 
     initApp().catch(() => {});

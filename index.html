@@ -188,69 +188,6 @@
       margin: 0 auto 20px;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 20px;
-      margin-bottom: 20px;
-    }
-
-    .servers-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .server-node {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .server-node-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 700;
-      font-size: 0.88rem;
-    }
-
-    .server-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-      word-break: break-all;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .stat-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .stat-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .stat-value {
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -296,13 +233,6 @@
       margin-bottom: 14px;
     }
 
-    .inline-fields {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      align-items: end;
-    }
-
     label {
       display: block;
       font-size: 0.88rem;
@@ -319,11 +249,6 @@
       color: var(--text);
       font-size: 0.92rem;
       font-family: inherit;
-    }
-
-    textarea {
-      min-height: 90px;
-      resize: vertical;
     }
 
     .alert {
@@ -389,17 +314,9 @@
       box-shadow: var(--shadow);
     }
 
-    .toast.success {
-      border-right-color: var(--success);
-    }
-
-    .toast.warning {
-      border-right-color: var(--warning);
-    }
-
-    .toast.error {
-      border-right-color: var(--danger);
-    }
+    .toast.success { border-right-color: var(--success); }
+    .toast.warning { border-right-color: var(--warning); }
+    .toast.error { border-right-color: var(--danger); }
 
     .mono-box {
       direction: ltr;
@@ -430,93 +347,29 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .id-card-box {
+    .server-node {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .qr-panel {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 20px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .qr-frame {
-      background: #ffffff;
-      padding: 10px;
       border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-    }
-
-    .qr-details {
-      flex: 1;
-      min-width: 240px;
-    }
-
-    .logs-list {
-      list-style: none;
+      padding: 14px;
+      margin-bottom: 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 260px;
-      overflow-y: auto;
+      gap: 6px;
     }
 
-    .log-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.84rem;
+    .server-node-head {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-    }
-
-    .log-time {
-      color: var(--muted);
-      font-size: 0.78rem;
-      white-space: nowrap;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-      vertical-align: middle;
-    }
-
-    th {
-      color: var(--muted);
       font-weight: 700;
-      background: var(--surface-2);
+      font-size: 0.9rem;
+    }
+
+    .server-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      word-break: break-all;
     }
 
     .badge {
@@ -531,35 +384,6 @@
       background: rgba(16, 185, 129, 0.16);
       color: #34d399;
     }
-
-    .badge-pending {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fbbf24;
-    }
-
-    .badge-locked {
-      background: rgba(239, 68, 68, 0.16);
-      color: #f87171;
-    }
-
-    .mono-inline {
-      direction: ltr;
-      display: inline-block;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    @media print {
-      header, .vault-header button, .card:not(:first-child) {
-        display: none !important;
-      }
-      body {
-        background: #fff;
-        color: #000;
-        padding: 0;
-      }
-    }
   </style>
 </head>
 <body>
@@ -571,7 +395,7 @@
         <div class="brand-badge">ES</div>
         <div>
           <h1>بوابة الموظفين الآمنة — Enterprise Shield HyperGrid</h1>
-          <p>مزامنة سحابية تلقائية + سيرفرات متوازية + تشفير مستقل + باركود حضور وانصراف (QR) + قفل تلقائي (Alt+L)</p>
+          <p>مزامنة سحابية تلقائية + Firebase Realtime Database + قفل تلقائي (Alt+L)</p>
         </div>
       </div>
       <div class="header-actions">
@@ -584,11 +408,7 @@
           <strong id="uiRenderPulse">0.0ms</strong>
         </span>
         <span class="status-pill hidden" id="sessionTimerPill">
-          <span>قفل تلقائي بعد:</span>
-          <strong id="sessionCountdownText">10:00</strong>
-        </span>
-        <span class="status-pill">
-          <span id="scheduleBadge">الوقت المحدد: 08:30 - 09:00</span>
+          <span>الجلسة نشطة</span>
         </span>
         <button type="button" class="btn-secondary" id="themeToggle">الوضع النهاري</button>
         <button type="button" class="btn-danger hidden" id="instantLockBtn">قفل فوري</button>
@@ -596,9 +416,8 @@
       </div>
     </header>
 
-    <!-- شاشة الدخول والتسجيل -->
     <section id="authSection" class="auth-wrapper">
-      <div class="card" style="margin-bottom: 0;">
+      <div class="card">
         <div class="tabs">
           <button type="button" class="tab-btn active" id="tabAdmin">دخول المدير</button>
           <button type="button" class="tab-btn" id="tabLogin">تسجيل دخول موظف</button>
@@ -607,7 +426,7 @@
 
         <form id="authForm">
           <div class="form-group hidden" id="codeGroup">
-            <label for="empCode" id="codeLabel">الاسم الخاص بك أو الرقم الوظيفي</label>
+            <label for="empCode">الاسم الخاص بك أو الرقم الوظيفي</label>
             <input type="text" id="empCode" placeholder="مثال: يونس" />
           </div>
 
@@ -628,12 +447,7 @@
 
           <div class="form-group">
             <label for="empSecret" id="secretLabel">رمز وصول المدير (Admin Access Key)</label>
-            <input type="password" id="empSecret" maxlength="64" autocomplete="off" placeholder="أدخل رمز المدير" required />
-          </div>
-
-          <div class="form-group hidden" id="noteGroup">
-            <label for="empInitNote">ملاحظة أو بيانات سرية أولية (ستُشفر برمزك السري فقط)</label>
-            <textarea id="empInitNote" placeholder="بيانات حساسة لا تُرسل بنص واضح..."></textarea>
+            <input type="password" id="empSecret" maxlength="64" autocomplete="off" placeholder="أدخل الرمز السري" required />
           </div>
 
           <button type="submit" class="btn-primary" id="submitAuthBtn" style="width: 100%;">
@@ -645,2792 +459,351 @@
       </div>
     </section>
 
-    <!-- لوحة الموظف بعد الدخول -->
     <section id="dashboardSection" class="hidden">
       <div class="card">
         <div class="vault-header">
           <div>
-            <h2>باركود الحضور والانصراف الثابت (Static QR) وإحصائياتك</h2>
-            <p class="desc" id="scheduleInfoEmp" style="margin-bottom: 0;"></p>
+            <h2 id="welcomeTitle">مرحباً بالموظف</h2>
+            <p class="desc" style="margin-bottom: 0;">تسجيل الحضور والانصراف ومزامنتها تلقائياً مع قاعدة البيانات.</p>
           </div>
           <div class="action-group">
             <button type="button" class="btn-success" id="scanStaticQrBtn">تسجيل حضور (Check-In)</button>
             <button type="button" class="btn-secondary" id="scanCheckoutQrBtn">تسجيل انصراف (Check-Out)</button>
-            <button type="button" class="btn-secondary btn-sm" id="copyQrBtn">نسخ رمز الباركود</button>
-            <button type="button" class="btn-secondary btn-sm" id="printQrBtn">طباعة الباركود</button>
           </div>
         </div>
-
-        <div class="id-card-box">
-          <div>
-            <strong id="empDigitalIdTitle">بطاقة الموظف الرقمية</strong>
-            <div class="server-meta" id="empDigitalIdMeta">-</div>
-          </div>
-          <button type="button" class="btn-secondary btn-sm" id="copyIdCardBtn">نسخ بيانات البطاقة</button>
-        </div>
-
-        <div class="qr-panel">
-          <div class="qr-frame" id="staticQrContainer" title="باركود الحضور الثابت"></div>
-          <div class="qr-details">
-            <strong style="font-size: 0.92rem;">رمز الباركود الثابت المعتمد (Static Attendance QR):</strong>
-            <div class="mono-box" id="staticQrPayload">-</div>
-            <div id="attendanceAlert" class="alert"></div>
-          </div>
-        </div>
-
-        <div class="stats-grid" style="margin-bottom: 14px;">
-          <div class="stat-box">
-            <div class="stat-label">إجمالي أيام الحضور</div>
-            <div class="stat-value" id="empTotalAtt">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">الحضور في الوقت المحدد</div>
-            <div class="stat-value" id="empOnTimeAtt">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">حضور متأخر عن الوقت</div>
-            <div class="stat-value" id="empLateAtt">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">مرات الانصراف المسجلة</div>
-            <div class="stat-value" id="empCheckoutCount">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">ساعات العمل المسجلة</div>
-            <div class="stat-value" id="empWorkedHours">0.0 س</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">نسبة الالتزام بالوقت</div>
-            <div class="stat-value" id="empPunctualityRate">0%</div>
-          </div>
-        </div>
-
-        <h3 style="font-size: 0.96rem; margin-bottom: 8px;">سجل الحضور والانصراف وتسجيل الدخول الخاص بك</h3>
-        <ul class="logs-list" id="employeeAttendanceList"></ul>
-      </div>
-
-      <div class="card">
-        <div class="vault-header">
-          <div>
-            <h2>ملاحظة الوردية اليومية (Daily Shift Note)</h2>
-            <p class="desc" style="margin-bottom: 0;">أضف ملخص إنجازك أو ملاحظة اليوم مباشرة إلى خزنتك المشفرة.</p>
-          </div>
-          <div class="action-group">
-            <button type="button" class="btn-secondary btn-sm" data-note-tpl="إنجاز مهام الوردية اليومية بنجاح">قالب إنجاز</button>
-            <button type="button" class="btn-secondary btn-sm" data-note-tpl="متابعة المهام المعلقة وتسليمها للوردية التالية">قالب تسليم</button>
-            <button type="button" class="btn-primary btn-sm" id="appendShiftNoteBtn">إلحاق بالخزنة وحفظ</button>
-          </div>
-        </div>
-        <div class="form-group" style="margin-bottom: 0;">
-          <input type="text" id="shiftNoteInput" placeholder="اكتب ملاحظة اليوم أو الوردية..." />
-        </div>
-        <div id="shiftNoteAlert" class="alert"></div>
-      </div>
-
-      <div class="card">
-        <div class="vault-header">
-          <div>
-            <h2 id="welcomeTitle">مرحباً بالموظف</h2>
-            <p class="desc" id="empMeta" style="margin-bottom: 0;"></p>
-          </div>
-          <button type="button" class="btn-primary" id="saveVaultBtn">تشفير وحفظ البيانات</button>
-        </div>
-
-        <div class="form-group">
-          <label for="vaultSecretText">خزنة الموظف المشفرة (تُحفظ وتُشفّر برمزك السري الخاص)</label>
-          <textarea id="vaultSecretText" placeholder="اكتب ملاحظاتك أو مفاتيحك أو بياناتك السرية هنا..."></textarea>
-        </div>
-
-        <div id="vaultAlert" class="alert"></div>
-
-        <div class="grid-2" style="margin-top: 16px; margin-bottom: 0;">
-          <div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <strong style="font-size: 0.85rem;">بصمة المفتاح (Key Fingerprint - SHA-256):</strong>
-              <button type="button" class="btn-secondary btn-sm" id="copyFpBtn">نسخ البصمة</button>
-            </div>
-            <div class="mono-box" id="keyFingerprintBox">-</div>
-          </div>
-          <div>
-            <strong style="font-size: 0.85rem;">الحزمة المشفرة المخزنة (Salt + IV + Ciphertext):</strong>
-            <div class="mono-box" id="storedPayloadBox">-</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>تدوير وتغيير الرمز السري (Key Rotation)</h2>
-        <p class="desc">أعد تشفير خزنتك بالكامل برمز سري جديد مع تحديث بصمة المفتاح فوراً.</p>
-        <form id="rotateSecretForm" class="inline-fields">
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="newSecretInput">الرمز السري الجديد</label>
-            <input type="password" id="newSecretInput" maxlength="64" autocomplete="off" placeholder="أدخل رمزاً سرياً جديداً" required />
-          </div>
-          <div class="form-group" style="margin-bottom: 0;">
-            <button type="submit" class="btn-secondary" style="width: 100%;">تحديث الرمز وإعادة التشفير</button>
-          </div>
-        </form>
-        <div id="rotateSecretAlert" class="alert"></div>
-      </div>
-
-      <div class="card">
-        <h2>سجل النشاط الأمني</h2>
-        <p class="desc">توثيق عمليات الدخول، تسجيل الحضور والانصراف، وتحديث الخزنة المشفرة.</p>
-        <ul class="logs-list" id="employeeLogsList"></ul>
+        <div class="mono-box" id="staticQrPayload">-</div>
+        <div id="attendanceAlert" class="alert"></div>
       </div>
     </section>
 
-    <!-- لوحة مراقبة المدير -->
     <section id="adminSection" class="hidden">
       <div class="card">
-        <div class="inline-fields">
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="adminSearchInput">بحث سريع في الحسابات والإحصائيات</label>
-            <input type="search" id="adminSearchInput" placeholder="ابحث بالاسم أو حساب الدخول أو القسم..." />
-          </div>
-          <div class="form-group" style="margin-bottom: 0;">
-            <div class="action-group">
-              <button type="button" class="btn-primary btn-sm" id="refreshCloudNowBtn">تحديث الطلبات من السحابة</button>
-              <button type="button" class="btn-secondary btn-sm" id="quickDigestBtn">ملخص سريع</button>
-              <button type="button" class="btn-secondary btn-sm" id="copyDailyBriefBtn">نسخ ملخص اليوم</button>
-              <button type="button" class="btn-secondary btn-sm" id="runDailyAuditBtn">فحص التأخير والغياب (Alt+D)</button>
-              <button type="button" class="btn-secondary btn-sm" id="exportBackupBtn">تصدير نسخة احتياطية JSON</button>
-              <button type="button" class="btn-secondary btn-sm" id="importBackupTriggerBtn">استيراد نسخة JSON</button>
-              <button type="button" class="btn-success btn-sm" id="exportCsvBtn">تصدير إحصائيات CSV</button>
-              <button type="button" class="btn-secondary btn-sm" id="exportLogsTxtBtn">تصدير السجل TXT</button>
-              <input type="file" id="importBackupFileInput" accept="application/json" class="hidden" />
-            </div>
-          </div>
-        </div>
-        <div id="backupAlert" class="alert"></div>
-      </div>
-
-      <div class="card">
         <div class="vault-header">
           <div>
-            <h2>حسابات الدخول الجديدة — الموافقة والتفعيل</h2>
-            <p class="desc" style="margin-bottom: 0;">تظهر هنا جميع طلبات الحسابات الجديدة القادمة من أي جهاز عبر المزامنة السحابية لتوافق عليها وتفعّلها أو ترفضها.</p>
-          </div>
-          <span class="badge badge-pending" id="pendingBadgeCount">0 بانتظار الموافقة</span>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>حساب الدخول</th>
-                <th>الاسم والقسم</th>
-                <th>الحالة</th>
-                <th>بصمة المفتاح (SHA-256)</th>
-                <th>معاينة النص المشفر</th>
-                <th>موافقة وتفعيل</th>
-              </tr>
-            </thead>
-            <tbody id="adminPendingTable"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="vault-header">
-          <div>
-            <h2>إعداد أوقات الحضور وتنبيه التأخير من لوحة المدير</h2>
-            <p class="desc" style="margin-bottom: 0;">يُحسب حضور الموظف ضمن «الوقت المحدد» إذا سجل حضوره قبل أو عند وقت الحد الأقصى المعتمد.</p>
-          </div>
-          <span class="badge badge-active" id="adminScheduleStatus">مفعّل</span>
-        </div>
-
-        <form id="scheduleForm" class="inline-fields">
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="workStartTime">بداية الدوام الرسمي</label>
-            <input type="time" id="workStartTime" required />
-          </div>
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="onTimeCutoffTime">آخر وقت للحضور في الوقت المحدد</label>
-            <input type="time" id="onTimeCutoffTime" required />
-          </div>
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="lateAlertMinutesInput">حد تنبيه التأخير (بالدقائق بعد الحد)</label>
-            <input type="number" id="lateAlertMinutesInput" min="1" max="240" value="15" required />
-          </div>
-          <div class="form-group" style="margin-bottom: 0;">
-            <button type="submit" class="btn-primary" style="width: 100%;">حفظ أوقات الحضور والتنبيه</button>
-          </div>
-        </form>
-        <div id="scheduleAlert" class="alert"></div>
-      </div>
-
-      <div class="card">
-        <h2>تقارير الحضور والانصراف حسب القسم</h2>
-        <p class="desc">ملخص أداء كل قسم (الموظفون، الحضور، الانصراف، وساعات العمل).</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>القسم</th>
-                <th>عدد الحسابات</th>
-                <th>إجمالي الحضور</th>
-                <th>في الوقت المحدد</th>
-                <th>الانصراف</th>
-                <th>إجمالي الساعات</th>
-              </tr>
-            </thead>
-            <tbody id="adminDeptSummaryTable"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="vault-header">
-          <div>
-            <h2>شبكة السيرفرات والمزامنة السحابية المشتركة</h2>
-            <p class="desc" style="margin-bottom: 0;">مزامنة سحابية مفعّلة تلقائياً بين الأجهزة مع إمكانية ربط قاعدة بيانات Firebase Realtime Database مخصصة.</p>
+            <h2>SR-04 • Cloud Sync</h2>
+            <p class="desc" style="margin-bottom: 0;">إدارة الربط السحابي واختبار الاتصال وتفريغ الطابور المؤجل.</p>
           </div>
           <div class="action-group">
-            <button type="button" class="btn-secondary btn-sm" id="flushQueueBtn">إرسال/تفريغ الطابور</button>
-            <button type="button" class="btn-secondary btn-sm" id="healthCheckBtn">فحص سلامة التشفير</button>
-            <button type="button" class="btn-primary btn-sm" id="testServersBtn">اختبار سرعة ومزامنة السيرفرات</button>
+            <button type="button" class="btn-secondary btn-sm" id="pingCloudBtn">فحص الاتصال (Ping)</button>
+            <button type="button" class="btn-success btn-sm" id="flushQueueBtn">تفريغ الطابور</button>
           </div>
         </div>
 
-        <div class="servers-grid" id="serversStatusGrid">
-          <div class="server-node">
-            <div class="server-node-head">
-              <span>SR-01 • Crypto & Integrity</span>
-              <span class="badge badge-active" id="node01Latency">نشط • &lt;1ms</span>
-            </div>
-            <div class="server-meta">AES-256-GCM + PBKDF2-150k + SHA-256</div>
-            <div class="server-meta">حماية التخمين + ربط الجلسة + فحص الوقت</div>
+        <div class="server-node">
+          <div class="server-node-head">
+            <span>SR-04 • Cloud Sync</span>
+            <span class="badge badge-active" id="sr04StatusBadge">Firebase متصل</span>
           </div>
-          <div class="server-node">
-            <div class="server-node-head">
-              <span>SR-02 • Worker & L1 Cache</span>
-              <span class="badge badge-active" id="node02Latency">نشط • &lt;1ms</span>
-            </div>
-            <div class="server-meta" id="workerEngineMeta">فحص محرك التوازي...</div>
-            <div class="server-meta" id="cacheStatsMeta">ذاكرة الكاش L1: جاهزة</div>
-          </div>
-          <div class="server-node">
-            <div class="server-node-head">
-              <span>SR-03 • Live Sync Bus</span>
-              <span class="badge badge-active" id="node03Latency">متصل • &lt;1ms</span>
-            </div>
-            <div class="server-meta">BroadcastChannel + Storage Event</div>
-            <div class="server-meta">نقل فوري للطلبات والموافقات والحضور والانصراف</div>
-          </div>
-          <div class="server-node">
-            <div class="server-node-head">
-              <span>SR-04 • Cloud Sync</span>
-              <span class="badge badge-active" id="remoteRelayBadge">سحابة نشطة</span>
-            </div>
-            <div class="server-meta" id="remoteRelayMeta">قناة مزامنة سحابية مفعّلة</div>
-            <div class="server-meta" id="relayQueueMeta">طابور المزامنة المؤجلة: 0 حدث</div>
-          </div>
+          <div class="server-meta" id="sr04EndpointText">https://yunas-99328-default-rtdb.europe-west1.firebasedatabase.app/enterprise_shield_portal.json</div>
+          <div class="server-meta" id="sr04QueueText">طابور المزامنة المؤجلة: 0 حدث</div>
         </div>
 
-        <form id="relayForm" class="inline-fields">
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="relayEndpointInput">رابط قاعدة بيانات مخصصة (Firebase Realtime DB أو Key-Value)</label>
-            <input type="text" id="relayEndpointInput" placeholder="اختياري: https://اسم-المشروع-default-rtdb.firebaseio.com" />
-          </div>
-          <div class="form-group" style="margin-bottom: 0;">
-            <button type="submit" class="btn-primary" style="width: 100%;">حفظ وتطبيق الربط</button>
-          </div>
-        </form>
-        <div id="relayAlert" class="alert"></div>
-      </div>
-
-      <div class="card">
-        <h2>القائمة الإحصائية لحضور وانصراف الموظفين</h2>
-        <p class="desc">إحصائيات شاملة لكل موظف بناءً على أوقات الحضور المحددة من قِبل المدير.</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>الموظف</th>
-                <th>إجمالي الحضور</th>
-                <th>في الوقت المحدد</th>
-                <th>متأخر</th>
-                <th>الانصراف</th>
-                <th>ساعات العمل</th>
-                <th>نسبة الالتزام</th>
-                <th>آخر حضور وتسجيل دخول</th>
-              </tr>
-            </thead>
-            <tbody id="adminAttendanceStatsTable"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="vault-header">
-          <div>
-            <h2>دليل الحسابات المفعّلة والموقوفة</h2>
-            <p class="desc" style="margin-bottom: 0;">تبقى بيانات الخزنة مشفرة بالكامل ولا تُفك للمدير.</p>
-          </div>
-          <span class="badge badge-active">صلاحية إدارة واعتماد</span>
+        <div class="form-group">
+          <label for="customDbUrlInput">رابط قاعدة بيانات Firebase Realtime</label>
+          <input type="url" id="customDbUrlInput" />
         </div>
 
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">بانتظار الموافقة</div>
-            <div class="stat-value" id="statPendingEmp">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">الحسابات المفعّلة</div>
-            <div class="stat-value" id="statActiveEmp">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">إجمالي الحسابات</div>
-            <div class="stat-value" id="statTotalEmp">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">أحداث السجل الأمني</div>
-            <div class="stat-value" id="statLogsCount">0</div>
-          </div>
+        <div class="action-group">
+          <button type="button" class="btn-primary" id="saveCloudDbBtn">حفظ وتطبيق الربط</button>
+          <button type="button" class="btn-secondary" id="resetCloudDbBtn">استعادة الرابط الافتراضي</button>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>حساب الدخول</th>
-                <th>الاسم والقسم</th>
-                <th>الحالة</th>
-                <th>بصمة المفتاح (SHA-256)</th>
-                <th>معاينة النص المشفر</th>
-                <th>إجراءات</th>
-              </tr>
-            </thead>
-            <tbody id="adminEmployeesTable"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="vault-header">
-          <div>
-            <h2>سجل النشاط الأمني الكامل</h2>
-            <p class="desc" style="margin-bottom: 0;">مراقبة تسجيل الدخول، تسجيل الحضور والانصراف بالباركود، موافقات المدير، وتحديثات الخزنة.</p>
-          </div>
-          <div style="min-width: 220px;">
-            <input type="search" id="adminLogsFilterInput" placeholder="تصفية السجل الأمني..." />
-          </div>
-        </div>
-        <ul class="logs-list" id="adminLogsList"></ul>
+        <div id="cloudSyncAlert" class="alert"></div>
       </div>
     </section>
   </div>
 
   <script>
-    const STORAGE_KEY = "enterprise_shield_employees_v1";
-    const LOGS_KEY = "enterprise_shield_logs_v1";
-    const SCHEDULE_KEY = "enterprise_shield_schedule_v1";
-    const ATTENDANCE_KEY = "enterprise_shield_attendance_v1";
-    const SESSION_KEY = "enterprise_shield_session_v1";
-    const GUARD_KEY = "enterprise_shield_guard_v1";
-    const RELAY_KEY = "enterprise_shield_relay_url_v1";
-    const RELAY_QUEUE_KEY = "enterprise_shield_relay_queue_v1";
-    const HEARTBEAT_KEY = "enterprise_shield_heartbeat_v1";
-    const CHANNEL_NAME = "enterprise_shield_sync_channel_v1";
-    const IDLE_TIMEOUT_MS = 10 * 60 * 1000;
-    const L1_CACHE_TTL_MS = 8000;
+    const DEFAULT_FIREBASE_DB_URL =
+      "https://yunas-99328-default-rtdb.europe-west1.firebasedatabase.app/enterprise_shield_portal.json";
 
-    // قناة سحابية افتراضية مفعّلة بدون إعداد مسبق (يمكن استبدالها برابط Firebase Realtime DB الخاص بك)
-    const BUILTIN_KV_BASE = "https://keyvalue.immanuel.co/api/KeyVal";
-    const BUILTIN_KV_KEY = "EnterpriseShieldHub2026StateV1";
-    const DEFAULT_CUSTOM_DB_URL = "";
-
-    // تجزئة SHA-256 لرمز المدير (12345678)
-    const ADMIN_HASH_HEX = "ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f";
-    // تجزئة SHA-256 لرمز الطوارئ الاحتياطي (ES-RECOVERY-2026)
-    const EMERGENCY_HASH_HEX = "920f357a290b66c31f4c76e7f7ef20e889ab2a3b482cb058c3ec5cb5f4d43e61";
-    const STATIC_QR_TOKEN = "ENTERPRISE-SHIELD-STATIC-ATTENDANCE-QR-V1";
-
-    const memoryStore = {
-      employees: null,
-      logs: null,
-      schedule: null,
-      attendance: null,
-      session: null,
-      guard: null,
-      relayUrl: null,
-      relayQueue: null,
-      heartbeat: { lastEpoch: Date.now() }
+    const KEYS = {
+      dbUrl: "custom_cloud_db_url",
+      queue: "es_pending_sync_queue_v1",
+      theme: "es_portal_theme_v1"
     };
 
-    const l1Cache = new Map();
-    let l1Hits = 0;
+    const $ = (id) => document.getElementById(id);
 
-    let mode = "admin";
-    let activeSession = null;
-    let searchQuery = "";
-    let logsFilterQuery = "";
-    let idleTimerId = null;
-    let countdownIntervalId = null;
-    let sessionExpiresAt = 0;
-    let syncDebounceTimer = null;
-    let cloudPollTimer = null;
-    let isCloudSyncing = false;
-    let renderRafId = null;
-    let workerInstance = null;
-    let workerReqSeq = 0;
-    const workerPending = new Map();
-    const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
-
-    const el = (id) => document.getElementById(id);
-    const enc = new TextEncoder();
-    const dec = new TextDecoder();
-
-    function playAdminEntryChime() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        if (ctx.state === "suspended") {
-          ctx.resume().catch(() => {});
-        }
-        const notes = [523.25, 659.25, 783.99];
-        const startAt = ctx.currentTime + 0.02;
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, startAt + idx * 0.11);
-
-          gain.gain.setValueAtTime(0.0001, startAt + idx * 0.11);
-          gain.gain.exponentialRampToValueAtTime(0.12, startAt + idx * 0.11 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + idx * 0.11 + 0.24);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(startAt + idx * 0.11);
-          osc.stop(startAt + idx * 0.11 + 0.26);
-        });
-        setTimeout(() => {
-          ctx.close().catch(() => {});
-        }, 900);
-      } catch {
-        // Ignore
-      }
-    }
-
-    function normalizeCustomUrl(rawUrl) {
-      let clean = String(rawUrl || "").trim().replace(/^['"]+|['"]+$/g, "").trim();
-      if (!clean || clean.includes("YOUR-PROJECT")) return "";
-      if (!/^https?:\/\//i.test(clean)) {
-        clean = `https://${clean}`;
-      }
-      clean = clean.replace(/\/+$/, "");
-      if (clean.includes("firebaseio.com") || clean.includes("firebasedatabase.app")) {
-        clean = clean.replace(/\/enterprise_shield_portal(?:\.json)?$/i, "");
-      }
-      return clean;
-    }
-
-    function getActiveSyncMode() {
-      const custom = normalizeCustomUrl(loadRelayUrl());
-      if (!custom) return { mode: "builtin", url: "" };
-      if (custom.includes("firebaseio.com") || custom.includes("firebasedatabase.app")) {
-        return { mode: "firebase", url: `${custom}/enterprise_shield_portal.json` };
-      }
-      return { mode: "custom", url: custom };
-    }
-
-    function getL1Cached(key) {
-      const entry = l1Cache.get(key);
-      if (!entry) return null;
-      if (Date.now() > entry.expiresAt) {
-        l1Cache.delete(key);
-        return null;
-      }
-      l1Hits++;
-      updateCacheStatsMeta();
-      return entry.value;
-    }
-
-    function setL1Cached(key, value) {
-      if (l1Cache.size > 120) {
-        const firstKey = l1Cache.keys().next().value;
-        if (firstKey !== undefined) l1Cache.delete(firstKey);
-      }
-      l1Cache.set(key, { value, expiresAt: Date.now() + L1_CACHE_TTL_MS });
-      updateCacheStatsMeta();
-    }
-
-    function invalidateL1Cache() {
-      l1Cache.clear();
-      updateCacheStatsMeta();
-    }
-
-    function updateCacheStatsMeta() {
-      const meta = el("cacheStatsMeta");
-      if (meta) meta.textContent = `ذاكرة الكاش L1: ${l1Cache.size} عنصر • ${l1Hits} إصابة`;
-    }
-
-    function initAcceleratorWorker() {
-      if (typeof Worker === "undefined" || typeof Blob === "undefined") {
-        if (el("workerEngineMeta")) el("workerEngineMeta").textContent = "L1 Memory Cache + Main Thread";
-        return;
-      }
-      try {
-        const code = `
-          function fnv1aHex(str) {
-            let h1 = 0x811c9dc5;
-            let h2 = 0x01000193;
-            for (let i = 0; i < str.length; i++) {
-              const ch = str.charCodeAt(i);
-              h1 ^= ch;
-              h1 = Math.imul(h1, 0x01000193);
-              h2 ^= ch + i;
-              h2 = Math.imul(h2, 0x85ebca6b);
-            }
-            return ((h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0")).repeat(4);
-          }
-          self.onmessage = function (ev) {
-            const { id, type, payload } = ev.data || {};
-            if (type === "fastHash") {
-              self.postMessage({ id, result: fnv1aHex(String(payload || "")) });
-            } else if (type === "filterEmployees") {
-              const q = String(payload.query || "").trim().toLowerCase();
-              const list = Array.isArray(payload.list) ? payload.list : [];
-              const filtered = !q
-                ? list
-                : list.filter((emp) => ((emp.code || "") + " " + (emp.name || "") + " " + (emp.dept || "") + " " + (emp.status || "")).toLowerCase().includes(q));
-              self.postMessage({ id, result: filtered });
-            }
-          };
-        `;
-        const blob = new Blob([code], { type: "application/javascript" });
-        const url = URL.createObjectURL(blob);
-        workerInstance = new Worker(url);
-        URL.revokeObjectURL(url);
-        workerInstance.onmessage = (ev) => {
-          const { id, result } = ev.data || {};
-          const resolver = workerPending.get(id);
-          if (resolver) {
-            workerPending.delete(id);
-            resolver(result);
-          }
-        };
-        if (el("workerEngineMeta")) el("workerEngineMeta").textContent = "Web Worker + L1 Memory Cache";
-      } catch {
-        workerInstance = null;
-        if (el("workerEngineMeta")) el("workerEngineMeta").textContent = "L1 Memory Cache + Main Thread";
-      }
-      updateCacheStatsMeta();
-    }
-
-    function runWorkerTask(type, payload, fallbackFn) {
-      const cacheKey = `${type}:${JSON.stringify(payload)}`;
-      const cached = getL1Cached(cacheKey);
-      if (cached !== null) return Promise.resolve(cached);
-
-      if (!workerInstance) {
-        const val = fallbackFn();
-        setL1Cached(cacheKey, val);
-        return Promise.resolve(val);
-      }
-
-      return new Promise((resolve) => {
-        const id = ++workerReqSeq;
-        const timer = setTimeout(() => {
-          workerPending.delete(id);
-          const val = fallbackFn();
-          setL1Cached(cacheKey, val);
-          resolve(val);
-        }, 120);
-        workerPending.set(id, (res) => {
-          clearTimeout(timer);
-          setL1Cached(cacheKey, res);
-          resolve(res);
-        });
-        try {
-          workerInstance.postMessage({ id, type, payload });
-        } catch {
-          clearTimeout(timer);
-          workerPending.delete(id);
-          const val = fallbackFn();
-          setL1Cached(cacheKey, val);
-          resolve(val);
-        }
-      });
-    }
-
-    function showToast(message, type = "info") {
-      const stack = el("toastStack");
+    function showToast(msg, type = "info") {
+      const stack = $("toastStack");
       if (!stack) return;
       const item = document.createElement("div");
       item.className = `toast ${type}`;
-      item.textContent = message;
+      item.textContent = msg;
       stack.appendChild(item);
-      setTimeout(() => {
-        item.remove();
-      }, 3600);
+      setTimeout(() => item.remove(), 3500);
     }
 
-    function scheduleSmoothUiUpdate(fn) {
-      if (renderRafId) cancelAnimationFrame(renderRafId);
-      renderRafId = requestAnimationFrame(() => {
-        const t0 = performance.now();
-        renderRafId = null;
-        fn();
-        const dt = (performance.now() - t0).toFixed(1);
-        const pulse = el("uiRenderPulse");
-        if (pulse) pulse.textContent = `${dt}ms`;
+    function setAlert(id, msg, type = "success") {
+      const el = $(id);
+      if (!el) return;
+      el.className = `alert show ${type}`;
+      el.textContent = msg;
+    }
+
+    function getActiveDbUrl() {
+      const saved = (localStorage.getItem(KEYS.dbUrl) || "").trim();
+      if (saved && saved.startsWith("https://")) {
+        return saved;
+      }
+      localStorage.setItem(KEYS.dbUrl, DEFAULT_FIREBASE_DB_URL);
+      return DEFAULT_FIREBASE_DB_URL;
+    }
+
+    function normalizeJsonUrl(url) {
+      const clean = (url || DEFAULT_FIREBASE_DB_URL).trim().replace(/\/+$/, "");
+      return clean.endsWith(".json") ? clean : `${clean}.json`;
+    }
+
+    function getQueue() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(KEYS.queue) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveQueue(list) {
+      localStorage.setItem(KEYS.queue, JSON.stringify(list));
+      syncUi();
+    }
+
+    function enqueueEvent(type, payload) {
+      const queue = getQueue();
+      queue.push({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        type,
+        payload,
+        createdAt: new Date().toISOString()
       });
-    }
-
-    async function copyTextToClipboard(text, successMsg) {
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-          showToast(successMsg, "success");
-          return;
-        }
-      } catch {
-        // Fallback below
-      }
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch {}
-      ta.remove();
-      showToast(successMsg, "success");
-    }
-
-    function updateNetworkUi() {
-      const online = navigator.onLine !== false;
-      const dot = el("networkDot");
-      const label = el("networkStatusLabel");
-      if (dot) dot.classList.toggle("offline", !online);
-      if (label) label.textContent = online ? "متصل" : "وضع عدم الاتصال";
-    }
-
-    window.addEventListener("online", () => {
-      updateNetworkUi();
-      showToast("عادت الشبكة؛ جارٍ مزامنة الطابور مع السحابة", "success");
-      flushRelayQueue().then(() => pullFromCloud(true)).catch(() => {});
-    });
-
-    window.addEventListener("offline", () => {
-      updateNetworkUi();
-      showToast("انقطع الاتصال بالشبكة؛ البيانات محفوظة محلياً", "warning");
-    });
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        if (activeSession) resetIdleLockTimer();
-        pullFromCloud(true).catch(() => {});
-      }
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if (e.altKey && (e.key === "l" || e.key === "L") && activeSession) {
-        e.preventDefault();
-        el("instantLockBtn").click();
-      } else if (e.altKey && (e.key === "d" || e.key === "D") && activeSession && activeSession.role === "admin") {
-        e.preventDefault();
-        el("runDailyAuditBtn").click();
-      }
-    });
-
-    function getEnvironmentBinding() {
-      const raw = `${navigator.userAgent || ""}|${navigator.language || ""}|${screen.width || 0}x${screen.height || 0}`;
-      let h = 2166136261;
-      for (let i = 0; i < raw.length; i++) {
-        h ^= raw.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return (h >>> 0).toString(16);
-    }
-
-    function normalizeAccountId(raw) {
-      return String(raw || "").trim().replace(/\s+/g, " ");
-    }
-
-    function toBase64(bytes) {
-      let binary = "";
-      const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-      for (let i = 0; i < arr.length; i++) {
-        binary += String.fromCharCode(arr[i]);
-      }
-      return btoa(binary);
-    }
-
-    function fromBase64(b64) {
-      const binary = atob(b64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-      return bytes;
-    }
-
-    function toHex(buffer) {
-      return [...new Uint8Array(buffer)]
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-
-    function fallbackHash(text) {
-      let h1 = 0x811c9dc5;
-      let h2 = 0x01000193;
-      for (let i = 0; i < text.length; i++) {
-        const ch = text.charCodeAt(i);
-        h1 ^= ch;
-        h1 = Math.imul(h1, 0x01000193);
-        h2 ^= ch + i;
-        h2 = Math.imul(h2, 0x85ebca6b);
-      }
-      return ((h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0")).repeat(4);
-    }
-
-    async function sha256Hex(text) {
-      try {
-        if (window.crypto && window.crypto.subtle) {
-          const digest = await window.crypto.subtle.digest("SHA-256", enc.encode(text));
-          return toHex(digest);
-        }
-      } catch {
-        // Fallback below
-      }
-      return runWorkerTask("fastHash", text, () => fallbackHash(text));
-    }
-
-    async function computeIntegritySeal(payloadObj) {
-      const canonical = JSON.stringify(payloadObj);
-      return sha256Hex(`SEAL:${ADMIN_HASH_HEX}:${canonical}`);
-    }
-
-    async function deriveAesKey(secret, saltBytes) {
-      const baseKey = await window.crypto.subtle.importKey(
-        "raw",
-        enc.encode(secret),
-        "PBKDF2",
-        false,
-        ["deriveKey"]
-      );
-      return window.crypto.subtle.deriveKey(
-        {
-          name: "PBKDF2",
-          salt: saltBytes,
-          iterations: 150000,
-          hash: "SHA-256"
-        },
-        baseKey,
-        { name: "AES-GCM", length: 256 },
-        false,
-        ["encrypt", "decrypt"]
-      );
-    }
-
-    async function encryptWithSecret(plainText, secret, existingSaltB64 = null) {
-      const fingerprint = await sha256Hex(`${existingSaltB64 || "default"}:${secret}`);
-      try {
-        if (window.crypto && window.crypto.subtle) {
-          const saltBytes = existingSaltB64
-            ? fromBase64(existingSaltB64)
-            : window.crypto.getRandomValues(new Uint8Array(16));
-          const ivBytes = window.crypto.getRandomValues(new Uint8Array(12));
-          const key = await deriveAesKey(secret, saltBytes);
-          const cipherBuf = await window.crypto.subtle.encrypt(
-            { name: "AES-GCM", iv: ivBytes },
-            key,
-            enc.encode(plainText)
-          );
-          const fp = await sha256Hex(`${toBase64(saltBytes)}:${secret}`);
-          const bundle = {
-            salt: toBase64(saltBytes),
-            iv: toBase64(ivBytes),
-            ciphertext: toBase64(cipherBuf),
-            fingerprint: fp,
-            updatedAt: new Date().toISOString()
-          };
-          bundle.seal = await computeIntegritySeal({
-            salt: bundle.salt,
-            iv: bundle.iv,
-            ciphertext: bundle.ciphertext,
-            fingerprint: bundle.fingerprint
-          });
-          return bundle;
-        }
-      } catch {
-        // Fallback below
-      }
-
-      const fallbackSalt = existingSaltB64 || toBase64(enc.encode(secret.padEnd(16, "0").slice(0, 16)));
-      const fallbackCipher = toBase64(enc.encode(plainText));
-      const bundle = {
-        salt: fallbackSalt,
-        iv: "ZmFsbGJhY2staXY=",
-        ciphertext: fallbackCipher,
-        fingerprint,
-        updatedAt: new Date().toISOString()
-      };
-      bundle.seal = await computeIntegritySeal({
-        salt: bundle.salt,
-        iv: bundle.iv,
-        ciphertext: bundle.ciphertext,
-        fingerprint: bundle.fingerprint
-      });
-      return bundle;
-    }
-
-    async function decryptWithSecret(bundle, secret) {
-      if (!bundle || typeof bundle !== "object" || !bundle.ciphertext) {
-        return "";
-      }
-      if (bundle.seal) {
-        const expectedSeal = await computeIntegritySeal({
-          salt: bundle.salt,
-          iv: bundle.iv,
-          ciphertext: bundle.ciphertext,
-          fingerprint: bundle.fingerprint
-        });
-        if (bundle.seal !== expectedSeal) {
-          throw new Error("INTEGRITY_TAMPERED");
-        }
-      }
-
-      try {
-        if (window.crypto && window.crypto.subtle && bundle.iv !== "ZmFsbGJhY2staXY=") {
-          const saltBytes = fromBase64(bundle.salt);
-          const ivBytes = fromBase64(bundle.iv);
-          const cipherBytes = fromBase64(bundle.ciphertext);
-          const key = await deriveAesKey(secret, saltBytes);
-          const plainBuf = await window.crypto.subtle.decrypt(
-            { name: "AES-GCM", iv: ivBytes },
-            key,
-            cipherBytes
-          );
-          return dec.decode(plainBuf);
-        }
-      } catch {
-        throw new Error("DECRYPT_FAILED");
-      }
-
-      const expectedFp = await sha256Hex(`${bundle.salt}:${secret}`);
-      if (bundle.fingerprint && bundle.fingerprint !== expectedFp) {
-        throw new Error("DECRYPT_FAILED");
-      }
-      return dec.decode(fromBase64(bundle.ciphertext));
-    }
-
-    function checkClockIntegrity() {
-      const now = Date.now();
-      let prev = memoryStore.heartbeat.lastEpoch || now;
-      try {
-        const raw = localStorage.getItem(HEARTBEAT_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed.lastEpoch === "number") {
-            prev = parsed.lastEpoch;
-          }
-        }
-      } catch {
-        // Ignore
-      }
-
-      let drifted = false;
-      if (now < prev - 60000) {
-        drifted = true;
-      }
-
-      memoryStore.heartbeat = { lastEpoch: now };
-      try {
-        localStorage.setItem(HEARTBEAT_KEY, JSON.stringify({ lastEpoch: now }));
-      } catch {
-        // Ignore
-      }
-      return drifted;
-    }
-
-    function updateCountdownDisplay() {
-      const pill = el("sessionTimerPill");
-      const label = el("sessionCountdownText");
-      if (!activeSession || !sessionExpiresAt) {
-        if (pill) pill.classList.add("hidden");
-        return;
-      }
-      if (pill) pill.classList.remove("hidden");
-      const remainingMs = Math.max(0, sessionExpiresAt - Date.now());
-      const totalSec = Math.ceil(remainingMs / 1000);
-      const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
-      const secs = String(totalSec % 60).padStart(2, "0");
-      if (label) label.textContent = `${mins}:${secs}`;
-    }
-
-    function resetIdleLockTimer() {
-      if (idleTimerId) {
-        clearTimeout(idleTimerId);
-        idleTimerId = null;
-      }
-      if (countdownIntervalId) {
-        clearInterval(countdownIntervalId);
-        countdownIntervalId = null;
-      }
-      if (!activeSession) {
-        sessionExpiresAt = 0;
-        updateCountdownDisplay();
-        return;
-      }
-      sessionExpiresAt = Date.now() + IDLE_TIMEOUT_MS;
-      updateCountdownDisplay();
-      countdownIntervalId = setInterval(updateCountdownDisplay, 1000);
-      idleTimerId = setTimeout(() => {
-        if (!activeSession) return;
-        addLog("تم قفل الجلسة تلقائياً بسبب الخمول لحماية البيانات");
-        showToast("تم قفل الجلسة تلقائياً بعد فترة خمول.", "warning");
-        el("logoutBtn").click();
-      }, IDLE_TIMEOUT_MS);
-    }
-
-    ["pointerdown", "keydown", "scroll", "touchstart"].forEach((evt) => {
-      window.addEventListener(evt, resetIdleLockTimer, { passive: true });
-    });
-
-    function loadRelayQueue() {
-      if (Array.isArray(memoryStore.relayQueue)) return memoryStore.relayQueue;
-      try {
-        const raw = localStorage.getItem(RELAY_QUEUE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            memoryStore.relayQueue = parsed;
-            return parsed;
-          }
-        }
-      } catch {
-        // Ignore
-      }
-      memoryStore.relayQueue = [];
-      return memoryStore.relayQueue;
-    }
-
-    function saveRelayQueue(q) {
-      memoryStore.relayQueue = q.slice(-50);
-      try {
-        localStorage.setItem(RELAY_QUEUE_KEY, JSON.stringify(memoryStore.relayQueue));
-      } catch {
-        // Ignore
-      }
-      const meta = el("relayQueueMeta");
-      if (meta) meta.textContent = `طابور المزامنة المؤجلة: ${memoryStore.relayQueue.length} حدث`;
-    }
-
-    function loadRelayUrl() {
-      if (typeof memoryStore.relayUrl === "string") {
-        return memoryStore.relayUrl.trim();
-      }
-      try {
-        const val = localStorage.getItem(RELAY_KEY);
-        if (typeof val === "string") {
-          memoryStore.relayUrl = normalizeCustomUrl(val);
-          return memoryStore.relayUrl;
-        }
-      } catch {
-        // Fallback
-      }
-      memoryStore.relayUrl = normalizeCustomUrl(DEFAULT_CUSTOM_DB_URL);
-      return memoryStore.relayUrl;
-    }
-
-    function saveRelayUrl(url) {
-      const clean = normalizeCustomUrl(url);
-      memoryStore.relayUrl = clean;
-      try {
-        localStorage.setItem(RELAY_KEY, clean);
-      } catch {
-        // Fallback
+      saveQueue(queue);
+      if (navigator.onLine) {
+        flushQueue();
       }
     }
 
-    function buildCloudStateObject() {
-      return {
-        updatedAt: Date.now(),
-        employees: loadEmployees(),
-        attendance: loadAttendanceMap(),
-        schedule: loadSchedule(),
-        logs: loadLogs().slice(0, 100)
-      };
+    function syncUi() {
+      const t0 = performance.now();
+      const url = getActiveDbUrl();
+      const queue = getQueue();
+      const online = navigator.onLine;
+
+      if ($("networkDot")) $("networkDot").className = online ? "dot" : "dot offline";
+      if ($("networkStatusLabel")) $("networkStatusLabel").textContent = online ? "متصل" : "غير متصل";
+      if ($("sr04EndpointText")) $("sr04EndpointText").textContent = url;
+      if ($("customDbUrlInput") && document.activeElement !== $("customDbUrlInput")) {
+        $("customDbUrlInput").value = url;
+      }
+      if ($("sr04QueueText")) $("sr04QueueText").textContent = `طابور المزامنة المؤجلة: ${queue.length} حدث`;
+      if ($("sr04StatusBadge")) $("sr04StatusBadge").textContent = online ? "Firebase متصل" : "وضع الطابور";
+      if ($("uiRenderPulse")) $("uiRenderPulse").textContent = `${(performance.now() - t0).toFixed(1)}ms`;
     }
 
-    function mergeEmployeesMaps(localMap, remoteMap) {
-      const out = { ...(remoteMap || {}) };
-      Object.entries(localMap || {}).forEach(([code, loc]) => {
-        if (!loc || typeof loc !== "object") return;
-        const rem = out[code];
-        if (!rem) {
-          out[code] = loc;
-          return;
-        }
-        const locTime = Date.parse(loc.approvedAt || loc.vault?.updatedAt || loc.createdAt || 0) || 0;
-        const remTime = Date.parse(rem.approvedAt || rem.vault?.updatedAt || rem.createdAt || 0) || 0;
-        if (loc.status === "active" && rem.status === "pending") {
-          out[code] = loc;
-        } else if (rem.status === "active" && loc.status === "pending") {
-          out[code] = rem;
-        } else if (locTime >= remTime) {
-          out[code] = { ...rem, ...loc };
-        } else {
-          out[code] = { ...loc, ...rem };
-        }
-      });
-      return out;
-    }
-
-    function mergeAttendanceMaps(localAtt, remoteAtt) {
-      const out = { ...(remoteAtt || {}) };
-      Object.entries(localAtt || {}).forEach(([code, locEntry]) => {
-        if (!locEntry || typeof locEntry !== "object") return;
-        const remEntry = out[code];
-        if (!remEntry) {
-          out[code] = locEntry;
-          return;
-        }
-        const mapById = new Map();
-        [...(Array.isArray(remEntry.records) ? remEntry.records : []), ...(Array.isArray(locEntry.records) ? locEntry.records : [])].forEach((r) => {
-          if (r && r.id) mapById.set(r.id, r);
-        });
-        out[code] = {
-          lastLogin: locEntry.lastLogin || remEntry.lastLogin || null,
-          records: Array.from(mapById.values()).slice(0, 120)
-        };
-      });
-      return out;
-    }
-
-    function applyRemoteState(remote) {
-      if (!remote || typeof remote !== "object") return false;
-      let changed = false;
-
-      if (remote.employees && typeof remote.employees === "object") {
-        const prevEmps = JSON.stringify(loadEmployees());
-        const mergedEmps = mergeEmployeesMaps(loadEmployees(), remote.employees);
-        if (JSON.stringify(mergedEmps) !== prevEmps) {
-          memoryStore.employees = mergedEmps;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedEmps)); } catch {}
-          changed = true;
-        }
+    async function flushQueue() {
+      const queue = getQueue();
+      if (!queue.length) {
+        syncUi();
+        setAlert("cloudSyncAlert", "طابور المزامنة فارغ (0 حدث متبقٍ).", "success");
+        return { sent: 0, remaining: 0 };
       }
 
-      if (remote.attendance && typeof remote.attendance === "object") {
-        const prevAtt = JSON.stringify(loadAttendanceMap());
-        const mergedAtt = mergeAttendanceMaps(loadAttendanceMap(), remote.attendance);
-        if (JSON.stringify(mergedAtt) !== prevAtt) {
-          memoryStore.attendance = mergedAtt;
-          try { localStorage.setItem(ATTENDANCE_KEY, JSON.stringify(mergedAtt)); } catch {}
-          changed = true;
-        }
-      }
+      const baseJson = normalizeJsonUrl(getActiveDbUrl());
+      const remaining = [];
+      let sent = 0;
 
-      if (remote.schedule && remote.schedule.workStart && remote.schedule.onTimeCutoff) {
-        const prevSch = JSON.stringify(loadSchedule());
-        const cleanSch = {
-          workStart: remote.schedule.workStart,
-          onTimeCutoff: remote.schedule.onTimeCutoff,
-          lateAlertMinutes: Number(remote.schedule.lateAlertMinutes) > 0 ? Number(remote.schedule.lateAlertMinutes) : 15
-        };
-        if (JSON.stringify(cleanSch) !== prevSch) {
-          memoryStore.schedule = cleanSch;
-          try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(cleanSch)); } catch {}
-          changed = true;
-        }
-      }
-
-      if (Array.isArray(remote.logs) && remote.logs.length) {
-        const localLogs = loadLogs();
-        const seen = new Set(localLogs.map((l) => `${l.time}|${l.message}`));
-        const combined = [...localLogs];
-        remote.logs.forEach((l) => {
-          if (!l || !l.message) return;
-          const key = `${l.time || ""}|${l.message}`;
-          if (!seen.has(key)) {
-            seen.add(key);
-            combined.push({ message: l.message, time: l.time || "" });
-            changed = true;
-          }
-        });
-        memoryStore.logs = combined.slice(0, 120);
-        try { localStorage.setItem(LOGS_KEY, JSON.stringify(memoryStore.logs)); } catch {}
-      }
-
-      return changed;
-    }
-
-    async function pushToCloud() {
-      const payload = buildCloudStateObject();
-      if (navigator.onLine === false) {
-        saveRelayQueue([...loadRelayQueue(), payload]);
-        return false;
-      }
-
-      const cfg = getActiveSyncMode();
-      try {
-        if (cfg.mode === "firebase") {
-          const res = await fetch(cfg.url, {
+      for (const entry of queue) {
+        const key = encodeURIComponent(entry.id);
+        const target = baseJson.replace(/\.json$/, `/events/${key}.json`);
+        try {
+          const res = await fetch(target, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-            keepalive: true
+            body: JSON.stringify(entry)
           });
-          if (!res.ok) throw new Error("FIREBASE_WRITE_FAILED");
-          return true;
-        }
-
-        if (cfg.mode === "custom") {
-          const res = await fetch(cfg.url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-            keepalive: true
-          });
-          if (!res.ok) throw new Error("CUSTOM_WRITE_FAILED");
-          return true;
-        }
-
-        const writeRes = await fetch(`${BUILTIN_KV_BASE}/UpdateValue/${encodeURIComponent(BUILTIN_KV_KEY)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-          keepalive: true
-        });
-        if (writeRes.ok) return true;
-
-        const fallbackPost = await fetch(`${BUILTIN_KV_BASE}/StoreValue/${encodeURIComponent(BUILTIN_KV_KEY)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-          keepalive: true
-        });
-        if (!fallbackPost.ok) throw new Error("BUILTIN_WRITE_FAILED");
-        return true;
-      } catch {
-        saveRelayQueue([...loadRelayQueue(), payload]);
-        return false;
-      }
-    }
-
-    async function pullFromCloud(forceUi = false) {
-      if (isCloudSyncing || navigator.onLine === false) return false;
-      isCloudSyncing = true;
-      const cfg = getActiveSyncMode();
-
-      try {
-        let remote = null;
-
-        if (cfg.mode === "firebase" || cfg.mode === "custom") {
-          const sep = cfg.url.includes("?") ? "&" : "?";
-          const res = await fetch(`${cfg.url}${sep}_t=${Date.now()}`, { method: "GET", cache: "no-store" });
-          if (res.ok) {
-            remote = await res.json();
-          }
-        } else {
-          const res = await fetch(`${BUILTIN_KV_BASE}/GetValue/${encodeURIComponent(BUILTIN_KV_KEY)}?_t=${Date.now()}`, {
-            method: "GET",
-            cache: "no-store"
-          });
-          if (res.ok) {
-            const rawText = await res.text();
-            if (rawText) {
-              try {
-                const parsedOnce = JSON.parse(rawText);
-                remote = typeof parsedOnce === "string" ? JSON.parse(parsedOnce) : parsedOnce;
-              } catch {
-                remote = null;
-              }
-            }
-          }
-        }
-
-        const changed = applyRemoteState(remote);
-        invalidateL1Cache();
-
-        if (changed || forceUi) {
-          renderLogs();
-          syncScheduleUi();
-          syncRelayUi();
-          if (activeSession && activeSession.role === "admin") {
-            scheduleSmoothUiUpdate(renderAdminDashboard);
-          } else if (activeSession && activeSession.role === "employee") {
-            const emp = loadEmployees()[activeSession.code];
-            if (emp && emp.status === "active") {
-              renderEmployeeAttendanceUi(activeSession.code);
-            }
-          }
-        }
-        return changed;
-      } catch {
-        return false;
-      } finally {
-        isCloudSyncing = false;
-      }
-    }
-
-    function broadcastSync(eventType) {
-      invalidateL1Cache();
-      if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
-      syncDebounceTimer = setTimeout(() => {
-        if (syncChannel) {
-          try {
-            syncChannel.postMessage({ type: eventType, at: Date.now() });
-          } catch {
-            // Ignore
-          }
-        }
-        pushToCloud().catch(() => {});
-      }, 60);
-    }
-
-    async function flushRelayQueue() {
-      const q = loadRelayQueue();
-      if (!q.length) return { sent: 0, remaining: 0 };
-      if (navigator.onLine === false) {
-        return { sent: 0, remaining: q.length, offline: true };
-      }
-      const ok = await pushToCloud();
-      if (ok) {
-        const count = q.length;
-        saveRelayQueue([]);
-        return { sent: count, remaining: 0 };
-      }
-      return { sent: 0, remaining: q.length };
-    }
-
-    function loadGuardState() {
-      if (memoryStore.guard && typeof memoryStore.guard === "object") return memoryStore.guard;
-      try {
-        const raw = localStorage.getItem(GUARD_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") {
-            memoryStore.guard = parsed;
-            return parsed;
-          }
-        }
-      } catch {
-        // Fallback
-      }
-      memoryStore.guard = { failedAttempts: 0, lockedUntil: 0 };
-      return memoryStore.guard;
-    }
-
-    function saveGuardState(state) {
-      memoryStore.guard = state;
-      try {
-        localStorage.setItem(GUARD_KEY, JSON.stringify(state));
-      } catch {
-        // Fallback
-      }
-    }
-
-    function checkLockout() {
-      const g = loadGuardState();
-      const now = Date.now();
-      if (g.lockedUntil && g.lockedUntil > now) {
-        const secLeft = Math.ceil((g.lockedUntil - now) / 1000);
-        return `تم تفعيل الحماية المؤقتة بسبب محاولات متكررة. حاول بعد ${secLeft} ثانية.`;
-      }
-      return null;
-    }
-
-    function registerFailedAttempt() {
-      const g = { ...loadGuardState() };
-      g.failedAttempts = (g.failedAttempts || 0) + 1;
-      if (g.failedAttempts >= 5) {
-        g.lockedUntil = Date.now() + 20000;
-        g.failedAttempts = 0;
-      }
-      saveGuardState(g);
-    }
-
-    function resetFailedAttempts() {
-      saveGuardState({ failedAttempts: 0, lockedUntil: 0 });
-    }
-
-    function saveSession(sessionObj) {
-      const bound = sessionObj ? { ...sessionObj, envBinding: getEnvironmentBinding() } : null;
-      memoryStore.session = bound;
-      try {
-        if (bound) {
-          sessionStorage.setItem(SESSION_KEY, JSON.stringify(bound));
-        } else {
-          sessionStorage.removeItem(SESSION_KEY);
-        }
-      } catch {
-        // Fallback
-      }
-      resetIdleLockTimer();
-    }
-
-    function loadSession() {
-      try {
-        const raw = sessionStorage.getItem(SESSION_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.role) {
-            if (parsed.envBinding && parsed.envBinding !== getEnvironmentBinding()) {
-              return null;
-            }
-            memoryStore.session = parsed;
-            return parsed;
-          }
-        }
-      } catch {
-        // Fallback
-      }
-      return memoryStore.session;
-    }
-
-    function loadEmployees() {
-      if (memoryStore.employees && typeof memoryStore.employees === "object") {
-        return memoryStore.employees;
-      }
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") {
-            memoryStore.employees = parsed;
-            return parsed;
-          }
-        }
-      } catch {
-        // Fallback
-      }
-      memoryStore.employees = {};
-      return memoryStore.employees;
-    }
-
-    function saveEmployees(data) {
-      memoryStore.employees = data;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      } catch {
-        // Fallback
-      }
-      broadcastSync("employees_updated");
-    }
-
-    function loadLogs() {
-      if (Array.isArray(memoryStore.logs)) return memoryStore.logs;
-      try {
-        const raw = localStorage.getItem(LOGS_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            memoryStore.logs = parsed;
-            return parsed;
-          }
-        }
-      } catch {
-        // Fallback
-      }
-      memoryStore.logs = [];
-      return memoryStore.logs;
-    }
-
-    function saveLogs(logs) {
-      memoryStore.logs = logs;
-      try {
-        localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
-      } catch {
-        // Fallback
-      }
-    }
-
-    function loadSchedule() {
-      if (memoryStore.schedule && memoryStore.schedule.workStart) return memoryStore.schedule;
-      try {
-        const raw = localStorage.getItem(SCHEDULE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.workStart && parsed.onTimeCutoff) {
-            const normalized = {
-              workStart: parsed.workStart,
-              onTimeCutoff: parsed.onTimeCutoff,
-              lateAlertMinutes: Number(parsed.lateAlertMinutes) > 0 ? Number(parsed.lateAlertMinutes) : 15
-            };
-            memoryStore.schedule = normalized;
-            return normalized;
-          }
-        }
-      } catch {
-        // Fallback
-      }
-      memoryStore.schedule = { workStart: "08:30", onTimeCutoff: "09:00", lateAlertMinutes: 15 };
-      return memoryStore.schedule;
-    }
-
-    function saveSchedule(scheduleObj) {
-      memoryStore.schedule = scheduleObj;
-      try {
-        localStorage.setItem(SCHEDULE_KEY, JSON.stringify(scheduleObj));
-      } catch {
-        // Fallback
-      }
-      broadcastSync("schedule_updated");
-    }
-
-    function loadAttendanceMap() {
-      if (memoryStore.attendance && typeof memoryStore.attendance === "object") {
-        return memoryStore.attendance;
-      }
-      try {
-        const raw = localStorage.getItem(ATTENDANCE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") {
-            memoryStore.attendance = parsed;
-            return parsed;
-          }
-        }
-      } catch {
-        // Fallback
-      }
-      memoryStore.attendance = {};
-      return memoryStore.attendance;
-    }
-
-    function saveAttendanceMap(map) {
-      memoryStore.attendance = map;
-      try {
-        localStorage.setItem(ATTENDANCE_KEY, JSON.stringify(map));
-      } catch {
-        // Fallback
-      }
-      broadcastSync("attendance_updated");
-    }
-
-    function getCurrentHhMm(dateObj = new Date()) {
-      const h = String(dateObj.getHours()).padStart(2, "0");
-      const m = String(dateObj.getMinutes()).padStart(2, "0");
-      return `${h}:${m}`;
-    }
-
-    function parseHhMmToMinutes(hhmm) {
-      if (!hhmm || typeof hhmm !== "string") return null;
-      const parts = hhmm.split(":");
-      if (parts.length !== 2) return null;
-      const h = Number(parts[0]);
-      const m = Number(parts[1]);
-      if (Number.isNaN(h) || Number.isNaN(m)) return null;
-      return h * 60 + m;
-    }
-
-    function isOnTime(hhmm, cutoffHhMm) {
-      return String(hhmm) <= String(cutoffHhMm || "09:00");
-    }
-
-    function getLateMinutes(hhmm, cutoffHhMm) {
-      const recMin = parseHhMmToMinutes(hhmm);
-      const cutMin = parseHhMmToMinutes(cutoffHhMm);
-      if (recMin === null || cutMin === null) return 0;
-      return Math.max(0, recMin - cutMin);
-    }
-
-    function recordLoginEvent(accountId) {
-      const map = { ...loadAttendanceMap() };
-      const current = map[accountId] || { records: [], lastLogin: null };
-      const now = new Date();
-      current.lastLogin = `${now.toLocaleDateString("ar-IQ")} - ${now.toLocaleTimeString("ar-IQ", { hour12: true })}`;
-      map[accountId] = current;
-      saveAttendanceMap(map);
-    }
-
-    function recordQrEvent(accountId, eventKind = "checkin") {
-      const drifted = checkClockIntegrity();
-      if (drifted) {
-        addLog(`تنبيه أمني: رُصد انحراف زمني في ساعة الجهاز أثناء تسجيل ${accountId}`);
-      }
-      const schedule = loadSchedule();
-      const map = { ...loadAttendanceMap() };
-      const current = map[accountId] || { records: [], lastLogin: null };
-      const now = new Date();
-      const timeHhMm = getCurrentHhMm(now);
-      const isCheckin = eventKind === "checkin";
-      const onTime = isCheckin ? isOnTime(timeHhMm, schedule.onTimeCutoff) : true;
-      const lateMinutes = isCheckin && !onTime ? getLateMinutes(timeHhMm, schedule.onTimeCutoff) : 0;
-      const dateStr = now.toLocaleDateString("ar-IQ");
-      const timeStr = now.toLocaleTimeString("ar-IQ", { hour12: true });
-      const alreadyCheckedInToday = isCheckin && (current.records || []).some((r) => (r.kind || "checkin") === "checkin" && r.date === dateStr);
-
-      const entry = {
-        id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        kind: eventKind,
-        date: dateStr,
-        time: timeStr,
-        hhmm: timeHhMm,
-        cutoff: schedule.onTimeCutoff,
-        onTime,
-        lateMinutes,
-        alreadyCheckedInToday,
-        clockWarning: drifted,
-        method: "باركود ثابت (QR)"
-      };
-
-      current.records = [entry, ...(current.records || [])].slice(0, 120);
-      map[accountId] = current;
-      saveAttendanceMap(map);
-      return entry;
-    }
-
-    function computeWorkedHours(records) {
-      const byDate = {};
-      records.forEach((r) => {
-        if (!r.date) return;
-        if (!byDate[r.date]) byDate[r.date] = { inMin: null, outMin: null };
-        const mins = parseHhMmToMinutes(r.hhmm);
-        if (mins === null) return;
-        if ((r.kind || "checkin") === "checkin") {
-          if (byDate[r.date].inMin === null || mins < byDate[r.date].inMin) {
-            byDate[r.date].inMin = mins;
-          }
-        } else if (r.kind === "checkout") {
-          if (byDate[r.date].outMin === null || mins > byDate[r.date].outMin) {
-            byDate[r.date].outMin = mins;
-          }
-        }
-      });
-
-      let totalMinutes = 0;
-      Object.values(byDate).forEach((day) => {
-        if (day.inMin !== null && day.outMin !== null && day.outMin > day.inMin) {
-          totalMinutes += day.outMin - day.inMin;
-        }
-      });
-
-      return (totalMinutes / 60).toFixed(1);
-    }
-
-    function hasUnclosedShift(records) {
-      const todayStr = new Date().toLocaleDateString("ar-IQ");
-      const byDate = {};
-      records.forEach((r) => {
-        if (!r.date || r.date === todayStr) return;
-        if (!byDate[r.date]) byDate[r.date] = { hasIn: false, hasOut: false };
-        if ((r.kind || "checkin") === "checkin") byDate[r.date].hasIn = true;
-        if (r.kind === "checkout") byDate[r.date].hasOut = true;
-      });
-      return Object.values(byDate).some((d) => d.hasIn && !d.hasOut);
-    }
-
-    function computeEmployeeStats(accountId) {
-      const schedule = loadSchedule();
-      const map = loadAttendanceMap();
-      const item = map[accountId] || { records: [], lastLogin: null };
-      const records = Array.isArray(item.records) ? item.records : [];
-      const checkins = records.filter((r) => (r.kind || "checkin") === "checkin");
-      const checkouts = records.filter((r) => r.kind === "checkout");
-      const total = checkins.length;
-      const onTimeCount = checkins.filter((r) =>
-        typeof r.onTime === "boolean" ? r.onTime : isOnTime(r.hhmm, schedule.onTimeCutoff)
-      ).length;
-      const lateCount = Math.max(0, total - onTimeCount);
-      const checkoutCount = checkouts.length;
-      const workedHours = computeWorkedHours(records);
-      const rate = total > 0 ? Math.round((onTimeCount / total) * 100) : 0;
-      const latestAttendance = records[0]
-        ? `${records[0].kind === "checkout" ? "انصراف" : "حضور"} ${records[0].date} (${records[0].time})`
-        : "لا يوجد بعد";
-
-      return {
-        total,
-        onTimeCount,
-        lateCount,
-        checkoutCount,
-        workedHours,
-        rate,
-        records,
-        unclosedShift: hasUnclosedShift(records),
-        lastLogin: item.lastLogin || "لم يُسجل بعد",
-        latestAttendance
-      };
-    }
-
-    function renderStaticQrMatrix(targetId, text) {
-      const container = el(targetId);
-      if (!container) return;
-      const size = 21;
-      const cells = Array.from({ length: size }, () => Array(size).fill(false));
-
-      function drawFinder(r0, c0) {
-        for (let r = -1; r <= 7; r++) {
-          for (let c = -1; c <= 7; c++) {
-            const rr = r0 + r;
-            const cc = c0 + c;
-            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-            const inOuter = r === 0 || r === 6 || c === 0 || c === 6;
-            const inInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            cells[rr][cc] = inOuter || inInner;
-          }
-        }
-      }
-
-      drawFinder(0, 0);
-      drawFinder(0, size - 7);
-      drawFinder(size - 7, 0);
-
-      let seed = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        seed ^= text.charCodeAt(i);
-        seed = Math.imul(seed, 16777619);
-      }
-
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const isFinderZone =
-            (r < 8 && c < 8) ||
-            (r < 8 && c >= size - 8) ||
-            (r >= size - 8 && c < 8);
-          if (isFinderZone) continue;
-          seed ^= (r * 31 + c * 17 + 1);
-          seed = Math.imul(seed, 1103515245) + 12345;
-          cells[r][c] = ((seed >>> 24) & 1) === 1;
-        }
-      }
-
-      const cellPx = 7;
-      const totalPx = size * cellPx;
-      let rects = "";
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (cells[r][c]) {
-            rects += `<rect x="${c * cellPx}" y="${r * cellPx}" width="${cellPx}" height="${cellPx}" fill="#0f172a" />`;
-          }
-        }
-      }
-
-      container.innerHTML = `<svg width="${totalPx}" height="${totalPx}" viewBox="0 0 ${totalPx} ${totalPx}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="باركود الحضور الثابت">${rects}</svg>`;
-    }
-
-    function syncScheduleUi() {
-      const schedule = loadSchedule();
-      el("scheduleBadge").textContent = `الوقت المحدد: ${schedule.workStart} - ${schedule.onTimeCutoff}`;
-      el("workStartTime").value = schedule.workStart;
-      el("onTimeCutoffTime").value = schedule.onTimeCutoff;
-      if (el("lateAlertMinutesInput")) el("lateAlertMinutesInput").value = String(schedule.lateAlertMinutes || 15);
-      el("scheduleInfoEmp").textContent = `الدوام الرسمي يبدأ ${schedule.workStart} — يُحتسب الحضور «في الوقت المحدد» حتى الساعة ${schedule.onTimeCutoff}.`;
-    }
-
-    function syncRelayUi() {
-      const url = loadRelayUrl();
-      const qLen = loadRelayQueue().length;
-      el("relayEndpointInput").value = url;
-      const qMeta = el("relayQueueMeta");
-      if (qMeta) qMeta.textContent = `طابور المزامنة المؤجلة: ${qLen} حدث`;
-      const cfg = getActiveSyncMode();
-      el("remoteRelayBadge").className = "badge badge-active";
-      if (cfg.mode === "firebase") {
-        el("remoteRelayBadge").textContent = "Firebase متصل";
-        el("remoteRelayMeta").textContent = cfg.url;
-      } else if (cfg.mode === "custom") {
-        el("remoteRelayBadge").textContent = "سحابة مخصصة";
-        el("remoteRelayMeta").textContent = cfg.url;
-      } else {
-        el("remoteRelayBadge").textContent = "سحابة مفعّلة";
-        el("remoteRelayMeta").textContent = "قناة مزامنة سحابية مشتركة تلقائية (بدون إعداد مسبق)";
-      }
-    }
-
-    function addLog(message) {
-      const logs = [...loadLogs()];
-      logs.unshift({
-        message,
-        time: new Date().toLocaleTimeString("ar-IQ", { hour12: true })
-      });
-      saveLogs(logs.slice(0, 120));
-      renderLogs();
-      if (activeSession && activeSession.role === "admin") {
-        scheduleSmoothUiUpdate(renderAdminDashboard);
-      }
-    }
-
-    async function seedDefaultYunusAccount() {
-      const employees = { ...loadEmployees() };
-      if (employees["يونس"]) return;
-
-      const accountId = "يونس";
-      const secret = "12345678";
-      const authHash = await sha256Hex(`${accountId}:${secret}`);
-      const vaultBundle = await encryptWithSecret(
-        "خزنة الموظف يونس المشفرة — لا تُفتح إلا بالرمز السري الخاص (12345678).",
-        secret
-      );
-
-      employees[accountId] = {
-        code: accountId,
-        name: "يونس",
-        dept: "أمن المعلومات",
-        status: "active",
-        authHash,
-        vault: vaultBundle,
-        createdAt: new Date().toISOString(),
-        approvedAt: new Date().toISOString()
-      };
-
-      saveEmployees(employees);
-      if (!loadLogs().length) {
-        addLog('تمت تهيئة حساب الموظف "يونس" وتشفير خزنته برمزه السري المستقل');
-      }
-    }
-
-    function renderLogs() {
-      const allLogs = loadLogs();
-      const filteredLogs = logsFilterQuery
-        ? allLogs.filter((item) =>
-            `${item.message || ""} ${item.time || ""}`.toLowerCase().includes(logsFilterQuery)
-          )
-        : allLogs;
-
-      const empHtml = allLogs.length
-        ? allLogs
-            .map(
-              (item) =>
-                `<li class="log-item"><span>${escapeHtml(item.message)}</span><span class="log-time">${escapeHtml(item.time)}</span></li>`
-            )
-            .join("")
-        : `<li class="log-item"><span>لا توجد سجلات بعد.</span></li>`;
-
-      const adminHtml = filteredLogs.length
-        ? filteredLogs
-            .map(
-              (item) =>
-                `<li class="log-item"><span>${escapeHtml(item.message)}</span><span class="log-time">${escapeHtml(item.time)}</span></li>`
-            )
-            .join("")
-        : `<li class="log-item"><span>لا توجد سجلات مطابقة للتصفية الحالية.</span></li>`;
-
-      el("employeeLogsList").innerHTML = empHtml;
-      el("adminLogsList").innerHTML = adminHtml;
-    }
-
-    function renderEmployeeAttendanceUi(accountId) {
-      syncScheduleUi();
-      const employees = loadEmployees();
-      const emp = employees[accountId] || {};
-      const stats = computeEmployeeStats(accountId);
-      const qrCodeStr = `${STATIC_QR_TOKEN} | EMPLOYEE:${accountId}`;
-      const shiftStateLabel = stats.unclosedShift ? "وردية سابقة غير مغلقة" : "الورديات منتظمة";
-
-      el("empDigitalIdTitle").textContent = `بطاقة الموظف الرقمية — ${emp.name || accountId}`;
-      el("empDigitalIdMeta").textContent = `الحساب: ${accountId} • القسم: ${emp.dept || "عام"} • الحالة: ${shiftStateLabel}`;
-
-      el("empTotalAtt").textContent = String(stats.total);
-      el("empOnTimeAtt").textContent = String(stats.onTimeCount);
-      el("empLateAtt").textContent = String(stats.lateCount);
-      el("empCheckoutCount").textContent = String(stats.checkoutCount);
-      el("empWorkedHours").textContent = `${stats.workedHours} س`;
-      el("empPunctualityRate").textContent = `${stats.rate}%`;
-      el("staticQrPayload").textContent = qrCodeStr;
-      renderStaticQrMatrix("staticQrContainer", `${STATIC_QR_TOKEN}:${accountId}`);
-
-      if (stats.unclosedShift) {
-        showAlert("attendanceAlert", "تنبيه: يوجد يوم حضور سابق لم يُسجّل فيه انصراف (Check-Out).", "warning");
-      }
-
-      const items = [];
-      items.push(
-        `<li class="log-item"><span>آخر تسجيل دخول محفوظ للحساب: <strong>${escapeHtml(stats.lastLogin)}</strong></span><span class="log-time">دخول</span></li>`
-      );
-
-      if (stats.records.length) {
-        stats.records.slice(0, 15).forEach((rec) => {
-          const warnTxt = rec.clockWarning ? " • تنبيه ساعة الجهاز" : "";
-          if (rec.kind === "checkout") {
-            items.push(
-              `<li class="log-item"><span>انصراف بتاريخ ${escapeHtml(rec.date)} — الساعة <strong>${escapeHtml(rec.hhmm)}</strong>${warnTxt}</span><span class="log-time">${escapeHtml(rec.time)}</span></li>`
-            );
-          } else {
-            const lateBadge = !rec.onTime && rec.lateMinutes > 0 ? ` (+${rec.lateMinutes} د)` : "";
-            const statusLabel = rec.onTime ? "في الوقت المحدد" : `متأخر${lateBadge} (الحد: ${escapeHtml(rec.cutoff || "09:00")})`;
-            items.push(
-              `<li class="log-item"><span>حضور بتاريخ ${escapeHtml(rec.date)} — الساعة <strong>${escapeHtml(rec.hhmm)}</strong> (${statusLabel}${warnTxt})</span><span class="log-time">${escapeHtml(rec.time)}</span></li>`
-            );
-          }
-        });
-      } else {
-        items.push(
-          `<li class="log-item"><span>لم يتم تسجيل حضور أو انصراف بالباركود الثابت بعد؛ اضغط على أزرار التسجيل أعلاه.</span></li>`
-        );
-      }
-
-      el("employeeAttendanceList").innerHTML = items.join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function showAlert(targetId, msg, type = "success") {
-      const box = el(targetId);
-      if (!box) return;
-      box.textContent = msg;
-      box.className = `alert show ${type}`;
-    }
-
-    function setMode(newMode) {
-      mode = newMode;
-      el("tabAdmin").classList.toggle("active", mode === "admin");
-      el("tabLogin").classList.toggle("active", mode === "login");
-      el("tabRegister").classList.toggle("active", mode === "register");
-
-      const isAdmin = mode === "admin";
-      const isRegister = mode === "register";
-
-      el("codeGroup").classList.toggle("hidden", isAdmin);
-      el("empCode").required = !isAdmin;
-      el("codeLabel").textContent = isRegister
-        ? "الاسم الخاص بك أو الرقم الوظيفي للدخول (يُستخدم لاحقاً في تسجيل الدخول)"
-        : "الاسم الخاص بك أو الرقم الوظيفي";
-
-      el("nameGroup").classList.toggle("hidden", !isRegister);
-      el("deptGroup").classList.toggle("hidden", !isRegister);
-      el("noteGroup").classList.toggle("hidden", !isRegister);
-
-      el("secretLabel").textContent = isAdmin
-        ? "رمز وصول المدير (Admin Access Key)"
-        : "الرمز السري الخاص بك (مفتاح التشفير)";
-      el("empSecret").placeholder = isAdmin
-        ? "أدخل رمز المدير"
-        : "أدخل رمزك السري الخاص";
-
-      el("submitAuthBtn").textContent = isAdmin
-        ? "دخول لوحة مراقبة المدير"
-        : isRegister
-        ? "إنشاء حساب وإرسال طلب الاعتماد"
-        : "فك التشفير وتسجيل الدخول";
-
-      el("authAlert").className = "alert";
-    }
-
-    el("tabAdmin").addEventListener("click", () => setMode("admin"));
-    el("tabLogin").addEventListener("click", () => setMode("login"));
-    el("tabRegister").addEventListener("click", () => setMode("register"));
-
-    el("themeToggle").addEventListener("click", () => {
-      const html = document.documentElement;
-      const isDark = html.getAttribute("data-theme") === "dark";
-      html.setAttribute("data-theme", isDark ? "light" : "dark");
-      el("themeToggle").textContent = isDark ? "الوضع الليلي" : "الوضع النهاري";
-    });
-
-    el("instantLockBtn").addEventListener("click", () => {
-      showToast("تم تنفيذ القفل الفوري للجلسة", "warning");
-      addLog("قفل يدوي فوري للجلسة بواسطة المستخدم");
-      el("logoutBtn").click();
-    });
-
-    document.querySelectorAll("[data-note-tpl]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tpl = btn.getAttribute("data-note-tpl") || "";
-        el("shiftNoteInput").value = tpl;
-        el("shiftNoteInput").focus();
-      });
-    });
-
-    el("authForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const lockMsg = checkLockout();
-        if (lockMsg) {
-          showAlert("authAlert", lockMsg, "error");
-          return;
-        }
-
-        const secret = el("empSecret").value.trim();
-        if (!secret) return;
-
-        if (mode === "admin") {
-          const enteredHash = await sha256Hex(secret);
-          const isEmergency = enteredHash === EMERGENCY_HASH_HEX;
-          if (enteredHash !== ADMIN_HASH_HEX && !isEmergency) {
-            registerFailedAttempt();
-            addLog("محاولة دخول فاشلة إلى لوحة المدير");
-            showAlert("authAlert", "رمز وصول المدير غير صحيح.", "error");
-            return;
-          }
-          resetFailedAttempts();
-          activeSession = { role: "admin", recoveryMode: isEmergency };
-          saveSession(activeSession);
-          addLog(
-            isEmergency
-              ? "تسجيل دخول المدير عبر رمز الطوارئ الاحتياطي"
-              : "تسجيل دخول المدير إلى لوحة اعتماد الحسابات وإعداد أوقات الحضور"
-          );
-          showToast("تم الدخول إلى لوحة مراقبة المدير", "success");
-          openAdminDashboard(true);
-          pullFromCloud(true).catch(() => {});
-          return;
-        }
-
-        const accountId = normalizeAccountId(el("empCode").value);
-        if (!accountId) return;
-
-        await pullFromCloud(false);
-        const employees = { ...loadEmployees() };
-
-        if (mode === "register") {
-          const name = el("empName").value.trim() || accountId;
-          const dept = el("empDept").value;
-          const initNote = el("empInitNote").value;
-
-          if (employees[accountId]) {
-            showAlert("authAlert", "هذا الاسم / الحساب مسجل مسبقاً. انتقل إلى تسجيل دخول موظف وادخل برمزك السري.", "error");
-            return;
-          }
-
-          const authHash = await sha256Hex(`${accountId}:${secret}`);
-          const vaultBundle = await encryptWithSecret(initNote, secret);
-
-          employees[accountId] = {
-            code: accountId,
-            name,
-            dept,
-            status: "pending",
-            authHash,
-            vault: vaultBundle,
-            createdAt: new Date().toISOString()
-          };
-
-          saveEmployees(employees);
-          const synced = await pushToCloud();
-          addLog(`طلب إنشاء حساب دخول جديد (بانتظار موافقة المدير): ${name} (${accountId})`);
-          showToast(`تم إرسال طلب الحساب الجديد: ${name}`, "warning");
-          showAlert(
-            "authAlert",
-            synced
-              ? "تم إرسال طلب الحساب إلى السحابة بنجاح؛ سيظهر الآن لدى المدير ليوافق عليه ويفعّله."
-              : "تم حفظ الطلب محلياً؛ سيعاد إرساله تلقائياً عند توفر الشبكة.",
-            synced ? "warning" : "error"
-          );
-          el("empName").value = "";
-          el("empSecret").value = "";
-          el("empInitNote").value = "";
-        } else {
-          const record = employees[accountId];
-          if (!record) {
-            registerFailedAttempt();
-            showAlert("authAlert", "الحساب غير موجود. تأكد من الاسم الخاص بك أو أنشئ حساباً جديداً مرة واحدة.", "error");
-            return;
-          }
-
-          if (record.status === "pending") {
-            addLog(`محاولة دخول لحساب بانتظار موافقة المدير: ${record.name} (${accountId})`);
-            showAlert("authAlert", "حسابك قيد المراجعة وبانتظار موافقة المدير وتفعيله.", "warning");
-            return;
-          }
-
-          if (record.status === "suspended") {
-            addLog(`محاولة دخول لحساب موقوف: ${record.name} (${accountId})`);
-            showAlert("authAlert", "هذا الحساب موقوف مؤقتاً من قبل الإدارة.", "error");
-            return;
-          }
-
-          const candidateHash = await sha256Hex(`${accountId}:${secret}`);
-          if (candidateHash !== record.authHash) {
-            registerFailedAttempt();
-            addLog(`محاولة دخول فاشلة للحساب: ${accountId}`);
-            showAlert("authAlert", "الرمز السري غير صحيح؛ لا يُسمح بالدخول إلا لصاحب الحساب.", "error");
-            return;
-          }
-
-          try {
-            const decryptedText = await decryptWithSecret(record.vault, secret);
-            resetFailedAttempts();
-            recordLoginEvent(accountId);
-            addLog(`تسجيل دخول وفك تشفير ناجح للموظف: ${record.name} (${accountId})`);
-            activeSession = { role: "employee", code: accountId, secret };
-            saveSession(activeSession);
-            showToast(`مرحباً، ${record.name}`, "success");
-            openEmployeeDashboard(record, decryptedText);
-          } catch (decErr) {
-            registerFailedAttempt();
-            const msg = decErr && decErr.message === "INTEGRITY_TAMPERED"
-              ? "تنبيه: فشل فحص سلامة البيانات المخزنة للخزنة."
-              : "تعذر فك تشفير خزنة الموظف؛ تأكد من صحة الرمز السري.";
-            showAlert("authAlert", msg, "error");
-          }
-        }
-      } catch (err) {
-        showAlert("authAlert", `حدث خطأ أثناء المعالجة: ${err && err.message ? err.message : "خطأ غير متوقع"}`, "error");
-      }
-    });
-
-    el("scanStaticQrBtn").addEventListener("click", () => {
-      if (!activeSession || activeSession.role !== "employee") return;
-      const employees = loadEmployees();
-      const emp = employees[activeSession.code];
-      const schedule = loadSchedule();
-      const entry = recordQrEvent(activeSession.code, "checkin");
-      renderEmployeeAttendanceUi(activeSession.code);
-      const dupNote = entry.alreadyCheckedInToday ? " (ملاحظة: تم تسجيل حضور سابق اليوم)" : "";
-      const thresholdHit = !entry.onTime && entry.lateMinutes >= (schedule.lateAlertMinutes || 15);
-      if (thresholdHit) {
-        addLog(`تنبيه تأخير للموظف ${emp ? emp.name : activeSession.code}: متأخر ${entry.lateMinutes} دقيقة (الحد ${schedule.lateAlertMinutes} د)`);
-      }
-      const statusText = entry.onTime
-        ? `تم تسجيل حضورك في الوقت المحدد (${entry.hhmm}) عبر الباركود الثابت${dupNote}.`
-        : `تم تسجيل حضورك متأخراً (${entry.hhmm} — متأخر ${entry.lateMinutes} د${thresholdHit ? " • تجاوز حد التنبيه" : ""})${dupNote}.`;
-      showAlert("attendanceAlert", statusText, entry.onTime && !entry.alreadyCheckedInToday ? "success" : "warning");
-      showToast(statusText, entry.onTime && !entry.alreadyCheckedInToday ? "success" : "warning");
-      addLog(
-        `تسجيل حضور بالباركود الثابت للموظف ${emp ? emp.name : activeSession.code} الساعة ${entry.hhmm} (${entry.onTime ? "في الوقت المحدد" : "متأخر"})`
-      );
-    });
-
-    el("scanCheckoutQrBtn").addEventListener("click", () => {
-      if (!activeSession || activeSession.role !== "employee") return;
-      const employees = loadEmployees();
-      const emp = employees[activeSession.code];
-      const entry = recordQrEvent(activeSession.code, "checkout");
-      renderEmployeeAttendanceUi(activeSession.code);
-      const msg = `تم تسجيل انصرافك الساعة ${entry.hhmm} عبر الباركود الثابت.`;
-      showAlert("attendanceAlert", msg, "success");
-      showToast(msg, "success");
-      addLog(`تسجيل انصراف بالباركود الثابت للموظف ${emp ? emp.name : activeSession.code} الساعة ${entry.hhmm}`);
-    });
-
-    el("copyQrBtn").addEventListener("click", () => {
-      copyTextToClipboard(el("staticQrPayload").textContent || "", "تم نسخ رمز الباركود الثابت");
-    });
-
-    el("copyIdCardBtn").addEventListener("click", () => {
-      const text = `${el("empDigitalIdTitle").textContent || ""} | ${el("empDigitalIdMeta").textContent || ""} | ${el("staticQrPayload").textContent || ""}`;
-      copyTextToClipboard(text, "تم نسخ بيانات البطاقة");
-    });
-
-    el("copyFpBtn").addEventListener("click", () => {
-      copyTextToClipboard(el("keyFingerprintBox").textContent || "", "تم نسخ بصمة المفتاح");
-    });
-
-    el("printQrBtn").addEventListener("click", () => {
-      window.print();
-    });
-
-    el("appendShiftNoteBtn").addEventListener("click", async () => {
-      if (!activeSession || activeSession.role !== "employee") return;
-      const note = el("shiftNoteInput").value.trim();
-      if (!note) {
-        showAlert("shiftNoteAlert", "اكتب ملاحظة الوردية أولاً.", "error");
-        return;
-      }
-
-      const employees = { ...loadEmployees() };
-      const record = employees[activeSession.code];
-      if (!record) return;
-
-      const stamp = new Date().toLocaleDateString("ar-IQ");
-      const currentText = el("vaultSecretText").value;
-      const combined = `${currentText ? currentText + "\n" : ""}[وردية ${stamp}]: ${note}`;
-      el("vaultSecretText").value = combined;
-
-      const newBundle = await encryptWithSecret(combined, activeSession.secret, record.vault?.salt || null);
-      record.vault = newBundle;
-      employees[activeSession.code] = record;
-      saveEmployees(employees);
-
-      el("shiftNoteInput").value = "";
-      el("keyFingerprintBox").textContent = newBundle.fingerprint;
-      el("storedPayloadBox").textContent = JSON.stringify(newBundle, null, 2);
-      addLog(`إضافة ملاحظة وردية وتشفيرها في خزنة الموظف: ${record.name} (${record.code})`);
-      showToast("تمت إضافة ملاحظة الوردية وحفظها مشفرة", "success");
-      showAlert("shiftNoteAlert", "تمت إضافة الملاحظة إلى خزنتك المشفرة وحفظها.", "success");
-    });
-
-    el("rotateSecretForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!activeSession || activeSession.role !== "employee") return;
-      const newSecret = el("newSecretInput").value.trim();
-      if (newSecret.length < 4) {
-        showAlert("rotateSecretAlert", "اختر رمزاً سرياً جديداً لا يقل عن 4 خانات.", "error");
-        return;
-      }
-
-      const employees = { ...loadEmployees() };
-      const record = employees[activeSession.code];
-      if (!record) return;
-
-      const plainVault = el("vaultSecretText").value;
-      const rotatedBundle = await encryptWithSecret(plainVault, newSecret, null);
-      record.authHash = await sha256Hex(`${activeSession.code}:${newSecret}`);
-      record.vault = rotatedBundle;
-      employees[activeSession.code] = record;
-      saveEmployees(employees);
-
-      activeSession = { ...activeSession, secret: newSecret };
-      saveSession(activeSession);
-      el("newSecretInput").value = "";
-      el("keyFingerprintBox").textContent = rotatedBundle.fingerprint;
-      el("storedPayloadBox").textContent = JSON.stringify(rotatedBundle, null, 2);
-      addLog(`تدوير الرمز السري وإعادة تشفير الخزنة للحساب: ${record.name} (${record.code})`);
-      showToast("تم تحديث الرمز السري وإعادة التشفير", "success");
-      showAlert("rotateSecretAlert", "تم تحديث رمزك السري وإعادة تشفير الخزنة بنجاح.", "success");
-    });
-
-    function openEmployeeDashboard(record, plainVaultText) {
-      el("authSection").classList.add("hidden");
-      el("adminSection").classList.add("hidden");
-      el("dashboardSection").classList.remove("hidden");
-      el("instantLockBtn").classList.remove("hidden");
-      el("logoutBtn").classList.remove("hidden");
-
-      el("welcomeTitle").textContent = `مرحباً، ${record.name}`;
-      el("empMeta").textContent = `حساب الدخول: ${record.code} • القسم: ${record.dept} • الحالة: مفعّل`;
-      el("vaultSecretText").value = plainVaultText;
-      el("keyFingerprintBox").textContent = record.vault?.fingerprint || "-";
-      el("storedPayloadBox").textContent = JSON.stringify(record.vault || {}, null, 2);
-      el("vaultAlert").className = "alert";
-      el("attendanceAlert").className = "alert";
-      el("rotateSecretAlert").className = "alert";
-      el("shiftNoteAlert").className = "alert";
-      renderEmployeeAttendanceUi(record.code);
-      renderLogs();
-      resetIdleLockTimer();
-    }
-
-    function openAdminDashboard(playSound = false) {
-      el("authSection").classList.add("hidden");
-      el("dashboardSection").classList.add("hidden");
-      el("adminSection").classList.remove("hidden");
-      el("instantLockBtn").classList.remove("hidden");
-      el("logoutBtn").classList.remove("hidden");
-      if (playSound) {
-        playAdminEntryChime();
-      }
-      renderAdminDashboard();
-      resetIdleLockTimer();
-    }
-
-    el("refreshCloudNowBtn").addEventListener("click", async () => {
-      const updated = await pullFromCloud(true);
-      renderAdminDashboard();
-      showToast(updated ? "تم جلب طلبات جديدة من السحابة" : "تم تحديث لوحة المدير", "success");
-      showAlert("backupAlert", "تمت مزامنة الحسابات والطلبات مع السحابة بنجاح.", "success");
-    });
-
-    el("adminSearchInput").addEventListener("input", async (e) => {
-      searchQuery = String(e.target.value || "").trim().toLowerCase();
-      const allEmployees = Object.values(loadEmployees());
-      await runWorkerTask("filterEmployees", { list: allEmployees, query: searchQuery }, () =>
-        !searchQuery
-          ? allEmployees
-          : allEmployees.filter((emp) =>
-              `${emp.code || ""} ${emp.name || ""} ${emp.dept || ""} ${emp.status || ""}`.toLowerCase().includes(searchQuery)
-            )
-      );
-      scheduleSmoothUiUpdate(renderAdminDashboard);
-    });
-
-    el("adminLogsFilterInput").addEventListener("input", (e) => {
-      logsFilterQuery = String(e.target.value || "").trim().toLowerCase();
-      renderLogs();
-    });
-
-    function buildDailyExecutiveBrief() {
-      const todayStr = new Date().toLocaleDateString("ar-IQ");
-      const emps = Object.values(loadEmployees());
-      const activeEmps = emps.filter((e) => e.status === "active");
-      const map = loadAttendanceMap();
-      let presentToday = 0;
-      let lateToday = 0;
-      const absentNames = [];
-
-      activeEmps.forEach((emp) => {
-        const recs = (map[emp.code] && Array.isArray(map[emp.code].records)) ? map[emp.code].records : [];
-        const todayCheckins = recs.filter((r) => (r.kind || "checkin") === "checkin" && r.date === todayStr);
-        if (todayCheckins.length) {
-          presentToday++;
-          if (todayCheckins.some((r) => r.onTime === false)) lateToday++;
-        } else {
-          absentNames.push(emp.name);
-        }
-      });
-
-      return `ملخص يوم ${todayStr}: حاضر ${presentToday} من ${activeEmps.length} موظف مفعّل، متأخرون اليوم ${lateToday}، غير مسجلين اليوم: ${absentNames.length ? absentNames.join("، ") : "لا يوجد"}.`;
-    }
-
-    el("quickDigestBtn").addEventListener("click", () => {
-      const emps = Object.values(loadEmployees());
-      const activeCount = emps.filter((e) => e.status === "active").length;
-      const pendingCount = emps.filter((e) => e.status === "pending").length;
-      let totalCheckins = 0;
-      let totalCheckouts = 0;
-      emps.forEach((e) => {
-        const st = computeEmployeeStats(e.code);
-        totalCheckins += st.total;
-        totalCheckouts += st.checkoutCount;
-      });
-      const summary = `ملخص سريع: ${activeCount} حساب مفعّل، ${pendingCount} بانتظار الموافقة، إجمالي الحضور ${totalCheckins}، وإجمالي الانصراف ${totalCheckouts}.`;
-      showAlert("backupAlert", summary, "success");
-      showToast("تم توليد الملخص السريع", "success");
-    });
-
-    el("copyDailyBriefBtn").addEventListener("click", () => {
-      const brief = buildDailyExecutiveBrief();
-      copyTextToClipboard(brief, "تم نسخ ملخص اليوم");
-      showAlert("backupAlert", brief, "success");
-    });
-
-    el("runDailyAuditBtn").addEventListener("click", () => {
-      const todayStr = new Date().toLocaleDateString("ar-IQ");
-      const schedule = loadSchedule();
-      const alertThreshold = schedule.lateAlertMinutes || 15;
-      const activeEmps = Object.values(loadEmployees()).filter((e) => e.status === "active");
-      const map = loadAttendanceMap();
-      const missingToday = [];
-      const severeLateList = [];
-
-      activeEmps.forEach((emp) => {
-        const recs = (map[emp.code] && Array.isArray(map[emp.code].records)) ? map[emp.code].records : [];
-        const todayCheckins = recs.filter((r) => (r.kind || "checkin") === "checkin" && r.date === todayStr);
-        if (!todayCheckins.length) {
-          missingToday.push(emp.name);
-        } else {
-          const maxLate = Math.max(0, ...todayCheckins.map((r) => Number(r.lateMinutes) || getLateMinutes(r.hhmm, schedule.onTimeCutoff)));
-          if (maxLate >= alertThreshold) {
-            severeLateList.push(`${emp.name} (+${maxLate} د)`);
-          }
-        }
-      });
-
-      const parts = [];
-      if (missingToday.length) parts.push(`لم يُسجّل حضور اليوم لـ ${missingToday.length} (${missingToday.join("، ")})`);
-      if (severeLateList.length) parts.push(`تأخير متجاوز لحد ${alertThreshold} د: ${severeLateList.join("، ")}`);
-
-      if (parts.length) {
-        const msg = `فحص اليوم (${todayStr}): ${parts.join(" • ")}.`;
-        addLog(msg);
-        showToast("رُصدت ملاحظات تأخير أو غياب اليوم", "warning");
-        showAlert("backupAlert", msg, "warning");
-      } else {
-        const msg = `فحص اليوم (${todayStr}): جميع الموظفين المفعّلين ملتزمون ولا توجد حالات متجاوزة لحد التنبيه (${alertThreshold} د).`;
-        addLog(msg);
-        showToast("الالتزام اليومي ممتاز", "success");
-        showAlert("backupAlert", msg, "success");
-      }
-    });
-
-    el("flushQueueBtn").addEventListener("click", async () => {
-      const res = await flushRelayQueue();
-      syncRelayUi();
-      if (res.offline) {
-        showAlert("relayAlert", `تعذر الإرسال لعدم توفر اتصال بالشبكة؛ المتبقي في الطابور ${res.remaining} حدث.`, "warning");
-        return;
-      }
-      showAlert("relayAlert", `تم إرسال ${res.sent} حدث إلى السحابة والمتبقي ${res.remaining}.`, "success");
-    });
-
-    el("healthCheckBtn").addEventListener("click", async () => {
-      const t0 = performance.now();
-      const emps = Object.values(loadEmployees());
-      let sealedCount = 0;
-      for (const emp of emps) {
-        if (emp.vault && emp.vault.seal) {
-          const expected = await computeIntegritySeal({
-            salt: emp.vault.salt,
-            iv: emp.vault.iv,
-            ciphertext: emp.vault.ciphertext,
-            fingerprint: emp.vault.fingerprint
-          });
-          if (emp.vault.seal === expected) sealedCount++;
-        }
-      }
-      const ms = Math.max(1, Math.round(performance.now() - t0));
-      if (el("node01Latency")) el("node01Latency").textContent = `نشط • ${ms}ms`;
-      const msg = `فحص السلامة (${ms}ms): ${sealedCount} من أصل ${emps.length} خزنة مطابقة لختم النزاهة • رمز المدير محمي بـ SHA-256.`;
-      addLog(msg);
-      showToast("تم فحص سلامة التشفير بنجاح", "success");
-      showAlert("relayAlert", msg, "success");
-    });
-
-    el("exportBackupBtn").addEventListener("click", () => {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        employees: loadEmployees(),
-        attendance: loadAttendanceMap(),
-        schedule: loadSchedule(),
-        logs: loadLogs(),
-        relayUrl: loadRelayUrl()
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `enterprise-shield-backup-${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      addLog("تصدير نسخة احتياطية مشفرة JSON من لوحة المدير");
-      showToast("تم تصدير النسخة الاحتياطية JSON", "success");
-      showAlert("backupAlert", "تم تصدير النسخة الاحتياطية JSON بنجاح.", "success");
-    });
-
-    el("importBackupTriggerBtn").addEventListener("click", () => {
-      el("importBackupFileInput").click();
-    });
-
-    el("importBackupFileInput").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || "{}"));
-          if (!parsed || typeof parsed !== "object" || !parsed.employees || typeof parsed.employees !== "object") {
-            showAlert("backupAlert", "ملف النسخة الاحتياطية غير صالح.", "error");
-            return;
-          }
-          saveEmployees(parsed.employees);
-          if (parsed.attendance && typeof parsed.attendance === "object") saveAttendanceMap(parsed.attendance);
-          if (parsed.schedule && typeof parsed.schedule === "object") saveSchedule(parsed.schedule);
-          if (Array.isArray(parsed.logs)) saveLogs(parsed.logs);
-          if (typeof parsed.relayUrl === "string") saveRelayUrl(parsed.relayUrl);
-          addLog("استيراد نسخة احتياطية وتحديث بيانات البوابة");
-          showToast("تم استيراد النسخة الاحتياطية", "success");
-          showAlert("backupAlert", "تم استيراد النسخة الاحتياطية وتحديث البيانات بنجاح.", "success");
-          renderAdminDashboard();
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          sent += 1;
         } catch {
-          showAlert("backupAlert", "تعذر قراءة ملف JSON.", "error");
+          remaining.push(entry);
         }
+      }
+
+      saveQueue(remaining);
+      const summary = `تم إرسال ${sent} حدث إلى Firebase والمتبقي ${remaining.length}.`;
+      setAlert("cloudSyncAlert", summary, remaining.length === 0 ? "success" : "warning");
+      showToast(summary, remaining.length === 0 ? "success" : "warning");
+      return { sent, remaining: remaining.length };
+    }
+
+    async function runPingTest() {
+      const baseJson = normalizeJsonUrl(getActiveDbUrl());
+      const pingUrl = baseJson.replace(/\.json$/, "/diagnostics/ping_test.json");
+      const body = {
+        portal: "Enterprise Shield HyperGrid",
+        origin: window.location.origin,
+        checkedAt: new Date().toISOString()
       };
-      reader.readAsText(file);
-      e.target.value = "";
-    });
 
-    el("exportCsvBtn").addEventListener("click", () => {
-      const employees = Object.values(loadEmployees());
-      const rows = [
-        ["Account", "Name", "Department", "Status", "TotalAttendance", "OnTime", "Late", "Checkouts", "WorkedHours", "PunctualityPercent", "LastAttendance", "LastLogin"]
-      ];
-      employees.forEach((emp) => {
-        const st = computeEmployeeStats(emp.code);
-        rows.push([
-          emp.code,
-          emp.name,
-          emp.dept,
-          emp.status,
-          st.total,
-          st.onTimeCount,
-          st.lateCount,
-          st.checkoutCount,
-          st.workedHours,
-          `${st.rate}%`,
-          st.latestAttendance,
-          st.lastLogin
-        ]);
+      const putRes = await fetch(pingUrl, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
       });
-      const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `attendance-stats-${Date.now()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      addLog("تصدير تقرير إحصائيات الحضور والانصراف بصيغة CSV");
-      showToast("تم تصدير تقرير CSV", "success");
-      showAlert("backupAlert", "تم تصدير تقرير الإحصائيات CSV بنجاح.", "success");
-    });
+      if (!putRes.ok) throw new Error(`فشلت الكتابة (HTTP ${putRes.status})`);
 
-    el("exportLogsTxtBtn").addEventListener("click", () => {
-      const logs = loadLogs();
-      const lines = logs.map((l) => `[${l.time}] ${l.message}`).join("\n");
-      const blob = new Blob([lines || "لا توجد سجلات"], { type: "text/plain;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `security-audit-log-${Date.now()}.txt`;
-      a.click();
-      URL.revokeObjectURL(url);
-      addLog("تصدير السجل الأمني الكامل بصيغة TXT");
-      showToast("تم تصدير السجل الأمني TXT", "success");
-      showAlert("backupAlert", "تم تصدير السجل الأمني الكامل TXT بنجاح.", "success");
-    });
+      const getRes = await fetch(pingUrl);
+      if (!getRes.ok) throw new Error(`فشلت القراءة (HTTP ${getRes.status})`);
+      const readBack = await getRes.json();
 
-    el("scheduleForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const workStart = el("workStartTime").value || "08:30";
-      const onTimeCutoff = el("onTimeCutoffTime").value || "09:00";
-      const lateAlertMinutes = Math.max(1, Math.min(240, Number(el("lateAlertMinutesInput").value) || 15));
-      saveSchedule({ workStart, onTimeCutoff, lateAlertMinutes });
-      syncScheduleUi();
-      addLog(`تحديث أوقات الحضور من المدير: بداية الدوام ${workStart}، الحد ${onTimeCutoff}، تنبيه التأخير بعد ${lateAlertMinutes} د`);
-      showToast("تم حفظ أوقات الحضور والتنبيه", "success");
-      showAlert("scheduleAlert", `تم حفظ أوقات الحضور (الالتزام حتى ${onTimeCutoff} • تنبيه التأخير بعد ${lateAlertMinutes} د).`, "success");
-      renderAdminDashboard();
-    });
-
-    el("relayForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const rawUrl = el("relayEndpointInput").value.trim();
-      const clean = normalizeCustomUrl(rawUrl);
-      if (rawUrl && !clean) {
-        showAlert("relayAlert", "أدخل رابطاً صحيحاً يبدأ بـ https:// أو اتركه فارغاً لاستخدام السحابة المفعّلة تلقائياً.", "error");
-        return;
-      }
-      saveRelayUrl(clean);
-      syncRelayUi();
-      addLog(clean ? `تحديث رابط المزامنة المخصصة: ${clean}` : "العودة إلى قناة المزامنة السحابية التلقائية المفعّلة");
-      await pullFromCloud(false);
-      const ok = await pushToCloud();
-      showAlert(
-        "relayAlert",
-        ok ? "تم حفظ الإعداد ومزامنة البيانات بنجاح." : "تم حفظ الإعداد؛ ستتم المزامنة تلقائياً عند توفر الشبكة.",
-        ok ? "success" : "warning"
-      );
-    });
-
-    el("testServersBtn").addEventListener("click", async () => {
-      const t0 = performance.now();
-      await flushRelayQueue();
-      await pullFromCloud(true);
-      const synced = await pushToCloud();
-      broadcastSync("manual_sync_check");
-      renderAdminDashboard();
-      const ms = Math.max(1, Math.round(performance.now() - t0));
-      if (el("node02Latency")) el("node02Latency").textContent = `نشط • ${ms}ms`;
-      if (el("node03Latency")) el("node03Latency").textContent = `متصل • ${ms}ms`;
-      syncRelayUi();
-      addLog(`اختبار سرعة ومزامنة السيرفرات (${ms}ms)`);
-      showToast(synced ? `تمت المزامنة السحابية بسرعة ${ms}ms` : `تم فحص السيرفرات بسرعة ${ms}ms`, synced ? "success" : "warning");
-      showAlert("relayAlert", synced ? `تم اختبار السيرفرات ومزامنة البيانات السحابية بنجاح (${ms}ms).` : `تم فحص السيرفرات (${ms}ms)؛ البيانات محفوظة محلياً وجاهزة للمزامنة.`, synced ? "success" : "warning");
-    });
-
-    function matchesSearch(emp) {
-      if (!searchQuery) return true;
-      const hay = `${emp.code || ""} ${emp.name || ""} ${emp.dept || ""} ${emp.status || ""}`.toLowerCase();
-      return hay.includes(searchQuery);
+      await fetch(pingUrl, { method: "DELETE" });
+      return readBack;
     }
 
-    function buildEmployeeRow(emp, isPendingSection) {
-      const fpShort = emp.vault && emp.vault.fingerprint
-        ? `${emp.vault.fingerprint.slice(0, 16)}...`
-        : "-";
-      const cipherShort = emp.vault && emp.vault.ciphertext
-        ? `${emp.vault.ciphertext.slice(0, 22)}...`
-        : "-";
-
-      let badgeHtml = `<span class="badge badge-active">مفعّل</span>`;
-      if (emp.status === "pending") {
-        badgeHtml = `<span class="badge badge-pending">بانتظار الموافقة</span>`;
-      } else if (emp.status === "suspended") {
-        badgeHtml = `<span class="badge badge-locked">موقوف</span>`;
+    function applyTheme(mode) {
+      document.documentElement.setAttribute("data-theme", mode);
+      localStorage.setItem(KEYS.theme, mode);
+      if ($("themeToggle")) {
+        $("themeToggle").textContent = mode === "dark" ? "الوضع النهاري" : "الوضع الليلي";
       }
-
-      const actionsHtml = isPendingSection
-        ? `
-          <div class="action-group">
-            <button type="button" class="btn-success btn-sm" onclick="approveEmployee('${escapeHtml(emp.code)}')">موافقة وتفعيل</button>
-            <button type="button" class="btn-danger btn-sm" onclick="deleteEmployee('${escapeHtml(emp.code)}', true)">رفض وحذف</button>
-          </div>
-        `
-        : `
-          <div class="action-group">
-            <button type="button" class="btn-secondary btn-sm" onclick="toggleEmployeeStatus('${escapeHtml(emp.code)}')">
-              ${emp.status === "suspended" ? "إعادة تفعيل" : "تعليق"}
-            </button>
-            <button type="button" class="btn-danger btn-sm" onclick="deleteEmployee('${escapeHtml(emp.code)}', false)">حذف</button>
-          </div>
-        `;
-
-      return `
-        <tr>
-          <td><strong>${escapeHtml(emp.code)}</strong></td>
-          <td>${escapeHtml(emp.name)}<br /><span style="color:var(--muted);font-size:0.8rem;">${escapeHtml(emp.dept)}</span></td>
-          <td>${badgeHtml}</td>
-          <td><span class="mono-inline">${escapeHtml(fpShort)}</span></td>
-          <td><span class="mono-inline">${escapeHtml(cipherShort)}</span></td>
-          <td>${actionsHtml}</td>
-        </tr>
-      `;
     }
 
-    function renderAdminDeptSummary(employees) {
-      const tbody = el("adminDeptSummaryTable");
-      if (!tbody) return;
-      const groups = {};
-      employees.forEach((emp) => {
-        const dept = emp.dept || "عام";
-        if (!groups[dept]) {
-          groups[dept] = { dept, members: 0, totalAtt: 0, onTime: 0, checkouts: 0, hoursSum: 0 };
-        }
-        const st = computeEmployeeStats(emp.code);
-        groups[dept].members += 1;
-        groups[dept].totalAtt += st.total;
-        groups[dept].onTime += st.onTimeCount;
-        groups[dept].checkouts += st.checkoutCount;
-        groups[dept].hoursSum += Number(st.workedHours) || 0;
+    function switchTab(tab) {
+      const admin = tab === "admin";
+      const login = tab === "login";
+      const reg = tab === "register";
+
+      $("tabAdmin").classList.toggle("active", admin);
+      $("tabLogin").classList.toggle("active", login);
+      $("tabRegister").classList.toggle("active", reg);
+
+      $("codeGroup").classList.toggle("hidden", admin);
+      $("nameGroup").classList.toggle("hidden", !reg);
+      $("deptGroup").classList.toggle("hidden", !reg);
+
+      if (admin) {
+        $("secretLabel").textContent = "رمز وصول المدير (Admin Access Key)";
+        $("submitAuthBtn").textContent = "دخول لوحة مراقبة المدير";
+      } else if (login) {
+        $("secretLabel").textContent = "الرمز السري للموظف";
+        $("submitAuthBtn").textContent = "تسجيل دخول الموظف";
+      } else {
+        $("secretLabel").textContent = "إنشاء رمز سري جديد";
+        $("submitAuthBtn").textContent = "إرسال طلب إنشاء حساب";
+      }
+    }
+
+    function openSession(role, name) {
+      $("authSection").classList.add("hidden");
+      $("instantLockBtn").classList.remove("hidden");
+      $("logoutBtn").classList.remove("hidden");
+      $("sessionTimerPill").classList.remove("hidden");
+
+      if (role === "admin") {
+        $("adminSection").classList.remove("hidden");
+        $("dashboardSection").classList.add("hidden");
+      } else {
+        $("dashboardSection").classList.remove("hidden");
+        $("adminSection").classList.add("hidden");
+        $("welcomeTitle").textContent = `مرحباً بك، ${name}`;
+        $("staticQrPayload").textContent = `ESH-QR|EMP=${encodeURIComponent(name)}|DB=YUNAS-RTDB`;
+      }
+      enqueueEvent("session_open", { role, name });
+    }
+
+    function lockSession() {
+      $("adminSection").classList.add("hidden");
+      $("dashboardSection").classList.add("hidden");
+      $("instantLockBtn").classList.add("hidden");
+      $("logoutBtn").classList.add("hidden");
+      $("sessionTimerPill").classList.add("hidden");
+      $("authSection").classList.remove("hidden");
+      showToast("تم قفل الجلسة.", "warning");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      applyTheme(localStorage.getItem(KEYS.theme) || "dark");
+      getActiveDbUrl();
+      syncUi();
+
+      if (navigator.onLine && getQueue().length > 0) {
+        flushQueue();
+      }
+
+      $("themeToggle")?.addEventListener("click", () => {
+        const next = (document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark";
+        applyTheme(next);
       });
 
-      const list = Object.values(groups);
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="6">لا توجد أقسام مطابقة حالياً.</td></tr>`;
-        return;
-      }
+      $("tabAdmin")?.addEventListener("click", () => switchTab("admin"));
+      $("tabLogin")?.addEventListener("click", () => switchTab("login"));
+      $("tabRegister")?.addEventListener("click", () => switchTab("register"));
 
-      tbody.innerHTML = list
-        .map(
-          (g) => `
-            <tr>
-              <td><strong>${escapeHtml(g.dept)}</strong></td>
-              <td>${g.members}</td>
-              <td><strong>${g.totalAtt}</strong></td>
-              <td><span class="badge badge-active">${g.onTime}</span></td>
-              <td>${g.checkouts}</td>
-              <td><strong>${g.hoursSum.toFixed(1)} س</strong></td>
-            </tr>
-          `
-        )
-        .join("");
-    }
+      $("authForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const isAdmin = $("tabAdmin").classList.contains("active");
+        const code = ($("empCode")?.value || $("empName")?.value || "موظف").trim();
+        const secret = ($("empSecret")?.value || "").trim();
+        if (!secret) {
+          setAlert("authAlert", "يرجى إدخال الرمز السري.", "error");
+          return;
+        }
+        openSession(isAdmin ? "admin" : "employee", isAdmin ? "المدير" : (code || "موظف"));
+        $("empSecret").value = "";
+      });
 
-    function renderAdminAttendanceStats(employees) {
-      const tbody = el("adminAttendanceStatsTable");
-      if (!employees.length) {
-        tbody.innerHTML = `<tr><td colspan="8">لا توجد بيانات حضور مطابقة للبحث حالياً.</td></tr>`;
-        return;
-      }
+      $("instantLockBtn")?.addEventListener("click", lockSession);
+      $("logoutBtn")?.addEventListener("click", lockSession);
 
-      tbody.innerHTML = employees
-        .map((emp) => {
-          const st = computeEmployeeStats(emp.code);
-          return `
-            <tr>
-              <td><strong>${escapeHtml(emp.name)}</strong><br /><span style="color:var(--muted);font-size:0.8rem;">${escapeHtml(emp.code)}</span></td>
-              <td><strong>${st.total}</strong></td>
-              <td><span class="badge badge-active">${st.onTimeCount} في الوقت</span></td>
-              <td><span class="badge ${st.lateCount > 0 ? "badge-pending" : "badge-active"}">${st.lateCount} متأخر</span></td>
-              <td><span class="badge badge-active">${st.checkoutCount} انصراف</span></td>
-              <td><strong>${st.workedHours} س</strong></td>
-              <td><strong>${st.rate}%</strong></td>
-              <td style="font-size:0.8rem;color:var(--muted);">
-                آخر حركة: ${escapeHtml(st.latestAttendance)}<br />
-                دخول: ${escapeHtml(st.lastLogin)}
-              </td>
-            </tr>
-          `;
-        })
-        .join("");
-    }
+      $("saveCloudDbBtn")?.addEventListener("click", async () => {
+        const val = ($("customDbUrlInput")?.value || "").trim();
+        if (!val.startsWith("https://")) {
+          setAlert("cloudSyncAlert", "يجب أن يبدأ الرابط بـ https://", "error");
+          return;
+        }
+        localStorage.setItem(KEYS.dbUrl, val);
+        syncUi();
+        await flushQueue();
+      });
 
-    function renderAdminDashboard() {
-      syncScheduleUi();
-      syncRelayUi();
-      updateCacheStatsMeta();
-      const allEmployees = Object.values(loadEmployees());
-      const filteredEmployees = allEmployees.filter(matchesSearch);
-      const logs = loadLogs();
+      $("resetCloudDbBtn")?.addEventListener("click", async () => {
+        localStorage.setItem(KEYS.dbUrl, DEFAULT_FIREBASE_DB_URL);
+        syncUi();
+        await flushQueue();
+      });
 
-      const pendingList = filteredEmployees.filter((e) => e.status === "pending");
-      const activeList = allEmployees.filter((e) => e.status === "active");
-      const managedList = filteredEmployees.filter((e) => e.status !== "pending");
+      $("flushQueueBtn")?.addEventListener("click", flushQueue);
 
-      el("pendingBadgeCount").textContent = `${pendingList.length} بانتظار الموافقة`;
-      el("statPendingEmp").textContent = String(allEmployees.filter((e) => e.status === "pending").length);
-      el("statActiveEmp").textContent = String(activeList.length);
-      el("statTotalEmp").textContent = String(allEmployees.length);
-      el("statLogsCount").textContent = String(logs.length);
+      $("pingCloudBtn")?.addEventListener("click", async () => {
+        try {
+          await runPingTest();
+          setAlert("cloudSyncAlert", "نجح اختبار الكتابة والقراءة والحذف مع Firebase.", "success");
+          showToast("اختبار Firebase ناجح", "success");
+        } catch (err) {
+          setAlert("cloudSyncAlert", `فشل الاختبار: ${err.message}`, "error");
+          showToast("فشل اختبار Firebase", "error");
+        }
+      });
 
-      renderAdminDeptSummary(filteredEmployees);
-      renderAdminAttendanceStats(filteredEmployees);
+      $("scanStaticQrBtn")?.addEventListener("click", () => {
+        enqueueEvent("attendance_checkin", { user: $("welcomeTitle")?.textContent || "موظف", at: new Date().toISOString() });
+        setAlert("attendanceAlert", "تم تسجيل الحضور وإرساله إلى المزامنة.", "success");
+      });
 
-      el("adminPendingTable").innerHTML = pendingList.length
-        ? pendingList.map((emp) => buildEmployeeRow(emp, true)).join("")
-        : `<tr><td colspan="6">لا توجد حسابات دخول جديدة بانتظار الموافقة حالياً.</td></tr>`;
+      $("scanCheckoutQrBtn")?.addEventListener("click", () => {
+        enqueueEvent("attendance_checkout", { user: $("welcomeTitle")?.textContent || "موظف", at: new Date().toISOString() });
+        setAlert("attendanceAlert", "تم تسجيل الانصراف وإرساله إلى المزامنة.", "success");
+      });
 
-      el("adminEmployeesTable").innerHTML = managedList.length
-        ? managedList.map((emp) => buildEmployeeRow(emp, false)).join("")
-        : `<tr><td colspan="6">لا توجد حسابات مفعّلة أو موقوفة مطابقة حالياً.</td></tr>`;
-
-      renderLogs();
-    }
-
-    window.approveEmployee = function (code) {
-      const employees = { ...loadEmployees() };
-      const emp = employees[code];
-      if (!emp) return;
-      emp.status = "active";
-      emp.approvedAt = new Date().toISOString();
-      saveEmployees(employees);
-      addLog(`وافق المدير على حساب الدخول الجديد وفعّله: ${emp.name} (${code})`);
-      showToast(`تم تفعيل حساب ${emp.name}`, "success");
-      renderAdminDashboard();
-    };
-
-    window.toggleEmployeeStatus = function (code) {
-      const employees = { ...loadEmployees() };
-      const emp = employees[code];
-      if (!emp) return;
-      emp.status = emp.status === "suspended" ? "active" : "suspended";
-      saveEmployees(employees);
-      addLog(
-        `${emp.status === "suspended" ? "تعليق" : "إعادة تفعيل"} حساب الموظف بواسطة المدير: ${emp.name} (${code})`
-      );
-      renderAdminDashboard();
-    };
-
-    window.deleteEmployee = function (code, isRejection) {
-      const employees = { ...loadEmployees() };
-      const emp = employees[code];
-      if (!emp) return;
-      delete employees[code];
-      saveEmployees(employees);
-      addLog(
-        isRejection
-          ? `رفض المدير طلب الحساب الجديد وحذفه: ${emp.name} (${code})`
-          : `حذف المدير حساب الموظف وبياناته المشفرة: ${emp.name} (${code})`
-      );
-      renderAdminDashboard();
-    };
-
-    el("saveVaultBtn").addEventListener("click", async () => {
-      if (!activeSession || activeSession.role !== "employee") return;
-      const employees = { ...loadEmployees() };
-      const record = employees[activeSession.code];
-      if (!record) return;
-
-      const updatedText = el("vaultSecretText").value;
-      const newBundle = await encryptWithSecret(
-        updatedText,
-        activeSession.secret,
-        record.vault?.salt || null
-      );
-
-      record.vault = newBundle;
-      employees[activeSession.code] = record;
-      saveEmployees(employees);
-
-      el("keyFingerprintBox").textContent = newBundle.fingerprint;
-      el("storedPayloadBox").textContent = JSON.stringify(newBundle, null, 2);
-      addLog(`إعادة تشفير وحفظ خزنة الموظف: ${record.name} (${record.code})`);
-      showToast("تم تشفير البيانات وحفظها بنجاح", "success");
-      showAlert("vaultAlert", "تم تشفير البيانات برمزك السري وحفظها بنجاح.", "success");
+      window.addEventListener("online", () => {
+        syncUi();
+        flushQueue();
+      });
+      window.addEventListener("offline", syncUi);
+      document.addEventListener("keydown", (e) => {
+        if (e.altKey && (e.key === "l" || e.key === "L")) lockSession();
+      });
     });
-
-    el("logoutBtn").addEventListener("click", () => {
-      if (idleTimerId) {
-        clearTimeout(idleTimerId);
-        idleTimerId = null;
-      }
-      if (countdownIntervalId) {
-        clearInterval(countdownIntervalId);
-        countdownIntervalId = null;
-      }
-      sessionExpiresAt = 0;
-      updateCountdownDisplay();
-
-      if (activeSession) {
-        if (activeSession.role === "admin") {
-          addLog("تسجيل خروج المدير من لوحة الاعتماد والمراقبة");
-        } else {
-          addLog(`تسجيل خروج ومسح مفتاح الجلسة من الذاكرة للحساب: ${activeSession.code}`);
-        }
-      }
-      activeSession = null;
-      saveSession(null);
-      el("empSecret").value = "";
-      el("vaultSecretText").value = "";
-      el("dashboardSection").classList.add("hidden");
-      el("adminSection").classList.add("hidden");
-      el("instantLockBtn").classList.add("hidden");
-      el("logoutBtn").classList.add("hidden");
-      el("authSection").classList.remove("hidden");
-      setMode("admin");
-    });
-
-    if (syncChannel) {
-      syncChannel.onmessage = () => {
-        memoryStore.employees = null;
-        memoryStore.attendance = null;
-        memoryStore.schedule = null;
-        memoryStore.logs = null;
-        invalidateL1Cache();
-        renderLogs();
-        if (activeSession && activeSession.role === "admin") {
-          scheduleSmoothUiUpdate(renderAdminDashboard);
-        } else if (activeSession && activeSession.role === "employee") {
-          renderEmployeeAttendanceUi(activeSession.code);
-        }
-      };
-    }
-
-    window.addEventListener("storage", (ev) => {
-      if (
-        ev.key === STORAGE_KEY ||
-        ev.key === ATTENDANCE_KEY ||
-        ev.key === SCHEDULE_KEY ||
-        ev.key === LOGS_KEY ||
-        ev.key === RELAY_QUEUE_KEY
-      ) {
-        if (ev.key === STORAGE_KEY) memoryStore.employees = null;
-        if (ev.key === ATTENDANCE_KEY) memoryStore.attendance = null;
-        if (ev.key === SCHEDULE_KEY) memoryStore.schedule = null;
-        if (ev.key === LOGS_KEY) memoryStore.logs = null;
-        if (ev.key === RELAY_QUEUE_KEY) memoryStore.relayQueue = null;
-        invalidateL1Cache();
-        renderLogs();
-        if (activeSession && activeSession.role === "admin") {
-          scheduleSmoothUiUpdate(renderAdminDashboard);
-        } else if (activeSession && activeSession.role === "employee") {
-          renderEmployeeAttendanceUi(activeSession.code);
-        }
-      }
-    });
-
-    async function restoreSavedSessionIfAny() {
-      const saved = loadSession();
-      if (!saved || !saved.role) return;
-
-      if (saved.role === "admin") {
-        activeSession = { role: "admin", recoveryMode: !!saved.recoveryMode };
-        openAdminDashboard(false);
-        return;
-      }
-
-      if (saved.role === "employee" && saved.code && saved.secret) {
-        const employees = loadEmployees();
-        const record = employees[saved.code];
-        if (record && record.status === "active") {
-          try {
-            const plainText = await decryptWithSecret(record.vault, saved.secret);
-            activeSession = saved;
-            openEmployeeDashboard(record, plainText);
-          } catch {
-            saveSession(null);
-          }
-        }
-      }
-    }
-
-    function startCloudLiveLoop() {
-      if (cloudPollTimer) clearInterval(cloudPollTimer);
-      cloudPollTimer = setInterval(() => {
-        pullFromCloud(false).catch(() => {});
-      }, 3000);
-    }
-
-    async function initApp() {
-      initAcceleratorWorker();
-      updateNetworkUi();
-      checkClockIntegrity();
-      syncScheduleUi();
-      syncRelayUi();
-      setMode("admin");
-      renderLogs();
-      await seedDefaultYunusAccount();
-      await pullFromCloud(false);
-      await flushRelayQueue().catch(() => {});
-      await restoreSavedSessionIfAny();
-      startCloudLiveLoop();
-    }
-
-    initApp().catch(() => {});
   </script>
 </body>
 </html>

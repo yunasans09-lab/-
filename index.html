@@ -210,7 +210,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 12px;
       margin-bottom: 20px;
     }
@@ -489,7 +489,7 @@
           <strong id="uiRenderPulse">0.0ms</strong>
         </span>
         <span class="status-pill hidden" id="sessionTimerPill">
-          <span>الجلسة نشطة</span>
+          <span id="sessionRoleLabel">الجلسة نشطة</span>
         </span>
         <button type="button" class="btn-secondary" id="themeToggle">الوضع النهاري</button>
         <button type="button" class="btn-danger hidden" id="instantLockBtn">قفل فوري</button>
@@ -570,8 +570,8 @@
           <div class="kpi-value" id="kpiEmployeesCount">0</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">إجمالي الحركات المسجلة</div>
-          <div class="kpi-value" id="kpiLogsCount">0</div>
+          <div class="kpi-label">موظفون سجلوا دخولهم</div>
+          <div class="kpi-value" id="kpiLoggedInCount">0</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">تسجيلات الحضور</div>
@@ -581,13 +581,17 @@
           <div class="kpi-label">تسجيلات الانصراف</div>
           <div class="kpi-value" id="kpiCheckoutsCount">0</div>
         </div>
+        <div class="kpi-box">
+          <div class="kpi-label">إجمالي الحركات المسجلة</div>
+          <div class="kpi-value" id="kpiLogsCount">0</div>
+        </div>
       </div>
 
       <div class="card">
         <div class="vault-header">
           <div>
             <h2>حسابات الموظفين المنشأة</h2>
-            <p class="desc" style="margin-bottom: 0;">إدارة الحسابات المحفوظة في عقدة employees وتحديث حالتها أو حذفها.</p>
+            <p class="desc" style="margin-bottom: 0;">إدارة الحسابات وحالة الدخول لمرة واحدة، مع إمكانية فك قفل الدخول المتكرر أو الحذف.</p>
           </div>
           <div class="action-group">
             <button type="button" class="btn-secondary btn-sm" id="refreshEmployeesBtn">تحديث الحسابات</button>
@@ -600,14 +604,15 @@
               <tr>
                 <th>الاسم</th>
                 <th>القسم</th>
-                <th>الحالة</th>
+                <th>حالة الحساب</th>
+                <th>حالة الدخول</th>
                 <th>تاريخ الإنشاء</th>
                 <th>إجراءات</th>
               </tr>
             </thead>
             <tbody id="employeesTableBody">
               <tr>
-                <td colspan="5" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td>
+                <td colspan="6" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td>
               </tr>
             </tbody>
           </table>
@@ -701,10 +706,14 @@
       dbUrl: "custom_cloud_db_url",
       queue: "es_pending_sync_queue_v1",
       theme: "es_portal_theme_v1",
-      employees: "es_local_employees_v1"
+      employees: "es_local_employees_v1",
+      adminSession: "es_admin_session_v1",
+      usedEmpLogins: "es_used_emp_logins_v1"
     };
 
     let cachedActivityRows = [];
+    let isScreenLocked = false;
+    let activeSessionData = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -725,11 +734,79 @@
       el.textContent = msg;
     }
 
+    function clearAlert(id) {
+      const el = $(id);
+      if (!el) return;
+      el.className = "alert";
+      el.textContent = "";
+    }
+
     function sanitizeKey(str) {
       return (str || "emp")
         .trim()
         .replace(/[.#$/[\]]/g, "_")
         .replace(/\s+/g, "_");
+    }
+
+    function normalizeEmployeeIdentity(nameOrCode) {
+      return (nameOrCode || "").trim().toLowerCase();
+    }
+
+    function getUsedEmpLogins() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(KEYS.usedEmpLogins) || "{}");
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveUsedEmpLogins(mapObj) {
+      localStorage.setItem(KEYS.usedEmpLogins, JSON.stringify(mapObj));
+    }
+
+    function hasEmployeeAlreadyLoggedIn(identityKey) {
+      const used = getUsedEmpLogins();
+      return Boolean(used[identityKey]);
+    }
+
+    function markEmployeeLoggedIn(identityKey, name) {
+      const used = getUsedEmpLogins();
+      used[identityKey] = {
+        name,
+        loggedInAt: new Date().toISOString()
+      };
+      saveUsedEmpLogins(used);
+    }
+
+    function resetEmployeeLoginLock(identityKey, empName = "") {
+      const used = getUsedEmpLogins();
+      const targetKey = identityKey || normalizeEmployeeIdentity(empName);
+      if (targetKey && used[targetKey]) {
+        delete used[targetKey];
+        saveUsedEmpLogins(used);
+      }
+      loadEmployeesList();
+      showToast(`تم فك قفل الدخول المتكرر لـ «${empName || targetKey}»`, "success");
+    }
+
+    function getSavedAdminSession() {
+      try {
+        const raw = localStorage.getItem(KEYS.adminSession);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.role === "admin" ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveAdminSession(sessionObj) {
+      localStorage.setItem(KEYS.adminSession, JSON.stringify(sessionObj));
+    }
+
+    function clearSavedAdminSession() {
+      localStorage.removeItem(KEYS.adminSession);
     }
 
     function getActiveDbUrl() {
@@ -840,6 +917,12 @@
         delete currentMap[empId];
         saveLocalEmployeesMap(currentMap);
       }
+      const idKey = normalizeEmployeeIdentity(empName || empId);
+      const used = getUsedEmpLogins();
+      if (used[idKey]) {
+        delete used[idKey];
+        saveUsedEmpLogins(used);
+      }
       enqueueEvent("employee_deleted", null, `/employees/${encodeURIComponent(empId)}.json`, "DELETE");
       loadEmployeesList();
       showToast(`تم حذف حساب «${empName || empId}»`, "warning");
@@ -848,7 +931,7 @@
     async function loadEmployeesList() {
       const tbody = $("employeesTableBody");
       if (!tbody) return;
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td></tr>`;
 
       const merged = { ...getLocalEmployees() };
 
@@ -870,11 +953,14 @@
         // نكتفي بالبيانات المحلية عند تعذر الاتصال المؤقت
       }
 
+      const usedLogins = getUsedEmpLogins();
       const list = Object.values(merged);
+
       if ($("kpiEmployeesCount")) $("kpiEmployeesCount").textContent = String(list.length);
+      if ($("kpiLoggedInCount")) $("kpiLoggedInCount").textContent = String(Object.keys(usedLogins).length);
 
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--muted);">لا توجد حسابات موظفين مسجلة بعد.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--muted);">لا توجد حسابات موظفين مسجلة بعد.</td></tr>`;
         return;
       }
 
@@ -882,16 +968,26 @@
         .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
         .map((emp) => {
           const empId = emp.id || sanitizeKey(emp.name || emp.code);
+          const displayName = emp.name || emp.code || "موظف";
+          const identityKey = normalizeEmployeeIdentity(displayName);
           const isSuspended = emp.status === "موقوف";
-          const safeName = (emp.name || emp.code || "موظف").replace(/'/g, "");
+          const alreadyLogged = Boolean(usedLogins[identityKey]);
+          const safeName = displayName.replace(/'/g, "");
+
           return `
             <tr>
-              <td><strong>${emp.name || emp.code || "موظف"}</strong></td>
+              <td><strong>${displayName}</strong></td>
               <td>${emp.dept || "غير محدد"}</td>
               <td><span class="badge ${isSuspended ? "badge-suspended" : "badge-active"}">${emp.status || "نشط"}</span></td>
+              <td>
+                <span class="badge ${alreadyLogged ? "badge-checkout" : "badge-login"}">
+                  ${alreadyLogged ? "سجّل دخول (مقفل للتكرار)" : "متاح للدخول"}
+                </span>
+              </td>
               <td dir="ltr" style="text-align: right;">${formatTimestamp(emp.createdAt)}</td>
               <td>
                 <div class="action-group">
+                  ${alreadyLogged ? `<button type="button" class="btn-success btn-sm" onclick="resetEmployeeLoginLock('${identityKey}', '${safeName}')">فك قفل الدخول</button>` : ""}
                   <button type="button" class="btn-secondary btn-sm" onclick="toggleEmployeeStatus('${empId}')">${isSuspended ? "تفعيل" : "إيقاف"}</button>
                   <button type="button" class="btn-danger btn-sm" onclick="deleteEmployeeAccount('${empId}', '${safeName}')">حذف</button>
                 </div>
@@ -1152,44 +1248,73 @@
         $("secretLabel").textContent = "إنشاء رمز سري جديد";
         $("submitAuthBtn").textContent = "إرسال طلب إنشاء حساب";
       }
+      clearAlert("authAlert");
     }
 
-    function openSession(role, name, dept = "") {
+    function openSession(role, name, dept = "", persistAdmin = false) {
+      isScreenLocked = false;
+      activeSessionData = { role, name, dept };
       $("authSection").classList.add("hidden");
       $("instantLockBtn").classList.remove("hidden");
       $("logoutBtn").classList.remove("hidden");
       $("sessionTimerPill").classList.remove("hidden");
 
       if (role === "admin") {
+        if (persistAdmin) {
+          saveAdminSession({ role: "admin", name: "المدير", savedAt: new Date().toISOString() });
+        }
+        $("sessionRoleLabel").textContent = "جلسة المدير محفوظة";
         $("adminSection").classList.remove("hidden");
         $("dashboardSection").classList.add("hidden");
         loadActivityLogs();
         loadEmployeesList();
       } else {
+        $("sessionRoleLabel").textContent = `الموظف: ${name}`;
         $("dashboardSection").classList.remove("hidden");
         $("adminSection").classList.add("hidden");
         $("welcomeTitle").textContent = `مرحباً بك، ${name}`;
         $("employeeMetaSubtitle").textContent = dept
-          ? `القسم: ${dept} — مزامنة فورية مع قاعدة البيانات.`
+          ? `القسم: ${dept} — مسموح بدخول واحد فقط بدون تكرار.`
           : "تسجيل الحضور والانصراف ومزامنتها تلقائياً مع قاعدة البيانات.";
         $("staticQrPayload").textContent = `ESH-QR|EMP=${encodeURIComponent(name)}|DEPT=${encodeURIComponent(dept || "GENERAL")}|DB=YUNAS-RTDB`;
       }
     }
 
     function lockSession() {
+      isScreenLocked = true;
+      $("adminSection").classList.add("hidden");
+      $("dashboardSection").classList.add("hidden");
+      $("instantLockBtn").classList.add("hidden");
+      $("logoutBtn").classList.remove("hidden");
+      $("sessionTimerPill").classList.add("hidden");
+      $("authSection").classList.remove("hidden");
+      showToast("تم قفل الشاشة مؤقتاً (جلسة المدير محفوظة).", "warning");
+    }
+
+    function fullLogout() {
+      if (activeSessionData?.role === "admin" || getSavedAdminSession()) {
+        clearSavedAdminSession();
+      }
+      isScreenLocked = false;
+      activeSessionData = null;
       $("adminSection").classList.add("hidden");
       $("dashboardSection").classList.add("hidden");
       $("instantLockBtn").classList.add("hidden");
       $("logoutBtn").classList.add("hidden");
       $("sessionTimerPill").classList.add("hidden");
       $("authSection").classList.remove("hidden");
-      showToast("تم قفل الجلسة.", "warning");
+      showToast("تم تسجيل الخروج.", "info");
     }
 
     window.addEventListener("DOMContentLoaded", () => {
       applyTheme(localStorage.getItem(KEYS.theme) || "dark");
       getActiveDbUrl();
       syncUi();
+
+      const savedAdmin = getSavedAdminSession();
+      if (savedAdmin && !isScreenLocked) {
+        openSession("admin", savedAdmin.name || "المدير", "", false);
+      }
 
       if (navigator.onLine && getQueue().length > 0) {
         flushQueue();
@@ -1206,6 +1331,7 @@
 
       $("authForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
+        clearAlert("authAlert");
         const isAdmin = $("tabAdmin").classList.contains("active");
         const isRegister = $("tabRegister").classList.contains("active");
         const rawCode = ($("empCode")?.value || "").trim();
@@ -1221,8 +1347,22 @@
 
         if (isAdmin) {
           enqueueEvent("session_open", { role: "admin", name: "المدير" });
-          openSession("admin", "المدير");
-        } else if (isRegister) {
+          openSession("admin", "المدير", "", true);
+          $("empSecret").value = "";
+          return;
+        }
+
+        const identityKey = normalizeEmployeeIdentity(name);
+
+        if (isRegister) {
+          if (hasEmployeeAlreadyLoggedIn(identityKey)) {
+            setAlert(
+              "authAlert",
+              `الحساب «${name}» مسجّل دخول مسبقاً ولا يُسمح بتكرار تسجيل الدخول إلا بعد فك القفل من لوحة المدير.`,
+              "error"
+            );
+            return;
+          }
           const empKey = sanitizeKey(`${name}_${Date.now().toString().slice(-4)}`);
           const employeeRecord = {
             id: empKey,
@@ -1234,29 +1374,43 @@
             createdAt: new Date().toISOString()
           };
           saveLocalEmployee(empKey, employeeRecord);
+          markEmployeeLoggedIn(identityKey, name);
           enqueueEvent("employee_registered", employeeRecord, `/employees/${encodeURIComponent(empKey)}.json`, "PUT");
           enqueueEvent("session_open", { role: "employee", name, dept });
-          openSession("employee", name, dept);
-          setAlert("attendanceAlert", `تم إنشاء حساب الموظف «${name}» وإرساله إلى قاعدة البيانات.`, "success");
-        } else {
-          const employees = getLocalEmployees();
-          const matched = Object.values(employees).find(
-            (emp) => (emp.name === name || emp.code === name) && emp.secret === secret
-          );
-          if (matched && matched.status === "موقوف") {
-            setAlert("authAlert", "هذا الحساب موقوف حالياً، يرجى مراجعة الإدارة.", "error");
-            return;
-          }
-          const effectiveDept = matched?.dept || dept;
-          enqueueEvent("session_open", { role: "employee", name, dept: effectiveDept });
-          openSession("employee", name, effectiveDept);
+          openSession("employee", name, dept, false);
+          setAlert("attendanceAlert", `تم إنشاء حساب الموظف «${name}» وتسجيل دخوله لمرة واحدة.`, "success");
+          $("empSecret").value = "";
+          return;
         }
 
+        // تبويب تسجيل دخول موظف
+        if (hasEmployeeAlreadyLoggedIn(identityKey)) {
+          setAlert(
+            "authAlert",
+            `الموظف «${name}» سجّل دخوله مسبقاً ولا يُسمح بتكرار تسجيل الدخول مرة أخرى.`,
+            "error"
+          );
+          return;
+        }
+
+        const employees = getLocalEmployees();
+        const matched = Object.values(employees).find(
+          (emp) => normalizeEmployeeIdentity(emp.name || emp.code) === identityKey && emp.secret === secret
+        );
+        if (matched && matched.status === "موقوف") {
+          setAlert("authAlert", "هذا الحساب موقوف حالياً، يرجى مراجعة الإدارة.", "error");
+          return;
+        }
+
+        const effectiveDept = matched?.dept || dept;
+        markEmployeeLoggedIn(identityKey, name);
+        enqueueEvent("session_open", { role: "employee", name, dept: effectiveDept });
+        openSession("employee", name, effectiveDept, false);
         $("empSecret").value = "";
       });
 
       $("instantLockBtn")?.addEventListener("click", lockSession);
-      $("logoutBtn")?.addEventListener("click", lockSession);
+      $("logoutBtn")?.addEventListener("click", fullLogout);
       $("refreshActivityLogBtn")?.addEventListener("click", loadActivityLogs);
       $("refreshEmployeesBtn")?.addEventListener("click", loadEmployeesList);
       $("exportCsvBtn")?.addEventListener("click", exportLogsCsv);

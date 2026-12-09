@@ -208,6 +208,45 @@
       margin-bottom: 16px;
     }
 
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .tabs {
       display: flex;
       gap: 8px;
@@ -377,6 +416,11 @@
       color: #34d399;
     }
 
+    .badge-suspended {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+
     .badge-login {
       background: rgba(59, 130, 246, 0.18);
       color: #93c5fd;
@@ -508,17 +552,42 @@
             <button type="button" class="btn-secondary" id="scanCheckoutQrBtn">تسجيل انصراف (Check-Out)</button>
           </div>
         </div>
+
+        <div class="form-group">
+          <label for="attendanceNoteInput">ملاحظة إضافية للحركة (اختياري)</label>
+          <input type="text" id="attendanceNoteInput" placeholder="مثال: مناوبة صباحية أو عمل ميداني" />
+        </div>
+
         <div class="mono-box" id="staticQrPayload">-</div>
         <div id="attendanceAlert" class="alert"></div>
       </div>
     </section>
 
     <section id="adminSection" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">إجمالي حسابات الموظفين</div>
+          <div class="kpi-value" id="kpiEmployeesCount">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">إجمالي الحركات المسجلة</div>
+          <div class="kpi-value" id="kpiLogsCount">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">تسجيلات الحضور</div>
+          <div class="kpi-value" id="kpiCheckinsCount">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">تسجيلات الانصراف</div>
+          <div class="kpi-value" id="kpiCheckoutsCount">0</div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="vault-header">
           <div>
             <h2>حسابات الموظفين المنشأة</h2>
-            <p class="desc" style="margin-bottom: 0;">قائمة الحسابات المحفوظة في عقدة employees والبيانات المحلية.</p>
+            <p class="desc" style="margin-bottom: 0;">إدارة الحسابات المحفوظة في عقدة employees وتحديث حالتها أو حذفها.</p>
           </div>
           <div class="action-group">
             <button type="button" class="btn-secondary btn-sm" id="refreshEmployeesBtn">تحديث الحسابات</button>
@@ -533,11 +602,12 @@
                 <th>القسم</th>
                 <th>الحالة</th>
                 <th>تاريخ الإنشاء</th>
+                <th>إجراءات</th>
               </tr>
             </thead>
             <tbody id="employeesTableBody">
               <tr>
-                <td colspan="4" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td>
+                <td colspan="5" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td>
               </tr>
             </tbody>
           </table>
@@ -548,11 +618,24 @@
         <div class="vault-header">
           <div>
             <h2>سجل الدخول والحضور والانصراف</h2>
-            <p class="desc" style="margin-bottom: 0;">عرض مباشر لأسماء الموظفين وأوقات تسجيل الدخول والحضور والانصراف من Firebase.</p>
+            <p class="desc" style="margin-bottom: 0;">عرض مباشر لأسماء الموظفين وأوقات تسجيل الدخول والحضور والانصراف مع البحث والتصدير.</p>
           </div>
           <div class="action-group">
+            <button type="button" class="btn-secondary btn-sm" id="exportCsvBtn">تصدير CSV</button>
             <button type="button" class="btn-primary btn-sm" id="refreshActivityLogBtn">تحديث السجل</button>
           </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="logSearchInput" placeholder="ابحث باسم الموظف أو التفاصيل..." />
+          <select id="logTypeFilter">
+            <option value="all">جميع الحركات</option>
+            <option value="session_open">تسجيل دخول</option>
+            <option value="employee_registered">إنشاء حساب</option>
+            <option value="attendance_checkin">تسجيل حضور</option>
+            <option value="attendance_checkout">تسجيل انصراف</option>
+          </select>
+          <button type="button" class="btn-secondary btn-sm" id="clearFiltersBtn">مسح الفلتر</button>
         </div>
 
         <div class="table-wrap">
@@ -621,6 +704,8 @@
       employees: "es_local_employees_v1"
     };
 
+    let cachedActivityRows = [];
+
     const $ = (id) => document.getElementById(id);
 
     function showToast(msg, type = "info") {
@@ -670,10 +755,14 @@
       }
     }
 
+    function saveLocalEmployeesMap(mapObj) {
+      localStorage.setItem(KEYS.employees, JSON.stringify(mapObj));
+    }
+
     function saveLocalEmployee(key, record) {
       const current = getLocalEmployees();
       current[key] = record;
-      localStorage.setItem(KEYS.employees, JSON.stringify(current));
+      saveLocalEmployeesMap(current);
     }
 
     function getQueue() {
@@ -690,7 +779,7 @@
       syncUi();
     }
 
-    function enqueueEvent(type, payload, targetPath = null) {
+    function enqueueEvent(type, payload, targetPath = null, method = "PUT") {
       const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const queue = getQueue();
       queue.push({
@@ -698,6 +787,7 @@
         type,
         payload,
         targetPath,
+        method,
         createdAt: new Date().toISOString()
       });
       saveQueue(queue);
@@ -728,10 +818,37 @@
       return { label: type || "حركة", cls: "badge-active" };
     }
 
+    async function toggleEmployeeStatus(empId) {
+      const currentMap = getLocalEmployees();
+      const emp = currentMap[empId];
+      if (!emp) {
+        showToast("الحساب غير متوفر في الذاكرة المحلية لتغيير حالته.", "warning");
+        return;
+      }
+      const nextStatus = emp.status === "موقوف" ? "نشط" : "موقوف";
+      const updated = { ...emp, status: nextStatus, updatedAt: new Date().toISOString() };
+      currentMap[empId] = updated;
+      saveLocalEmployeesMap(currentMap);
+      enqueueEvent("employee_status_updated", updated, `/employees/${encodeURIComponent(empId)}.json`, "PUT");
+      loadEmployeesList();
+      showToast(`تم تغيير حالة «${updated.name}» إلى ${nextStatus}`, "success");
+    }
+
+    async function deleteEmployeeAccount(empId, empName) {
+      const currentMap = getLocalEmployees();
+      if (currentMap[empId]) {
+        delete currentMap[empId];
+        saveLocalEmployeesMap(currentMap);
+      }
+      enqueueEvent("employee_deleted", null, `/employees/${encodeURIComponent(empId)}.json`, "DELETE");
+      loadEmployeesList();
+      showToast(`تم حذف حساب «${empName || empId}»`, "warning");
+    }
+
     async function loadEmployeesList() {
       const tbody = $("employeesTableBody");
       if (!tbody) return;
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td></tr>`;
 
       const merged = { ...getLocalEmployees() };
 
@@ -744,32 +861,77 @@
           if (remote && typeof remote === "object") {
             Object.entries(remote).forEach(([k, v]) => {
               if (v && typeof v === "object") {
-                merged[k] = { ...merged[k], ...v };
+                merged[k] = { id: v.id || k, ...merged[k], ...v };
               }
             });
           }
         }
       } catch {
-        // نكتفي بالبيانات المحلية إذا تعذر الاتصال المؤقت
+        // نكتفي بالبيانات المحلية عند تعذر الاتصال المؤقت
       }
 
       const list = Object.values(merged);
+      if ($("kpiEmployeesCount")) $("kpiEmployeesCount").textContent = String(list.length);
+
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted);">لا توجد حسابات موظفين مسجلة بعد.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--muted);">لا توجد حسابات موظفين مسجلة بعد.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = list
         .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
-        .map((emp) => `
-          <tr>
-            <td><strong>${emp.name || emp.code || "موظف"}</strong></td>
-            <td>${emp.dept || "غير محدد"}</td>
-            <td><span class="badge badge-active">${emp.status || "نشط"}</span></td>
-            <td dir="ltr" style="text-align: right;">${formatTimestamp(emp.createdAt)}</td>
-          </tr>
-        `)
+        .map((emp) => {
+          const empId = emp.id || sanitizeKey(emp.name || emp.code);
+          const isSuspended = emp.status === "موقوف";
+          const safeName = (emp.name || emp.code || "موظف").replace(/'/g, "");
+          return `
+            <tr>
+              <td><strong>${emp.name || emp.code || "موظف"}</strong></td>
+              <td>${emp.dept || "غير محدد"}</td>
+              <td><span class="badge ${isSuspended ? "badge-suspended" : "badge-active"}">${emp.status || "نشط"}</span></td>
+              <td dir="ltr" style="text-align: right;">${formatTimestamp(emp.createdAt)}</td>
+              <td>
+                <div class="action-group">
+                  <button type="button" class="btn-secondary btn-sm" onclick="toggleEmployeeStatus('${empId}')">${isSuspended ? "تفعيل" : "إيقاف"}</button>
+                  <button type="button" class="btn-danger btn-sm" onclick="deleteEmployeeAccount('${empId}', '${safeName}')">حذف</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
         .join("");
+    }
+
+    function renderFilteredLogs() {
+      const tbody = $("activityLogBody");
+      if (!tbody) return;
+
+      const query = ($("logSearchInput")?.value || "").trim().toLowerCase();
+      const typeFilter = $("logTypeFilter")?.value || "all";
+
+      const filtered = cachedActivityRows.filter((r) => {
+        const matchesType = typeFilter === "all" || r.rawType === typeFilter;
+        const matchesText =
+          !query ||
+          r.employeeName.toLowerCase().includes(query) ||
+          r.details.toLowerCase().includes(query) ||
+          r.typeLabel.toLowerCase().includes(query);
+        return matchesType && matchesText;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted);">لا توجد سجلات مطابقة للبحث أو الفلتر الحالي.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.slice(0, 80).map((r) => `
+        <tr>
+          <td><strong>${r.employeeName}</strong></td>
+          <td><span class="badge ${r.typeCls}">${r.typeLabel}</span></td>
+          <td dir="ltr" style="text-align: right;">${formatTimestamp(r.createdAt)}</td>
+          <td>${r.details}</td>
+        </tr>
+      `).join("");
     }
 
     async function loadActivityLogs() {
@@ -786,6 +948,8 @@
         ]);
 
         const rows = [];
+        let checkins = 0;
+        let checkouts = 0;
 
         if (eventsRes.ok) {
           const eventsData = await eventsRes.json();
@@ -795,12 +959,18 @@
               const payload = item.payload || {};
               const employeeName = payload.name || payload.user || "غير محدد";
               const meta = describeEventType(item.type);
+              const detailParts = [];
+              if (payload.dept) detailParts.push(`القسم: ${payload.dept}`);
+              if (payload.role) detailParts.push(`الدور: ${payload.role}`);
+              if (payload.note) detailParts.push(`ملاحظة: ${payload.note}`);
+
               rows.push({
+                rawType: item.type || "",
                 employeeName,
                 typeLabel: meta.label,
                 typeCls: meta.cls,
                 createdAt: item.createdAt || payload.at || "",
-                details: payload.dept ? `القسم: ${payload.dept}` : (payload.role ? `الدور: ${payload.role}` : "سجل من البوابة")
+                details: detailParts.length ? detailParts.join(" | ") : "سجل من البوابة"
               });
             });
           }
@@ -812,35 +982,57 @@
             Object.values(attData).forEach((rec) => {
               if (!rec || typeof rec !== "object") return;
               const isOut = rec.type === "checkout" || rec.action === "checkout";
+              if (isOut) checkouts += 1;
+              else checkins += 1;
+
+              const extra = rec.note ? ` | ملاحظة: ${rec.note}` : "";
               rows.push({
+                rawType: isOut ? "attendance_checkout" : "attendance_checkin",
                 employeeName: rec.user || rec.name || "موظف",
                 typeLabel: isOut ? "تسجيل انصراف" : "تسجيل حضور",
                 typeCls: isOut ? "badge-checkout" : "badge-checkin",
                 createdAt: rec.at || rec.createdAt || "",
-                details: "عقدة attendance"
+                details: `عقدة attendance${extra}`
               });
             });
           }
         }
 
         rows.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        cachedActivityRows = rows;
 
-        if (!rows.length) {
-          tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted);">لا توجد سجلات دخول أو حضور أو انصراف بعد.</td></tr>`;
-          return;
-        }
+        if ($("kpiLogsCount")) $("kpiLogsCount").textContent = String(rows.length);
+        if ($("kpiCheckinsCount")) $("kpiCheckinsCount").textContent = String(checkins);
+        if ($("kpiCheckoutsCount")) $("kpiCheckoutsCount").textContent = String(checkouts);
 
-        tbody.innerHTML = rows.slice(0, 60).map((r) => `
-          <tr>
-            <td><strong>${r.employeeName}</strong></td>
-            <td><span class="badge ${r.typeCls}">${r.typeLabel}</span></td>
-            <td dir="ltr" style="text-align: right;">${formatTimestamp(r.createdAt)}</td>
-            <td>${r.details}</td>
-          </tr>
-        `).join("");
+        renderFilteredLogs();
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #fca5a5;">تعذر جلب السجلات: ${err.message}</td></tr>`;
       }
+    }
+
+    function exportLogsCsv() {
+      if (!cachedActivityRows.length) {
+        showToast("لا توجد بيانات لتصديرها.", "warning");
+        return;
+      }
+      const header = ["الموظف", "نوع الحركة", "التاريخ والوقت", "التفاصيل"];
+      const lines = [
+        header.map((h) => `"${h}"`).join(","),
+        ...cachedActivityRows.map((r) =>
+          [r.employeeName, r.typeLabel, formatTimestamp(r.createdAt), r.details]
+            .map((val) => `"${String(val || "").replace(/"/g, '""')}"`)
+            .join(",")
+        )
+      ];
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `portal_logs_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تصدير السجل بصيغة CSV.", "success");
     }
 
     function syncUi() {
@@ -877,13 +1069,15 @@
         const key = encodeURIComponent(entry.id);
         const defaultTarget = `${rootPrefix}/events/${key}.json`;
         const target = entry.targetPath ? `${rootPrefix}${entry.targetPath}` : defaultTarget;
+        const method = entry.method || "PUT";
 
         try {
-          const res = await fetch(target, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(entry.targetPath ? entry.payload : entry)
-          });
+          const fetchOpts = { method };
+          if (method !== "DELETE") {
+            fetchOpts.headers = { "Content-Type": "application/json" };
+            fetchOpts.body = JSON.stringify(entry.targetPath ? entry.payload : entry);
+          }
+          const res = await fetch(target, fetchOpts);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           sent += 1;
         } catch {
@@ -1040,7 +1234,7 @@
             createdAt: new Date().toISOString()
           };
           saveLocalEmployee(empKey, employeeRecord);
-          enqueueEvent("employee_registered", employeeRecord, `/employees/${encodeURIComponent(empKey)}.json`);
+          enqueueEvent("employee_registered", employeeRecord, `/employees/${encodeURIComponent(empKey)}.json`, "PUT");
           enqueueEvent("session_open", { role: "employee", name, dept });
           openSession("employee", name, dept);
           setAlert("attendanceAlert", `تم إنشاء حساب الموظف «${name}» وإرساله إلى قاعدة البيانات.`, "success");
@@ -1049,6 +1243,10 @@
           const matched = Object.values(employees).find(
             (emp) => (emp.name === name || emp.code === name) && emp.secret === secret
           );
+          if (matched && matched.status === "موقوف") {
+            setAlert("authAlert", "هذا الحساب موقوف حالياً، يرجى مراجعة الإدارة.", "error");
+            return;
+          }
           const effectiveDept = matched?.dept || dept;
           enqueueEvent("session_open", { role: "employee", name, dept: effectiveDept });
           openSession("employee", name, effectiveDept);
@@ -1061,6 +1259,15 @@
       $("logoutBtn")?.addEventListener("click", lockSession);
       $("refreshActivityLogBtn")?.addEventListener("click", loadActivityLogs);
       $("refreshEmployeesBtn")?.addEventListener("click", loadEmployeesList);
+      $("exportCsvBtn")?.addEventListener("click", exportLogsCsv);
+
+      $("logSearchInput")?.addEventListener("input", renderFilteredLogs);
+      $("logTypeFilter")?.addEventListener("change", renderFilteredLogs);
+      $("clearFiltersBtn")?.addEventListener("click", () => {
+        if ($("logSearchInput")) $("logSearchInput").value = "";
+        if ($("logTypeFilter")) $("logTypeFilter").value = "all";
+        renderFilteredLogs();
+      });
 
       $("saveCloudDbBtn")?.addEventListener("click", async () => {
         const val = ($("customDbUrlInput")?.value || "").trim();
@@ -1094,19 +1301,23 @@
 
       $("scanStaticQrBtn")?.addEventListener("click", () => {
         const empTitle = ($("welcomeTitle")?.textContent || "موظف").replace(/^مرحباً بك،\s*/, "").trim();
+        const note = ($("attendanceNoteInput")?.value || "").trim();
         const nowIso = new Date().toISOString();
         const attId = `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        enqueueEvent("attendance_checkin", { user: empTitle, type: "checkin", at: nowIso }, `/attendance/${attId}.json`);
-        enqueueEvent("attendance_checkin", { user: empTitle, at: nowIso });
+        enqueueEvent("attendance_checkin", { user: empTitle, type: "checkin", note, at: nowIso }, `/attendance/${attId}.json`, "PUT");
+        enqueueEvent("attendance_checkin", { user: empTitle, note, at: nowIso });
+        if ($("attendanceNoteInput")) $("attendanceNoteInput").value = "";
         setAlert("attendanceAlert", "تم تسجيل الحضور وإرساله إلى عقدة الحضور والمزامنة.", "success");
       });
 
       $("scanCheckoutQrBtn")?.addEventListener("click", () => {
         const empTitle = ($("welcomeTitle")?.textContent || "موظف").replace(/^مرحباً بك،\s*/, "").trim();
+        const note = ($("attendanceNoteInput")?.value || "").trim();
         const nowIso = new Date().toISOString();
         const attId = `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        enqueueEvent("attendance_checkout", { user: empTitle, type: "checkout", at: nowIso }, `/attendance/${attId}.json`);
-        enqueueEvent("attendance_checkout", { user: empTitle, at: nowIso });
+        enqueueEvent("attendance_checkout", { user: empTitle, type: "checkout", note, at: nowIso }, `/attendance/${attId}.json`, "PUT");
+        enqueueEvent("attendance_checkout", { user: empTitle, note, at: nowIso });
+        if ($("attendanceNoteInput")) $("attendanceNoteInput").value = "";
         setAlert("attendanceAlert", "تم تسجيل الانصراف وإرساله إلى عقدة الحضور والمزامنة.", "success");
       });
 

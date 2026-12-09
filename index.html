@@ -281,17 +281,9 @@
       color: #fca5a5;
     }
 
-    [data-theme="light"] .alert.success {
-      color: #065f46;
-    }
-
-    [data-theme="light"] .alert.warning {
-      color: #92400e;
-    }
-
-    [data-theme="light"] .alert.error {
-      color: #991b1b;
-    }
+    [data-theme="light"] .alert.success { color: #065f46; }
+    [data-theme="light"] .alert.warning { color: #92400e; }
+    [data-theme="light"] .alert.error { color: #991b1b; }
 
     .toast-stack {
       position: fixed;
@@ -384,6 +376,51 @@
       background: rgba(16, 185, 129, 0.16);
       color: #34d399;
     }
+
+    .badge-login {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+
+    .badge-checkin {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+
+    .badge-checkout {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: rgba(148, 163, 184, 0.08);
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
   </style>
 </head>
 <body>
@@ -464,7 +501,7 @@
         <div class="vault-header">
           <div>
             <h2 id="welcomeTitle">مرحباً بالموظف</h2>
-            <p class="desc" style="margin-bottom: 0;">تسجيل الحضور والانصراف ومزامنتها تلقائياً مع قاعدة البيانات.</p>
+            <p class="desc" id="employeeMetaSubtitle" style="margin-bottom: 0;">تسجيل الحضور والانصراف ومزامنتها تلقائياً مع قاعدة البيانات.</p>
           </div>
           <div class="action-group">
             <button type="button" class="btn-success" id="scanStaticQrBtn">تسجيل حضور (Check-In)</button>
@@ -477,6 +514,66 @@
     </section>
 
     <section id="adminSection" class="hidden">
+      <div class="card">
+        <div class="vault-header">
+          <div>
+            <h2>حسابات الموظفين المنشأة</h2>
+            <p class="desc" style="margin-bottom: 0;">قائمة الحسابات المحفوظة في عقدة employees والبيانات المحلية.</p>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn-secondary btn-sm" id="refreshEmployeesBtn">تحديث الحسابات</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>القسم</th>
+                <th>الحالة</th>
+                <th>تاريخ الإنشاء</th>
+              </tr>
+            </thead>
+            <tbody id="employeesTableBody">
+              <tr>
+                <td colspan="4" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="vault-header">
+          <div>
+            <h2>سجل الدخول والحضور والانصراف</h2>
+            <p class="desc" style="margin-bottom: 0;">عرض مباشر لأسماء الموظفين وأوقات تسجيل الدخول والحضور والانصراف من Firebase.</p>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn-primary btn-sm" id="refreshActivityLogBtn">تحديث السجل</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الموظف</th>
+                <th>نوع الحركة</th>
+                <th>التاريخ والوقت</th>
+                <th>التفاصيل</th>
+              </tr>
+            </thead>
+            <tbody id="activityLogBody">
+              <tr>
+                <td colspan="4" style="text-align: center; color: var(--muted);">اضغط على «تحديث السجل» أو انتظر المزامنة لجلب البيانات...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card">
         <div class="vault-header">
           <div>
@@ -520,7 +617,8 @@
     const KEYS = {
       dbUrl: "custom_cloud_db_url",
       queue: "es_pending_sync_queue_v1",
-      theme: "es_portal_theme_v1"
+      theme: "es_portal_theme_v1",
+      employees: "es_local_employees_v1"
     };
 
     const $ = (id) => document.getElementById(id);
@@ -542,6 +640,13 @@
       el.textContent = msg;
     }
 
+    function sanitizeKey(str) {
+      return (str || "emp")
+        .trim()
+        .replace(/[.#$/[\]]/g, "_")
+        .replace(/\s+/g, "_");
+    }
+
     function getActiveDbUrl() {
       const saved = (localStorage.getItem(KEYS.dbUrl) || "").trim();
       if (saved && saved.startsWith("https://")) {
@@ -554,6 +659,21 @@
     function normalizeJsonUrl(url) {
       const clean = (url || DEFAULT_FIREBASE_DB_URL).trim().replace(/\/+$/, "");
       return clean.endsWith(".json") ? clean : `${clean}.json`;
+    }
+
+    function getLocalEmployees() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(KEYS.employees) || "{}");
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLocalEmployee(key, record) {
+      const current = getLocalEmployees();
+      current[key] = record;
+      localStorage.setItem(KEYS.employees, JSON.stringify(current));
     }
 
     function getQueue() {
@@ -570,17 +690,156 @@
       syncUi();
     }
 
-    function enqueueEvent(type, payload) {
+    function enqueueEvent(type, payload, targetPath = null) {
+      const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       const queue = getQueue();
       queue.push({
-        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        id,
         type,
         payload,
+        targetPath,
         createdAt: new Date().toISOString()
       });
       saveQueue(queue);
       if (navigator.onLine) {
         flushQueue();
+      }
+    }
+
+    function formatTimestamp(isoString) {
+      if (!isoString) return "-";
+      const d = new Date(isoString);
+      if (Number.isNaN(d.getTime())) return isoString;
+      return d.toLocaleString("ar-IQ", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    function describeEventType(type) {
+      if (type === "session_open") return { label: "تسجيل دخول", cls: "badge-login" };
+      if (type === "employee_registered") return { label: "إنشاء حساب", cls: "badge-active" };
+      if (type === "attendance_checkin") return { label: "تسجيل حضور", cls: "badge-checkin" };
+      if (type === "attendance_checkout") return { label: "تسجيل انصراف", cls: "badge-checkout" };
+      return { label: type || "حركة", cls: "badge-active" };
+    }
+
+    async function loadEmployeesList() {
+      const tbody = $("employeesTableBody");
+      if (!tbody) return;
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td></tr>`;
+
+      const merged = { ...getLocalEmployees() };
+
+      try {
+        const baseJson = normalizeJsonUrl(getActiveDbUrl());
+        const empUrl = baseJson.replace(/\.json$/, "/employees.json");
+        const res = await fetch(empUrl);
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && typeof remote === "object") {
+            Object.entries(remote).forEach(([k, v]) => {
+              if (v && typeof v === "object") {
+                merged[k] = { ...merged[k], ...v };
+              }
+            });
+          }
+        }
+      } catch {
+        // نكتفي بالبيانات المحلية إذا تعذر الاتصال المؤقت
+      }
+
+      const list = Object.values(merged);
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted);">لا توجد حسابات موظفين مسجلة بعد.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list
+        .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+        .map((emp) => `
+          <tr>
+            <td><strong>${emp.name || emp.code || "موظف"}</strong></td>
+            <td>${emp.dept || "غير محدد"}</td>
+            <td><span class="badge badge-active">${emp.status || "نشط"}</span></td>
+            <td dir="ltr" style="text-align: right;">${formatTimestamp(emp.createdAt)}</td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    async function loadActivityLogs() {
+      const tbody = $("activityLogBody");
+      if (!tbody) return;
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted);">جاري تحميل السجلات من Firebase...</td></tr>`;
+
+      try {
+        const baseJson = normalizeJsonUrl(getActiveDbUrl());
+        const rootPrefix = baseJson.replace(/\.json$/, "");
+        const [eventsRes, attRes] = await Promise.all([
+          fetch(`${rootPrefix}/events.json`),
+          fetch(`${rootPrefix}/attendance.json`)
+        ]);
+
+        const rows = [];
+
+        if (eventsRes.ok) {
+          const eventsData = await eventsRes.json();
+          if (eventsData && typeof eventsData === "object") {
+            Object.values(eventsData).forEach((item) => {
+              if (!item || typeof item !== "object") return;
+              const payload = item.payload || {};
+              const employeeName = payload.name || payload.user || "غير محدد";
+              const meta = describeEventType(item.type);
+              rows.push({
+                employeeName,
+                typeLabel: meta.label,
+                typeCls: meta.cls,
+                createdAt: item.createdAt || payload.at || "",
+                details: payload.dept ? `القسم: ${payload.dept}` : (payload.role ? `الدور: ${payload.role}` : "سجل من البوابة")
+              });
+            });
+          }
+        }
+
+        if (attRes.ok) {
+          const attData = await attRes.json();
+          if (attData && typeof attData === "object") {
+            Object.values(attData).forEach((rec) => {
+              if (!rec || typeof rec !== "object") return;
+              const isOut = rec.type === "checkout" || rec.action === "checkout";
+              rows.push({
+                employeeName: rec.user || rec.name || "موظف",
+                typeLabel: isOut ? "تسجيل انصراف" : "تسجيل حضور",
+                typeCls: isOut ? "badge-checkout" : "badge-checkin",
+                createdAt: rec.at || rec.createdAt || "",
+                details: "عقدة attendance"
+              });
+            });
+          }
+        }
+
+        rows.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted);">لا توجد سجلات دخول أو حضور أو انصراف بعد.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = rows.slice(0, 60).map((r) => `
+          <tr>
+            <td><strong>${r.employeeName}</strong></td>
+            <td><span class="badge ${r.typeCls}">${r.typeLabel}</span></td>
+            <td dir="ltr" style="text-align: right;">${formatTimestamp(r.createdAt)}</td>
+            <td>${r.details}</td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #fca5a5;">تعذر جلب السجلات: ${err.message}</td></tr>`;
       }
     }
 
@@ -610,17 +869,20 @@
       }
 
       const baseJson = normalizeJsonUrl(getActiveDbUrl());
+      const rootPrefix = baseJson.replace(/\.json$/, "");
       const remaining = [];
       let sent = 0;
 
       for (const entry of queue) {
         const key = encodeURIComponent(entry.id);
-        const target = baseJson.replace(/\.json$/, `/events/${key}.json`);
+        const defaultTarget = `${rootPrefix}/events/${key}.json`;
+        const target = entry.targetPath ? `${rootPrefix}${entry.targetPath}` : defaultTarget;
+
         try {
           const res = await fetch(target, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(entry)
+            body: JSON.stringify(entry.targetPath ? entry.payload : entry)
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           sent += 1;
@@ -633,6 +895,11 @@
       const summary = `تم إرسال ${sent} حدث إلى Firebase والمتبقي ${remaining.length}.`;
       setAlert("cloudSyncAlert", summary, remaining.length === 0 ? "success" : "warning");
       showToast(summary, remaining.length === 0 ? "success" : "warning");
+
+      if (!$("adminSection")?.classList.contains("hidden")) {
+        loadActivityLogs();
+        loadEmployeesList();
+      }
       return { sent, remaining: remaining.length };
     }
 
@@ -693,7 +960,7 @@
       }
     }
 
-    function openSession(role, name) {
+    function openSession(role, name, dept = "") {
       $("authSection").classList.add("hidden");
       $("instantLockBtn").classList.remove("hidden");
       $("logoutBtn").classList.remove("hidden");
@@ -702,13 +969,17 @@
       if (role === "admin") {
         $("adminSection").classList.remove("hidden");
         $("dashboardSection").classList.add("hidden");
+        loadActivityLogs();
+        loadEmployeesList();
       } else {
         $("dashboardSection").classList.remove("hidden");
         $("adminSection").classList.add("hidden");
         $("welcomeTitle").textContent = `مرحباً بك، ${name}`;
-        $("staticQrPayload").textContent = `ESH-QR|EMP=${encodeURIComponent(name)}|DB=YUNAS-RTDB`;
+        $("employeeMetaSubtitle").textContent = dept
+          ? `القسم: ${dept} — مزامنة فورية مع قاعدة البيانات.`
+          : "تسجيل الحضور والانصراف ومزامنتها تلقائياً مع قاعدة البيانات.";
+        $("staticQrPayload").textContent = `ESH-QR|EMP=${encodeURIComponent(name)}|DEPT=${encodeURIComponent(dept || "GENERAL")}|DB=YUNAS-RTDB`;
       }
-      enqueueEvent("session_open", { role, name });
     }
 
     function lockSession() {
@@ -742,18 +1013,54 @@
       $("authForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const isAdmin = $("tabAdmin").classList.contains("active");
-        const code = ($("empCode")?.value || $("empName")?.value || "موظف").trim();
+        const isRegister = $("tabRegister").classList.contains("active");
+        const rawCode = ($("empCode")?.value || "").trim();
+        const rawName = ($("empName")?.value || "").trim();
+        const name = (isRegister ? (rawName || rawCode) : (rawCode || rawName)) || "موظف";
+        const dept = ($("empDept")?.value || "أمن المعلومات").trim();
         const secret = ($("empSecret")?.value || "").trim();
+
         if (!secret) {
           setAlert("authAlert", "يرجى إدخال الرمز السري.", "error");
           return;
         }
-        openSession(isAdmin ? "admin" : "employee", isAdmin ? "المدير" : (code || "موظف"));
+
+        if (isAdmin) {
+          enqueueEvent("session_open", { role: "admin", name: "المدير" });
+          openSession("admin", "المدير");
+        } else if (isRegister) {
+          const empKey = sanitizeKey(`${name}_${Date.now().toString().slice(-4)}`);
+          const employeeRecord = {
+            id: empKey,
+            name,
+            code: rawCode || name,
+            dept,
+            secret,
+            status: "نشط",
+            createdAt: new Date().toISOString()
+          };
+          saveLocalEmployee(empKey, employeeRecord);
+          enqueueEvent("employee_registered", employeeRecord, `/employees/${encodeURIComponent(empKey)}.json`);
+          enqueueEvent("session_open", { role: "employee", name, dept });
+          openSession("employee", name, dept);
+          setAlert("attendanceAlert", `تم إنشاء حساب الموظف «${name}» وإرساله إلى قاعدة البيانات.`, "success");
+        } else {
+          const employees = getLocalEmployees();
+          const matched = Object.values(employees).find(
+            (emp) => (emp.name === name || emp.code === name) && emp.secret === secret
+          );
+          const effectiveDept = matched?.dept || dept;
+          enqueueEvent("session_open", { role: "employee", name, dept: effectiveDept });
+          openSession("employee", name, effectiveDept);
+        }
+
         $("empSecret").value = "";
       });
 
       $("instantLockBtn")?.addEventListener("click", lockSession);
       $("logoutBtn")?.addEventListener("click", lockSession);
+      $("refreshActivityLogBtn")?.addEventListener("click", loadActivityLogs);
+      $("refreshEmployeesBtn")?.addEventListener("click", loadEmployeesList);
 
       $("saveCloudDbBtn")?.addEventListener("click", async () => {
         const val = ($("customDbUrlInput")?.value || "").trim();
@@ -786,13 +1093,21 @@
       });
 
       $("scanStaticQrBtn")?.addEventListener("click", () => {
-        enqueueEvent("attendance_checkin", { user: $("welcomeTitle")?.textContent || "موظف", at: new Date().toISOString() });
-        setAlert("attendanceAlert", "تم تسجيل الحضور وإرساله إلى المزامنة.", "success");
+        const empTitle = ($("welcomeTitle")?.textContent || "موظف").replace(/^مرحباً بك،\s*/, "").trim();
+        const nowIso = new Date().toISOString();
+        const attId = `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        enqueueEvent("attendance_checkin", { user: empTitle, type: "checkin", at: nowIso }, `/attendance/${attId}.json`);
+        enqueueEvent("attendance_checkin", { user: empTitle, at: nowIso });
+        setAlert("attendanceAlert", "تم تسجيل الحضور وإرساله إلى عقدة الحضور والمزامنة.", "success");
       });
 
       $("scanCheckoutQrBtn")?.addEventListener("click", () => {
-        enqueueEvent("attendance_checkout", { user: $("welcomeTitle")?.textContent || "موظف", at: new Date().toISOString() });
-        setAlert("attendanceAlert", "تم تسجيل الانصراف وإرساله إلى المزامنة.", "success");
+        const empTitle = ($("welcomeTitle")?.textContent || "موظف").replace(/^مرحباً بك،\s*/, "").trim();
+        const nowIso = new Date().toISOString();
+        const attId = `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        enqueueEvent("attendance_checkout", { user: empTitle, type: "checkout", at: nowIso }, `/attendance/${attId}.json`);
+        enqueueEvent("attendance_checkout", { user: empTitle, at: nowIso });
+        setAlert("attendanceAlert", "تم تسجيل الانصراف وإرساله إلى عقدة الحضور والمزامنة.", "success");
       });
 
       window.addEventListener("online", () => {

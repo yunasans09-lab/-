@@ -618,6 +618,7 @@
           </div>
           <div class="action-group">
             <button type="button" class="btn-success" id="scanStaticQrBtn">تسجيل حضور (Check-In)</button>
+            <button type="button" class="btn-secondary" id="scanBreakQrBtn">تسجيل استراحة</button>
             <button type="button" class="btn-secondary" id="scanCheckoutQrBtn">تسجيل انصراف (Check-Out)</button>
           </div>
         </div>
@@ -673,6 +674,26 @@
         <div class="kpi-box">
           <div class="kpi-label">تنبيهات وتأخيرات</div>
           <div class="kpi-value" id="kpiAlertsCount">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="vault-header">
+          <div>
+            <h2>ملف موظف سريع (متابعة فردية)</h2>
+            <p class="desc" style="margin-bottom: 0;">اختر موظفاً لمعاينة حالته وحضوره وانصرافه وساعات عمله بسرعة.</p>
+          </div>
+          <div style="min-width: 220px;">
+            <select id="adminEmployeeFocusSelect">
+              <option value="">-- اختر موظفاً --</option>
+            </select>
+          </div>
+        </div>
+        <div class="mini-stats-grid" id="employeeFocusSummary">
+          <div class="mini-stat"><span>الموظف</span><strong id="focusEmpName">-</strong></div>
+          <div class="mini-stat"><span>حالة الدوام</span><strong id="focusEmpShift">-</strong></div>
+          <div class="mini-stat"><span>الحضور / الانصراف</span><strong id="focusEmpCounts">0 / 0</strong></div>
+          <div class="mini-stat"><span>إجمالي الساعات</span><strong id="focusEmpHours">0.0 ساعة</strong></div>
         </div>
       </div>
 
@@ -840,6 +861,7 @@
             <option value="session_open">تسجيل دخول</option>
             <option value="employee_registered">إنشاء حساب</option>
             <option value="attendance_checkin">تسجيل حضور</option>
+            <option value="attendance_break">تسجيل استراحة</option>
             <option value="attendance_checkout">تسجيل انصراف</option>
             <option value="admin_broadcast">تعميم إداري</option>
           </select>
@@ -923,6 +945,7 @@
     };
 
     let cachedActivityRows = [];
+    let computedEmployeeSummaryMap = {};
     let isScreenLocked = false;
     let activeSessionData = null;
     let autoRefreshTimer = null;
@@ -1129,6 +1152,7 @@
       if (type === "session_open") return { label: "تسجيل دخول", cls: "badge-login" };
       if (type === "employee_registered") return { label: "إنشاء حساب", cls: "badge-active" };
       if (type === "attendance_checkin") return { label: "تسجيل حضور", cls: "badge-checkin" };
+      if (type === "attendance_break") return { label: "تسجيل استراحة", cls: "badge-login" };
       if (type === "attendance_checkout") return { label: "تسجيل انصراف", cls: "badge-checkout" };
       if (type === "admin_broadcast") return { label: "تعميم إداري", cls: "badge-login" };
       return { label: type || "حركة", cls: "badge-active" };
@@ -1181,6 +1205,36 @@
         if (!exists) out.push(rec);
       }
       return out;
+    }
+
+    function updateFocusEmployeeCard() {
+      const sel = $("adminEmployeeFocusSelect");
+      const name = sel?.value || "";
+      if (!name || !computedEmployeeSummaryMap[name]) {
+        if ($("focusEmpName")) $("focusEmpName").textContent = "-";
+        if ($("focusEmpShift")) $("focusEmpShift").textContent = "-";
+        if ($("focusEmpCounts")) $("focusEmpCounts").textContent = "0 / 0";
+        if ($("focusEmpHours")) $("focusEmpHours").textContent = "0.0 ساعة";
+        return;
+      }
+      const emp = computedEmployeeSummaryMap[name];
+      if ($("focusEmpName")) $("focusEmpName").textContent = emp.name;
+      if ($("focusEmpShift")) $("focusEmpShift").textContent = emp.inShift ? "داخل الدوام" : "خارج الدوام";
+      if ($("focusEmpCounts")) $("focusEmpCounts").textContent = `${emp.checkins} / ${emp.checkouts}`;
+      if ($("focusEmpHours")) $("focusEmpHours").textContent = formatDuration(emp.totalMs);
+    }
+
+    function syncEmployeeFocusOptions(namesList) {
+      const sel = $("adminEmployeeFocusSelect");
+      if (!sel) return;
+      const currentVal = sel.value;
+      const uniqueNames = [...new Set(namesList.filter(Boolean))];
+      sel.innerHTML = `<option value="">-- اختر موظفاً --</option>` +
+        uniqueNames.map((n) => `<option value="${n.replace(/"/g, "&quot;")}">${n}</option>`).join("");
+      if (currentVal && uniqueNames.includes(currentVal)) {
+        sel.value = currentVal;
+      }
+      updateFocusEmployeeCard();
     }
 
     async function cleanRemoteDuplicates() {
@@ -1424,11 +1478,13 @@
         const entry = byEmployee[name];
         if (rec.dept) entry.dept = rec.dept;
 
-        const isOut = rec.type === "checkout" || rec.action === "checkout";
+        const kind = rec.type || rec.action || "checkin";
+        const isOut = kind === "checkout";
+        const isBreak = kind === "break";
         const rawTime = rec.at || rec.createdAt || "";
         const ts = new Date(rawTime).getTime();
 
-        if (!isOut) {
+        if (!isOut && !isBreak) {
           entry.checkins += 1;
           entry.inShift = true;
           if (!Number.isNaN(ts)) {
@@ -1442,7 +1498,7 @@
               });
             }
           }
-        } else {
+        } else if (isOut) {
           entry.checkouts += 1;
           entry.inShift = false;
           if (!Number.isNaN(ts) && entry.openCheckinTime) {
@@ -1453,6 +1509,12 @@
           }
         }
       });
+
+      computedEmployeeSummaryMap = byEmployee;
+      syncEmployeeFocusOptions([
+        ...employeesList.map((e) => e.name || e.code),
+        ...Object.keys(byEmployee)
+      ]);
 
       if (workTbody) {
         const list = Object.values(byEmployee);
@@ -1616,14 +1678,16 @@
             Object.values(attData).forEach((rec) => {
               if (!rec || typeof rec !== "object") return;
               rawAttendance.push(rec);
-              const isOut = rec.type === "checkout" || rec.action === "checkout";
+              const kind = rec.type || rec.action || "checkin";
+              const isOut = kind === "checkout";
+              const isBreak = kind === "break";
               const extra = rec.note ? ` | ملاحظة: ${rec.note}` : "";
               rows.push({
-                rawType: isOut ? "attendance_checkout" : "attendance_checkin",
+                rawType: isOut ? "attendance_checkout" : isBreak ? "attendance_break" : "attendance_checkin",
                 dept: rec.dept || "",
                 employeeName: rec.user || rec.name || "موظف",
-                typeLabel: isOut ? "تسجيل انصراف" : "تسجيل حضور",
-                typeCls: isOut ? "badge-checkout" : "badge-checkin",
+                typeLabel: isOut ? "تسجيل انصراف" : isBreak ? "تسجيل استراحة" : "تسجيل حضور",
+                typeCls: isOut ? "badge-checkout" : isBreak ? "badge-login" : "badge-checkin",
                 createdAt: rec.at || rec.createdAt || "",
                 details: `عقدة attendance${extra}`
               });
@@ -1635,8 +1699,8 @@
         cachedActivityRows = uniqueRows;
 
         const cleanAtt = renderWorkAndDeptSummary(rawAttendance, Object.values(employeesMerged));
-        const checkins = cleanAtt.filter((r) => !(r.type === "checkout" || r.action === "checkout")).length;
-        const checkouts = cleanAtt.filter((r) => r.type === "checkout" || r.action === "checkout").length;
+        const checkins = cleanAtt.filter((r) => (r.type || r.action || "checkin") === "checkin").length;
+        const checkouts = cleanAtt.filter((r) => (r.type || r.action) === "checkout").length;
 
         if ($("kpiCheckinsCount")) $("kpiCheckinsCount").textContent = String(checkins);
         if ($("kpiCheckoutsCount")) $("kpiCheckoutsCount").textContent = String(checkouts);
@@ -2005,6 +2069,7 @@
       $("printReportBtn")?.addEventListener("click", () => window.print());
       $("copySummaryBtn")?.addEventListener("click", copyTodaySummary);
       $("exportCsvBtn")?.addEventListener("click", exportLogsCsv);
+      $("adminEmployeeFocusSelect")?.addEventListener("change", updateFocusEmployeeCard);
 
       $("saveShiftStartBtn")?.addEventListener("click", () => {
         const val = ($("shiftStartTimeInput")?.value || "09:00").trim();
@@ -2086,6 +2151,19 @@
         if ($("empShiftStatusText")) $("empShiftStatusText").textContent = "داخل الدوام";
         if ($("attendanceNoteInput")) $("attendanceNoteInput").value = "";
         setAlert("attendanceAlert", "تم تسجيل الحضور وإرساله إلى عقدة الحضور والمزامنة.", "success");
+      });
+
+      $("scanBreakQrBtn")?.addEventListener("click", () => {
+        lockButtonTemporarily("scanBreakQrBtn", 1800);
+        const empTitle = ($("welcomeTitle")?.textContent || "موظف").replace(/^مرحباً بك،\s*/, "").trim();
+        const dept = activeSessionData?.dept || "";
+        const note = ($("attendanceNoteInput")?.value || "").trim();
+        const nowIso = new Date().toISOString();
+        const attId = `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        enqueueEvent("attendance_break", { user: empTitle, dept, type: "break", note, at: nowIso }, `/attendance/${attId}.json`, "PUT");
+        if ($("empLastAttendanceText")) $("empLastAttendanceText").textContent = `استراحة (${formatTimestamp(nowIso)})`;
+        if ($("attendanceNoteInput")) $("attendanceNoteInput").value = "";
+        setAlert("attendanceAlert", "تم تسجيل الاستراحة ومزامنتها مع قاعدة البيانات.", "success");
       });
 
       $("scanCheckoutQrBtn")?.addEventListener("click", () => {

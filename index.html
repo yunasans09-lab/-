@@ -260,6 +260,16 @@
       font-size: 0.76rem;
     }
 
+    .notice-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: 0.86rem;
+    }
+
     .filter-bar {
       display: grid;
       grid-template-columns: 1fr auto auto auto;
@@ -271,6 +281,18 @@
       display: grid;
       grid-template-columns: 1fr auto auto;
       gap: 10px;
+    }
+
+    .shift-config-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shift-config-bar input[type="time"] {
+      width: auto;
+      min-width: 140px;
     }
 
     @media (max-width: 780px) {
@@ -622,6 +644,11 @@
 
         <div class="mono-box" id="staticQrPayload">-</div>
         <div id="attendanceAlert" class="alert"></div>
+
+        <div class="notice-box" id="employeeAnnouncementsBox">
+          <strong>التعاميم والتنبيهات الإدارية:</strong>
+          <div id="employeeAnnouncementsList" style="margin-top: 6px; color: var(--muted);">لا توجد تعاميم جديدة حالياً.</div>
+        </div>
       </div>
     </section>
 
@@ -652,10 +679,13 @@
       <div class="card">
         <div class="vault-header">
           <div>
-            <h2>إرسال تعميم أو تنبيه إداري</h2>
-            <p class="desc" style="margin-bottom: 0;">بث رسالة إدارية أو تنبيه دوام وتسجيله مباشرة في Firebase.</p>
+            <h2>إعدادات الدوام والتعميم الإداري</h2>
+            <p class="desc" style="margin-bottom: 0;">تحديد بداية الدوام الرسمي وبث تعميم مباشر إلى Firebase.</p>
           </div>
-          <div class="action-group">
+          <div class="shift-config-bar">
+            <label for="shiftStartTimeInput" style="margin-bottom: 0;">بداية الدوام:</label>
+            <input type="time" id="shiftStartTimeInput" value="09:00" />
+            <button type="button" class="btn-secondary btn-sm" id="saveShiftStartBtn">حفظ الوقت</button>
             <button type="button" class="btn-secondary btn-sm" id="printReportBtn">طباعة التقرير</button>
           </div>
         </div>
@@ -766,7 +796,7 @@
         <div class="vault-header">
           <div>
             <h2>كشف التأخيرات والملاحظات الرقابية</h2>
-            <p class="desc" style="margin-bottom: 0;">رصد تلقائي لحالات الحضور المتأخر (بعد 09:00) أو الحسابات الموقوفة.</p>
+            <p class="desc" style="margin-bottom: 0;">رصد تلقائي لحالات الحضور المتأخر بعد بداية الدوام المحددة أو الحسابات الموقوفة.</p>
           </div>
         </div>
 
@@ -793,9 +823,10 @@
         <div class="vault-header">
           <div>
             <h2>سجل الدخول والحضور والانصراف</h2>
-            <p class="desc" style="margin-bottom: 0;">عرض مباشر لأسماء الموظفين وأوقات تسجيل الدخول والحضور والانصراف بدون تكرار مع البحث والتصدير.</p>
+            <p class="desc" id="lastSyncMetaText" style="margin-bottom: 0;">عرض مباشر لأسماء الموظفين وأوقات تسجيل الدخول والحضور والانصراف بدون تكرار.</p>
           </div>
           <div class="action-group">
+            <button type="button" class="btn-danger btn-sm" id="cleanRemoteDuplicatesBtn">تنظيف التكرار من Firebase</button>
             <button type="button" class="btn-secondary btn-sm" id="copySummaryBtn">نسخ ملخص اليوم</button>
             <button type="button" class="btn-secondary btn-sm" id="exportCsvBtn">تصدير CSV</button>
             <button type="button" class="btn-primary btn-sm" id="refreshActivityLogBtn">تحديث السجل</button>
@@ -887,12 +918,14 @@
       theme: "es_portal_theme_v1",
       employees: "es_local_employees_v1",
       adminSession: "es_admin_session_v1",
-      usedEmpLogins: "es_used_emp_logins_v1"
+      usedEmpLogins: "es_used_emp_logins_v1",
+      shiftStart: "es_shift_start_time_v1"
     };
 
     let cachedActivityRows = [];
     let isScreenLocked = false;
     let activeSessionData = null;
+    let autoRefreshTimer = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -929,6 +962,20 @@
 
     function normalizeEmployeeIdentity(nameOrCode) {
       return (nameOrCode || "").trim().toLowerCase();
+    }
+
+    function getShiftStartTime() {
+      const saved = (localStorage.getItem(KEYS.shiftStart) || "09:00").trim();
+      return /^\d{2}:\d{2}$/.test(saved) ? saved : "09:00";
+    }
+
+    function isLateArrival(timestampIso) {
+      const d = new Date(timestampIso || "");
+      if (Number.isNaN(d.getTime())) return false;
+      const [sh, sm] = getShiftStartTime().split(":").map(Number);
+      const minsNow = d.getHours() * 60 + d.getMinutes();
+      const minsLimit = (sh || 9) * 60 + (sm || 0);
+      return minsNow > minsLimit;
     }
 
     function getUsedEmpLogins() {
@@ -1105,7 +1152,6 @@
           if (Number.isNaN(t) || Number.isNaN(existingT)) {
             return existing.createdAt === row.createdAt && existing.details === row.details;
           }
-          // يمنع تكرار نفس الحركة لنفس الموظف خلال 20 ثانية
           return Math.abs(t - existingT) <= 20000;
         });
 
@@ -1135,6 +1181,106 @@
         if (!exists) out.push(rec);
       }
       return out;
+    }
+
+    async function cleanRemoteDuplicates() {
+      try {
+        const baseJson = normalizeJsonUrl(getActiveDbUrl());
+        const rootPrefix = baseJson.replace(/\.json$/, "");
+        let removedCount = 0;
+
+        const attRes = await fetch(`${rootPrefix}/attendance.json`);
+        if (attRes.ok) {
+          const attObj = await attRes.json();
+          if (attObj && typeof attObj === "object") {
+            const entries = Object.entries(attObj).sort(
+              (a, b) => new Date(a[1]?.at || a[1]?.createdAt || 0) - new Date(b[1]?.at || b[1]?.createdAt || 0)
+            );
+            const seen = [];
+            for (const [key, rec] of entries) {
+              if (!rec || typeof rec !== "object") continue;
+              const user = normalizeEmployeeIdentity(rec.user || rec.name || "موظف");
+              const kind = rec.type || rec.action || "checkin";
+              const t = new Date(rec.at || rec.createdAt || 0).getTime();
+              const isDup = seen.some((s) => {
+                if (s.user !== user || s.kind !== kind) return false;
+                if (Number.isNaN(t) || Number.isNaN(s.t)) return s.rawTime === (rec.at || rec.createdAt);
+                return Math.abs(t - s.t) <= 20000;
+              });
+              if (isDup) {
+                await fetch(`${rootPrefix}/attendance/${encodeURIComponent(key)}.json`, { method: "DELETE" });
+                removedCount += 1;
+              } else {
+                seen.push({ user, kind, t, rawTime: rec.at || rec.createdAt });
+              }
+            }
+          }
+        }
+
+        const evRes = await fetch(`${rootPrefix}/events.json`);
+        if (evRes.ok) {
+          const evObj = await evRes.json();
+          if (evObj && typeof evObj === "object") {
+            const entries = Object.entries(evObj).sort(
+              (a, b) => new Date(a[1]?.createdAt || 0) - new Date(b[1]?.createdAt || 0)
+            );
+            const seenEv = [];
+            for (const [key, item] of entries) {
+              if (!item || typeof item !== "object") continue;
+              const payload = item.payload || {};
+              const user = normalizeEmployeeIdentity(payload.name || payload.user || "غير محدد");
+              const type = item.type || "";
+              const t = new Date(item.createdAt || payload.at || 0).getTime();
+              const isDup = seenEv.some((s) => {
+                if (s.user !== user || s.type !== type) return false;
+                if (Number.isNaN(t) || Number.isNaN(s.t)) return s.rawTime === (item.createdAt || payload.at);
+                return Math.abs(t - s.t) <= 20000;
+              });
+              if (isDup) {
+                await fetch(`${rootPrefix}/events/${encodeURIComponent(key)}.json`, { method: "DELETE" });
+                removedCount += 1;
+              } else {
+                seenEv.push({ user, type, t, rawTime: item.createdAt || payload.at });
+              }
+            }
+          }
+        }
+
+        showToast(`تم تنظيف ${removedCount} سجل مكرر من Firebase.`, "success");
+        loadActivityLogs();
+      } catch (err) {
+        showToast(`تعذر تنظيف التكرار: ${err.message}`, "error");
+      }
+    }
+
+    async function loadEmployeeAnnouncements(empDept) {
+      const box = $("employeeAnnouncementsList");
+      if (!box) return;
+      try {
+        const baseJson = normalizeJsonUrl(getActiveDbUrl());
+        const rootPrefix = baseJson.replace(/\.json$/, "");
+        const res = await fetch(`${rootPrefix}/announcements.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || typeof data !== "object") {
+          box.textContent = "لا توجد تعاميم جديدة حالياً.";
+          return;
+        }
+        const items = Object.values(data)
+          .filter((item) => item && (!item.targetDept || item.targetDept === "الجميع" || item.targetDept === empDept))
+          .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+          .slice(0, 5);
+
+        if (!items.length) {
+          box.textContent = "لا توجد تعاميم جديدة حالياً.";
+          return;
+        }
+        box.innerHTML = items
+          .map((it) => `<div style="margin-bottom: 4px;">• <strong>${it.message}</strong> <small>(${formatTimestamp(it.createdAt)})</small></div>`)
+          .join("");
+      } catch {
+        // تجاهل خطأ الشبكة المؤقت
+      }
     }
 
     async function toggleEmployeeStatus(empId) {
@@ -1248,6 +1394,7 @@
       const cleanAtt = deduplicateAttendanceRecords(attendanceItems);
       const byEmployee = {};
       const violations = [];
+      const shiftStart = getShiftStartTime();
 
       employeesList.forEach((emp) => {
         const name = (emp.name || emp.code || "موظف").trim();
@@ -1286,13 +1433,12 @@
           entry.inShift = true;
           if (!Number.isNaN(ts)) {
             entry.openCheckinTime = ts;
-            const dObj = new Date(ts);
-            if (dObj.getHours() > 9 || (dObj.getHours() === 9 && dObj.getMinutes() > 0)) {
+            if (isLateArrival(rawTime)) {
               violations.push({
                 employee: name,
                 type: "حضور متأخر",
                 at: rawTime,
-                details: `تسجيل حضور بعد الساعة 09:00${rec.note ? ` | ${rec.note}` : ""}`
+                details: `تسجيل حضور بعد بداية الدوام (${shiftStart})${rec.note ? ` | ${rec.note}` : ""}`
               });
             }
           }
@@ -1411,7 +1557,6 @@
     async function loadActivityLogs() {
       const tbody = $("activityLogBody");
       if (!tbody) return;
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted);">جاري تحميل السجلات من Firebase...</td></tr>`;
 
       try {
         const baseJson = normalizeJsonUrl(getActiveDbUrl());
@@ -1443,7 +1588,7 @@
             Object.values(eventsData).forEach((item) => {
               if (!item || typeof item !== "object") return;
               const payload = item.payload || {};
-              const employeeName = payload.name || payload.user || "غير محدد";
+              const employeeName = payload.name || payload.user || payload.sentBy || "غير محدد";
               const meta = describeEventType(item.type);
               const detailParts = [];
               if (payload.dept) detailParts.push(`القسم: ${payload.dept}`);
@@ -1495,6 +1640,9 @@
 
         if ($("kpiCheckinsCount")) $("kpiCheckinsCount").textContent = String(checkins);
         if ($("kpiCheckoutsCount")) $("kpiCheckoutsCount").textContent = String(checkouts);
+        if ($("lastSyncMetaText")) {
+          $("lastSyncMetaText").textContent = `آخر تحديث ناجح: ${formatTimestamp(new Date().toISOString())} — بداية الدوام: ${getShiftStartTime()}`;
+        }
 
         renderFilteredLogs();
       } catch (err) {
@@ -1663,6 +1811,15 @@
       clearAlert("authAlert");
     }
 
+    function startAutoRefresh() {
+      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+      autoRefreshTimer = setInterval(() => {
+        if (!$("adminSection")?.classList.contains("hidden") && navigator.onLine) {
+          loadActivityLogs();
+        }
+      }, 25000);
+    }
+
     function openSession(role, name, dept = "", persistAdmin = false, logSessionEvent = true) {
       isScreenLocked = false;
       activeSessionData = { role, name, dept };
@@ -1678,11 +1835,13 @@
         if (logSessionEvent) {
           enqueueEvent("session_open", { role: "admin", name: "المدير" });
         }
+        if ($("shiftStartTimeInput")) $("shiftStartTimeInput").value = getShiftStartTime();
         $("sessionRoleLabel").textContent = "جلسة المدير محفوظة";
         $("adminSection").classList.remove("hidden");
         $("dashboardSection").classList.add("hidden");
         loadActivityLogs();
         loadEmployeesList();
+        startAutoRefresh();
       } else {
         if (logSessionEvent) {
           enqueueEvent("session_open", { role: "employee", name, dept });
@@ -1699,6 +1858,7 @@
         if ($("empLastAttendanceText")) $("empLastAttendanceText").textContent = "لم تُسجّل بعد";
         if ($("empShiftStatusText")) $("empShiftStatusText").textContent = "بانتظار الحضور";
         $("staticQrPayload").textContent = `ESH-QR|EMP=${encodeURIComponent(name)}|DEPT=${encodeURIComponent(dept || "GENERAL")}|DB=YUNAS-RTDB`;
+        loadEmployeeAnnouncements(dept);
       }
     }
 
@@ -1839,11 +1999,23 @@
       $("instantLockBtn")?.addEventListener("click", lockSession);
       $("logoutBtn")?.addEventListener("click", fullLogout);
       $("refreshActivityLogBtn")?.addEventListener("click", loadActivityLogs);
+      $("cleanRemoteDuplicatesBtn")?.addEventListener("click", cleanRemoteDuplicates);
       $("refreshEmployeesBtn")?.addEventListener("click", loadEmployeesList);
       $("unlockAllEmployeesBtn")?.addEventListener("click", unlockAllEmployeesLogin);
       $("printReportBtn")?.addEventListener("click", () => window.print());
       $("copySummaryBtn")?.addEventListener("click", copyTodaySummary);
       $("exportCsvBtn")?.addEventListener("click", exportLogsCsv);
+
+      $("saveShiftStartBtn")?.addEventListener("click", () => {
+        const val = ($("shiftStartTimeInput")?.value || "09:00").trim();
+        if (!/^\d{2}:\d{2}$/.test(val)) {
+          showToast("صيغة الوقت غير صحيحة.", "error");
+          return;
+        }
+        localStorage.setItem(KEYS.shiftStart, val);
+        showToast(`تم حفظ بداية الدوام الرسمي عند ${val}`, "success");
+        loadActivityLogs();
+      });
 
       $("sendBroadcastBtn")?.addEventListener("click", () => {
         lockButtonTemporarily("sendBroadcastBtn", 1500);

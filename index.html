@@ -213,6 +213,12 @@
       margin-bottom: 16px;
     }
 
+    .helper-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -241,7 +247,7 @@
 
     .mini-stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -545,7 +551,7 @@
         <div class="brand-badge">ES</div>
         <div>
           <h1>بوابة الموظفين الآمنة — Enterprise Shield HyperGrid</h1>
-          <p>مزامنة سحابية تلقائية + Firebase Realtime Database + قفل تلقائي (Alt+L)</p>
+          <p>تسجيل برقم الهاتف + مزامنة سحابية تلقائية + Firebase Realtime Database</p>
         </div>
       </div>
       <div class="header-actions">
@@ -571,18 +577,25 @@
         <div class="tabs">
           <button type="button" class="tab-btn active" id="tabAdmin">دخول المدير</button>
           <button type="button" class="tab-btn" id="tabLogin">تسجيل دخول موظف</button>
-          <button type="button" class="tab-btn" id="tabRegister">إنشاء حساب جديد</button>
+          <button type="button" class="tab-btn" id="tabRegister">إنشاء حساب برقم الهاتف</button>
         </div>
 
         <form id="authForm">
           <div class="form-group hidden" id="codeGroup">
-            <label for="empCode">الاسم الخاص بك أو الرقم الوظيفي</label>
-            <input type="text" id="empCode" placeholder="مثال: يونس" />
+            <label for="empCode">رقم الهاتف أو الاسم</label>
+            <input type="text" id="empCode" placeholder="مثال: 07701234567 أو يونس" />
+            <div class="helper-hint">يمكنك الدخول برقم الهاتف المسجّل أو باسم الموظف.</div>
           </div>
 
           <div class="form-group hidden" id="nameGroup">
             <label for="empName">الاسم الكامل للموظف</label>
-            <input type="text" id="empName" placeholder="مثال: يونس" />
+            <input type="text" id="empName" placeholder="مثال: يونس أحمد" />
+          </div>
+
+          <div class="form-group hidden" id="phoneGroup">
+            <label for="empPhone">رقم الهاتف</label>
+            <input type="tel" id="empPhone" dir="ltr" style="text-align: right;" placeholder="مثال: 07701234567" />
+            <div class="helper-hint">يُستخدم رقم الهاتف لتعريف الحساب وتسجيل الدخول لاحقاً.</div>
           </div>
 
           <div class="form-group hidden" id="deptGroup">
@@ -624,6 +637,10 @@
         </div>
 
         <div class="mini-stats-grid">
+          <div class="mini-stat">
+            <span>رقم الهاتف المسجّل</span>
+            <strong id="empPhoneDisplayText" dir="ltr" style="display: inline-block;">-</strong>
+          </div>
           <div class="mini-stat">
             <span>وقت تسجيل الدخول</span>
             <strong id="empLoginTimeText">-</strong>
@@ -681,7 +698,7 @@
         <div class="vault-header">
           <div>
             <h2>ملف موظف سريع (متابعة فردية)</h2>
-            <p class="desc" style="margin-bottom: 0;">اختر موظفاً لمعاينة حالته وحضوره وانصرافه وساعات عمله بسرعة.</p>
+            <p class="desc" style="margin-bottom: 0;">اختر موظفاً لمعاينة رقم هاتفه وحالته وحضوره وانصرافه وساعات عمله بسرعة.</p>
           </div>
           <div style="min-width: 220px;">
             <select id="adminEmployeeFocusSelect">
@@ -691,6 +708,7 @@
         </div>
         <div class="mini-stats-grid" id="employeeFocusSummary">
           <div class="mini-stat"><span>الموظف</span><strong id="focusEmpName">-</strong></div>
+          <div class="mini-stat"><span>رقم الهاتف</span><strong id="focusEmpPhone" dir="ltr" style="display: inline-block;">-</strong></div>
           <div class="mini-stat"><span>حالة الدوام</span><strong id="focusEmpShift">-</strong></div>
           <div class="mini-stat"><span>الحضور / الانصراف</span><strong id="focusEmpCounts">0 / 0</strong></div>
           <div class="mini-stat"><span>إجمالي الساعات</span><strong id="focusEmpHours">0.0 ساعة</strong></div>
@@ -729,7 +747,7 @@
         <div class="vault-header">
           <div>
             <h2>حسابات الموظفين المنشأة</h2>
-            <p class="desc" style="margin-bottom: 0;">إدارة الحسابات وحالة الدخول لمرة واحدة، مع إمكانية فك قفل الدخول المتكرر أو الحذف.</p>
+            <p class="desc" style="margin-bottom: 0;">إدارة الحسابات وأرقام الهواتف وحالة الدخول لمرة واحدة، مع إمكانية فك قفل الدخول أو الحذف.</p>
           </div>
           <div class="action-group">
             <button type="button" class="btn-success btn-sm" id="unlockAllEmployeesBtn">فك قفل جميع الدخول</button>
@@ -742,6 +760,7 @@
             <thead>
               <tr>
                 <th>الاسم</th>
+                <th>رقم الهاتف</th>
                 <th>القسم</th>
                 <th>حالة الحساب</th>
                 <th>حالة الدخول</th>
@@ -751,7 +770,7 @@
             </thead>
             <tbody id="employeesTableBody">
               <tr>
-                <td colspan="6" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td>
+                <td colspan="7" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td>
               </tr>
             </tbody>
           </table>
@@ -855,7 +874,7 @@
         </div>
 
         <div class="filter-bar">
-          <input type="text" id="logSearchInput" placeholder="ابحث باسم الموظف أو التفاصيل..." />
+          <input type="text" id="logSearchInput" placeholder="ابحث باسم الموظف أو رقم الهاتف أو التفاصيل..." />
           <select id="logTypeFilter">
             <option value="all">جميع الحركات</option>
             <option value="session_open">تسجيل دخول</option>
@@ -946,6 +965,7 @@
 
     let cachedActivityRows = [];
     let computedEmployeeSummaryMap = {};
+    let knownEmployeesMap = {};
     let isScreenLocked = false;
     let activeSessionData = null;
     let autoRefreshTimer = null;
@@ -985,6 +1005,15 @@
 
     function normalizeEmployeeIdentity(nameOrCode) {
       return (nameOrCode || "").trim().toLowerCase();
+    }
+
+    function normalizePhoneNumber(rawPhone) {
+      const cleaned = (rawPhone || "").trim().replace(/[\s\-()]/g, "");
+      return cleaned;
+    }
+
+    function isValidPhoneNumber(phone) {
+      return /^\+?[0-9]{7,15}$/.test(phone);
     }
 
     function getShiftStartTime() {
@@ -1210,18 +1239,23 @@
     function updateFocusEmployeeCard() {
       const sel = $("adminEmployeeFocusSelect");
       const name = sel?.value || "";
-      if (!name || !computedEmployeeSummaryMap[name]) {
+      if (!name) {
         if ($("focusEmpName")) $("focusEmpName").textContent = "-";
+        if ($("focusEmpPhone")) $("focusEmpPhone").textContent = "-";
         if ($("focusEmpShift")) $("focusEmpShift").textContent = "-";
         if ($("focusEmpCounts")) $("focusEmpCounts").textContent = "0 / 0";
         if ($("focusEmpHours")) $("focusEmpHours").textContent = "0.0 ساعة";
         return;
       }
       const emp = computedEmployeeSummaryMap[name];
-      if ($("focusEmpName")) $("focusEmpName").textContent = emp.name;
-      if ($("focusEmpShift")) $("focusEmpShift").textContent = emp.inShift ? "داخل الدوام" : "خارج الدوام";
-      if ($("focusEmpCounts")) $("focusEmpCounts").textContent = `${emp.checkins} / ${emp.checkouts}`;
-      if ($("focusEmpHours")) $("focusEmpHours").textContent = formatDuration(emp.totalMs);
+      const profile = Object.values(knownEmployeesMap).find(
+        (e) => normalizeEmployeeIdentity(e.name || e.code) === normalizeEmployeeIdentity(name)
+      );
+      if ($("focusEmpName")) $("focusEmpName").textContent = name;
+      if ($("focusEmpPhone")) $("focusEmpPhone").textContent = profile?.phone || emp?.phone || "-";
+      if ($("focusEmpShift")) $("focusEmpShift").textContent = emp?.inShift ? "داخل الدوام" : "خارج الدوام";
+      if ($("focusEmpCounts")) $("focusEmpCounts").textContent = `${emp?.checkins || 0} / ${emp?.checkouts || 0}`;
+      if ($("focusEmpHours")) $("focusEmpHours").textContent = formatDuration(emp?.totalMs || 0);
     }
 
     function syncEmployeeFocusOptions(namesList) {
@@ -1355,16 +1389,19 @@
 
     async function deleteEmployeeAccount(empId, empName) {
       const currentMap = getLocalEmployees();
+      const targetEmp = currentMap[empId];
       if (currentMap[empId]) {
         delete currentMap[empId];
         saveLocalEmployeesMap(currentMap);
       }
-      const idKey = normalizeEmployeeIdentity(empName || empId);
       const used = getUsedEmpLogins();
-      if (used[idKey]) {
-        delete used[idKey];
-        saveUsedEmpLogins(used);
+      const idKey = normalizeEmployeeIdentity(empName || empId);
+      if (used[idKey]) delete used[idKey];
+      if (targetEmp?.phone && used[normalizePhoneNumber(targetEmp.phone)]) {
+        delete used[normalizePhoneNumber(targetEmp.phone)];
       }
+      saveUsedEmpLogins(used);
+
       enqueueEvent("employee_deleted", null, `/employees/${encodeURIComponent(empId)}.json`, "DELETE");
       loadEmployeesList();
       showToast(`تم حذف حساب «${empName || empId}»`, "warning");
@@ -1373,7 +1410,7 @@
     async function loadEmployeesList() {
       const tbody = $("employeesTableBody");
       if (!tbody) return;
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--muted);">جاري تحميل حسابات الموظفين...</td></tr>`;
 
       const merged = { ...getLocalEmployees() };
 
@@ -1395,6 +1432,7 @@
         // نكتفي بالبيانات المحلية عند تعذر الاتصال المؤقت
       }
 
+      knownEmployeesMap = merged;
       const usedLogins = getUsedEmpLogins();
       const list = Object.values(merged);
 
@@ -1402,7 +1440,7 @@
       if ($("kpiLoggedInCount")) $("kpiLoggedInCount").textContent = String(Object.keys(usedLogins).length);
 
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--muted);">لا توجد حسابات موظفين مسجلة بعد.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--muted);">لا توجد حسابات موظفين مسجلة بعد.</td></tr>`;
         return;
       }
 
@@ -1411,14 +1449,17 @@
         .map((emp) => {
           const empId = emp.id || sanitizeKey(emp.name || emp.code);
           const displayName = emp.name || emp.code || "موظف";
-          const identityKey = normalizeEmployeeIdentity(displayName);
+          const displayPhone = emp.phone || "-";
+          const phoneKey = normalizePhoneNumber(emp.phone || "");
+          const identityKey = phoneKey || normalizeEmployeeIdentity(displayName);
           const isSuspended = emp.status === "موقوف";
-          const alreadyLogged = Boolean(usedLogins[identityKey]);
+          const alreadyLogged = Boolean(usedLogins[identityKey] || usedLogins[normalizeEmployeeIdentity(displayName)]);
           const safeName = displayName.replace(/'/g, "");
 
           return `
             <tr>
               <td><strong>${displayName}</strong></td>
+              <td dir="ltr" style="text-align: right;">${displayPhone}</td>
               <td>${emp.dept || "غير محدد"}</td>
               <td><span class="badge ${isSuspended ? "badge-suspended" : "badge-active"}">${emp.status || "نشط"}</span></td>
               <td>
@@ -1467,6 +1508,7 @@
         if (!byEmployee[name]) {
           byEmployee[name] = {
             name,
+            phone: rec.phone || "",
             dept: rec.dept || "غير محدد",
             checkins: 0,
             checkouts: 0,
@@ -1477,6 +1519,7 @@
         }
         const entry = byEmployee[name];
         if (rec.dept) entry.dept = rec.dept;
+        if (rec.phone) entry.phone = rec.phone;
 
         const kind = rec.type || rec.action || "checkin";
         const isOut = kind === "checkout";
@@ -1643,6 +1686,7 @@
             });
           }
         }
+        knownEmployeesMap = employeesMerged;
 
         if (eventsRes.ok) {
           const eventsData = await eventsRes.json();
@@ -1653,6 +1697,7 @@
               const employeeName = payload.name || payload.user || payload.sentBy || "غير محدد";
               const meta = describeEventType(item.type);
               const detailParts = [];
+              if (payload.phone) detailParts.push(`الهاتف: ${payload.phone}`);
               if (payload.dept) detailParts.push(`القسم: ${payload.dept}`);
               if (payload.targetDept) detailParts.push(`إلى: ${payload.targetDept}`);
               if (payload.role) detailParts.push(`الدور: ${payload.role}`);
@@ -1681,6 +1726,7 @@
               const kind = rec.type || rec.action || "checkin";
               const isOut = kind === "checkout";
               const isBreak = kind === "break";
+              const phoneTag = rec.phone ? ` | الهاتف: ${rec.phone}` : "";
               const extra = rec.note ? ` | ملاحظة: ${rec.note}` : "";
               rows.push({
                 rawType: isOut ? "attendance_checkout" : isBreak ? "attendance_break" : "attendance_checkin",
@@ -1689,7 +1735,7 @@
                 typeLabel: isOut ? "تسجيل انصراف" : isBreak ? "تسجيل استراحة" : "تسجيل حضور",
                 typeCls: isOut ? "badge-checkout" : isBreak ? "badge-login" : "badge-checkin",
                 createdAt: rec.at || rec.createdAt || "",
-                details: `عقدة attendance${extra}`
+                details: `عقدة attendance${phoneTag}${extra}`
               });
             });
           }
@@ -1858,8 +1904,9 @@
       $("tabLogin").classList.toggle("active", login);
       $("tabRegister").classList.toggle("active", reg);
 
-      $("codeGroup").classList.toggle("hidden", admin);
+      $("codeGroup").classList.toggle("hidden", !login);
       $("nameGroup").classList.toggle("hidden", !reg);
+      $("phoneGroup").classList.toggle("hidden", !reg);
       $("deptGroup").classList.toggle("hidden", !reg);
 
       if (admin) {
@@ -1870,7 +1917,7 @@
         $("submitAuthBtn").textContent = "تسجيل دخول الموظف";
       } else {
         $("secretLabel").textContent = "إنشاء رمز سري جديد";
-        $("submitAuthBtn").textContent = "إرسال طلب إنشاء حساب";
+        $("submitAuthBtn").textContent = "إنشاء الحساب برقم الهاتف";
       }
       clearAlert("authAlert");
     }
@@ -1884,9 +1931,9 @@
       }, 25000);
     }
 
-    function openSession(role, name, dept = "", persistAdmin = false, logSessionEvent = true) {
+    function openSession(role, name, dept = "", persistAdmin = false, logSessionEvent = true, phone = "") {
       isScreenLocked = false;
-      activeSessionData = { role, name, dept };
+      activeSessionData = { role, name, dept, phone };
       $("authSection").classList.add("hidden");
       $("instantLockBtn").classList.remove("hidden");
       $("logoutBtn").classList.remove("hidden");
@@ -1908,7 +1955,7 @@
         startAutoRefresh();
       } else {
         if (logSessionEvent) {
-          enqueueEvent("session_open", { role: "employee", name, dept });
+          enqueueEvent("session_open", { role: "employee", name, dept, phone });
         }
         const loginTimeText = formatTimestamp(new Date().toISOString());
         $("sessionRoleLabel").textContent = `الموظف: ${name}`;
@@ -1918,10 +1965,11 @@
         $("employeeMetaSubtitle").textContent = dept
           ? `القسم: ${dept} — مسموح بدخول واحد فقط بدون تكرار.`
           : "تسجيل الحضور والانصراف ومزامنتها تلقائياً مع قاعدة البيانات.";
+        if ($("empPhoneDisplayText")) $("empPhoneDisplayText").textContent = phone || "غير مسجّل";
         if ($("empLoginTimeText")) $("empLoginTimeText").textContent = loginTimeText;
         if ($("empLastAttendanceText")) $("empLastAttendanceText").textContent = "لم تُسجّل بعد";
         if ($("empShiftStatusText")) $("empShiftStatusText").textContent = "بانتظار الحضور";
-        $("staticQrPayload").textContent = `ESH-QR|EMP=${encodeURIComponent(name)}|DEPT=${encodeURIComponent(dept || "GENERAL")}|DB=YUNAS-RTDB`;
+        $("staticQrPayload").textContent = `ESH-QR|EMP=${encodeURIComponent(name)}|PHONE=${encodeURIComponent(phone || "NONE")}|DEPT=${encodeURIComponent(dept || "GENERAL")}`;
         loadEmployeeAnnouncements(dept);
       }
     }
@@ -1984,14 +2032,14 @@
       $("tabLogin")?.addEventListener("click", () => switchTab("login"));
       $("tabRegister")?.addEventListener("click", () => switchTab("register"));
 
-      $("authForm")?.addEventListener("submit", (e) => {
+      $("authForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         clearAlert("authAlert");
         const isAdmin = $("tabAdmin").classList.contains("active");
         const isRegister = $("tabRegister").classList.contains("active");
-        const rawCode = ($("empCode")?.value || "").trim();
+        const rawLoginInput = ($("empCode")?.value || "").trim();
         const rawName = ($("empName")?.value || "").trim();
-        const name = (isRegister ? (rawName || rawCode) : (rawCode || rawName)) || "موظف";
+        const rawPhone = normalizePhoneNumber($("empPhone")?.value || "");
         const dept = ($("empDept")?.value || "أمن المعلومات").trim();
         const secret = ($("empSecret")?.value || "").trim();
 
@@ -2006,57 +2054,91 @@
           return;
         }
 
-        const identityKey = normalizeEmployeeIdentity(name);
-
         if (isRegister) {
-          if (hasEmployeeAlreadyLoggedIn(identityKey)) {
+          if (!rawName) {
+            setAlert("authAlert", "يرجى إدخال الاسم الكامل للموظف.", "error");
+            return;
+          }
+          if (!rawPhone || !isValidPhoneNumber(rawPhone)) {
+            setAlert("authAlert", "يرجى إدخال رقم هاتف صحيح (من 7 إلى 15 رقماً).", "error");
+            return;
+          }
+
+          const employees = getLocalEmployees();
+          const phoneExists = Object.values(employees).some(
+            (emp) => normalizePhoneNumber(emp.phone || "") === rawPhone
+          );
+          if (phoneExists) {
+            setAlert("authAlert", `رقم الهاتف «${rawPhone}» مسجّل مسبقاً لحساب آخر.`, "error");
+            return;
+          }
+
+          if (hasEmployeeAlreadyLoggedIn(rawPhone) || hasEmployeeAlreadyLoggedIn(normalizeEmployeeIdentity(rawName))) {
             setAlert(
               "authAlert",
-              `الحساب «${name}» مسجّل دخول مسبقاً ولا يُسمح بتكرار تسجيل الدخول إلا بعد فك القفل من لوحة المدير.`,
+              `الحساب «${rawName}» مسجّل دخول مسبقاً ولا يُسمح بتكرار تسجيل الدخول إلا بعد فك القفل من لوحة المدير.`,
               "error"
             );
             return;
           }
-          const empKey = sanitizeKey(`${name}_${Date.now().toString().slice(-4)}`);
+
+          const empKey = sanitizeKey(`emp_${rawPhone}`);
           const employeeRecord = {
             id: empKey,
-            name,
-            code: rawCode || name,
+            name: rawName,
+            phone: rawPhone,
+            code: rawPhone,
             dept,
             secret,
             status: "نشط",
             createdAt: new Date().toISOString()
           };
           saveLocalEmployee(empKey, employeeRecord);
-          markEmployeeLoggedIn(identityKey, name);
+          markEmployeeLoggedIn(rawPhone, rawName);
           enqueueEvent("employee_registered", employeeRecord, `/employees/${encodeURIComponent(empKey)}.json`, "PUT");
-          openSession("employee", name, dept, false, true);
-          setAlert("attendanceAlert", `تم إنشاء حساب الموظف «${name}» وتسجيل دخوله لمرة واحدة.`, "success");
+          openSession("employee", rawName, dept, false, true, rawPhone);
+          setAlert("attendanceAlert", `تم إنشاء حساب «${rawName}» برقم الهاتف ${rawPhone} وتسجيل دخوله.`, "success");
           $("empSecret").value = "";
           return;
         }
 
-        if (hasEmployeeAlreadyLoggedIn(identityKey)) {
-          setAlert(
-            "authAlert",
-            `الموظف «${name}» سجّل دخوله مسبقاً ولا يُسمح بتكرار تسجيل الدخول مرة أخرى.`,
-            "error"
-          );
+        if (!rawLoginInput) {
+          setAlert("authAlert", "يرجى إدخال رقم الهاتف أو الاسم.", "error");
           return;
         }
 
+        const normalizedInputPhone = normalizePhoneNumber(rawLoginInput);
+        const normalizedInputName = normalizeEmployeeIdentity(rawLoginInput);
+
         const employees = getLocalEmployees();
-        const matched = Object.values(employees).find(
-          (emp) => normalizeEmployeeIdentity(emp.name || emp.code) === identityKey && emp.secret === secret
-        );
+        const matched = Object.values(employees).find((emp) => {
+          const empPhone = normalizePhoneNumber(emp.phone || "");
+          const empName = normalizeEmployeeIdentity(emp.name || emp.code || "");
+          const isMatchId = (empPhone && empPhone === normalizedInputPhone) || (empName && empName === normalizedInputName);
+          return isMatchId && emp.secret === secret;
+        });
+
         if (matched && matched.status === "موقوف") {
           setAlert("authAlert", "هذا الحساب موقوف حالياً، يرجى مراجعة الإدارة.", "error");
           return;
         }
 
+        const effectiveName = matched?.name || rawLoginInput;
+        const effectivePhone = matched?.phone || (isValidPhoneNumber(normalizedInputPhone) ? normalizedInputPhone : "");
         const effectiveDept = matched?.dept || dept;
-        markEmployeeLoggedIn(identityKey, name);
-        openSession("employee", name, effectiveDept, false, true);
+        const lockKey = effectivePhone || normalizeEmployeeIdentity(effectiveName);
+
+        if (hasEmployeeAlreadyLoggedIn(lockKey) || hasEmployeeAlreadyLoggedIn(normalizeEmployeeIdentity(effectiveName))) {
+          setAlert(
+            "authAlert",
+            `الموظف «${effectiveName}» سجّل دخوله مسبقاً ولا يُسمح بتكرار تسجيل الدخول مرة أخرى.`,
+            "error"
+          );
+          return;
+        }
+
+        markEmployeeLoggedIn(lockKey, effectiveName);
+        openSession("employee", effectiveName, effectiveDept, false, true, effectivePhone);
         $("empSecret").value = "";
       });
 
@@ -2143,10 +2225,11 @@
         lockButtonTemporarily("scanStaticQrBtn", 1800);
         const empTitle = ($("welcomeTitle")?.textContent || "موظف").replace(/^مرحباً بك،\s*/, "").trim();
         const dept = activeSessionData?.dept || "";
+        const phone = activeSessionData?.phone || "";
         const note = ($("attendanceNoteInput")?.value || "").trim();
         const nowIso = new Date().toISOString();
         const attId = `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        enqueueEvent("attendance_checkin", { user: empTitle, dept, type: "checkin", note, at: nowIso }, `/attendance/${attId}.json`, "PUT");
+        enqueueEvent("attendance_checkin", { user: empTitle, phone, dept, type: "checkin", note, at: nowIso }, `/attendance/${attId}.json`, "PUT");
         if ($("empLastAttendanceText")) $("empLastAttendanceText").textContent = `حضور (${formatTimestamp(nowIso)})`;
         if ($("empShiftStatusText")) $("empShiftStatusText").textContent = "داخل الدوام";
         if ($("attendanceNoteInput")) $("attendanceNoteInput").value = "";
@@ -2157,10 +2240,11 @@
         lockButtonTemporarily("scanBreakQrBtn", 1800);
         const empTitle = ($("welcomeTitle")?.textContent || "موظف").replace(/^مرحباً بك،\s*/, "").trim();
         const dept = activeSessionData?.dept || "";
+        const phone = activeSessionData?.phone || "";
         const note = ($("attendanceNoteInput")?.value || "").trim();
         const nowIso = new Date().toISOString();
         const attId = `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        enqueueEvent("attendance_break", { user: empTitle, dept, type: "break", note, at: nowIso }, `/attendance/${attId}.json`, "PUT");
+        enqueueEvent("attendance_break", { user: empTitle, phone, dept, type: "break", note, at: nowIso }, `/attendance/${attId}.json`, "PUT");
         if ($("empLastAttendanceText")) $("empLastAttendanceText").textContent = `استراحة (${formatTimestamp(nowIso)})`;
         if ($("attendanceNoteInput")) $("attendanceNoteInput").value = "";
         setAlert("attendanceAlert", "تم تسجيل الاستراحة ومزامنتها مع قاعدة البيانات.", "success");
@@ -2170,10 +2254,11 @@
         lockButtonTemporarily("scanCheckoutQrBtn", 1800);
         const empTitle = ($("welcomeTitle")?.textContent || "موظف").replace(/^مرحباً بك،\s*/, "").trim();
         const dept = activeSessionData?.dept || "";
+        const phone = activeSessionData?.phone || "";
         const note = ($("attendanceNoteInput")?.value || "").trim();
         const nowIso = new Date().toISOString();
         const attId = `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        enqueueEvent("attendance_checkout", { user: empTitle, dept, type: "checkout", note, at: nowIso }, `/attendance/${attId}.json`, "PUT");
+        enqueueEvent("attendance_checkout", { user: empTitle, phone, dept, type: "checkout", note, at: nowIso }, `/attendance/${attId}.json`, "PUT");
         if ($("empLastAttendanceText")) $("empLastAttendanceText").textContent = `انصراف (${formatTimestamp(nowIso)})`;
         if ($("empShiftStatusText")) $("empShiftStatusText").textContent = "خارج الدوام";
         if ($("attendanceNoteInput")) $("attendanceNoteInput").value = "";
